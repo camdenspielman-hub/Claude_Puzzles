@@ -68,7 +68,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 </style>
 <canvas id="bg"></canvas>
-<canvas id="board" aria-label="Puzzle board. Click a cell of the lit grid to cycle blank, ink, paper."></canvas>
+<canvas id="board" aria-label="Puzzle board. Left-click a cell of the lit grid to toggle ink; right-click to toggle a paper mark."></canvas>
 <header class="rail">
   <div class="brand">PALIMPSEST</div>
   <nav class="pips" id="pips" aria-label="Tongues"></nav>
@@ -273,7 +273,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{const[x,y]=cellAt(e.clientX,e.clientY);const g=GR[focus];
   if(overview||!inGrid(g,x,y)){const j=GR.findIndex(h=>inGrid(h,x,y));if(j>=0)setFocus(j);return}
   const k=K(x,y);if(locked.has(k)){toast('That cell is printed — it cannot change.');return}
-  const cur=st.get(k)||0;const alt=e.button===2||e.shiftKey;const nv=alt?(cur===2?0:2):(cur===0?1:cur===1?2:0);
+  const cur=st.get(k)||0;const alt=e.button===2||e.shiftKey;const nv=alt?(cur===2?0:2):(cur===1?0:1);
   drag={v:nv,batch:[]};setCell(k,nv,drag.batch);g.th.sound&&nv===1?g.th.sound(y-g.y0,x-g.x0):tone(nv===1?520:nv===2?260:180,.07,'triangle',.05);cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{const[x,y]=cellAt(e.clientX,e.clientY);hover=[x,y];if(!drag)return;const g=GR[focus];if(inGrid(g,x,y))setCell(K(x,y),drag.v,drag.batch)});
 cv.addEventListener('pointerup',()=>{if(drag){if(drag.batch.length)undo.push(drag.batch);drag=null;hl=null;recheck();save();renderLive()}});
@@ -344,7 +344,7 @@ function renderKey(){const c=$('card');let h=`<div class="num">Deduction key</di
 function sheet(html){$('sheet').innerHTML=html;$('veil').hidden=false;const b=$('sheet').querySelector('[data-close]');if(b)b.onclick=()=>{$('veil').hidden=true}}
 const HOWTO=`<h3>One ink, eleven tongues</h3><p>Every cell of the river is either <b>ink</b> or <b>paper</b>. That is the whole alphabet. But each of the eleven grids reads the ink in its own tongue: as thrown switches, wet drips, shell pigment, duels won, pips, mirrors, living cells, pawns, weights, census marks, and notes.</p>
 <h3>The folds</h3><p>Consecutive grids overlap in a bracketed 2×3 block. Those six cells are written once and read twice: they must satisfy both tongues at the same time. No grid can be finished alone; what you learn in one flows through the folds into its neighbours, in both directions.</p>
-<h3>Playing</h3><ul><li>Click a cell in the lit grid to cycle blank → ink → paper. Right-click (or Shift-click) marks paper directly. Drag to paint.</li><li>Click another grid, a numbered pip, or use ← → to travel. <b>River</b> shows the whole manuscript.</li><li><b>Check</b> counts mistakes in the lit grid. <b>Key</b> opens the full step-by-step deduction, replayable on the board.</li><li>The solution is unique and every step can be reasoned; nothing needs a blind guess.</li></ul>`;
+<h3>Playing</h3><ul><li>Left-click a cell in the lit grid to ink it; left-click again to clear it. Right-click (or Shift-click) marks it as paper with an ×; right-click again to clear. Drag to paint either mark.</li><li>Click another grid, a numbered pip, or use ← → to travel. <b>River</b> shows the whole manuscript.</li><li><b>Check</b> counts mistakes in the lit grid. <b>Key</b> opens the full step-by-step deduction, replayable on the board.</li><li>The solution is unique and every step can be reasoned; nothing needs a blind guess.</li></ul>`;
 function intro(){sheet(`<div class="sub">An exquisite corpse in eleven tongues</div><h1>PALIMPSEST</h1><p class="epi" style="margin-top:10px"><i>palimpsest, n. — a page written on more than once, the earlier writing still showing through.</i></p>${HOWTO}<div class="row" style="display:flex;gap:8px;margin-top:18px"><button class="btn" data-close>Unfold the first page</button></div>`)}
 $('bRules').onclick=()=>sheet(`<div class="sub">How it works</div><h1 style="font-size:34px">The manuscript</h1>${HOWTO}<div style="margin-top:16px"><button class="btn" data-close>Close</button></div>`);
 $('bMap').onclick=()=>setFocus(overview?focus:-1);$('bCard').onclick=e=>{cardOpen=!cardOpen;$('card').classList.toggle('shut',!cardOpen);e.target.textContent=cardOpen?'Hide card':'Show card';fly(overview?-1:focus,500)};$('bUndo').onclick=doUndo;

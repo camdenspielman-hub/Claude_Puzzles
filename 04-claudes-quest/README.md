@@ -30,7 +30,7 @@ There are 14 stages. The shortest complete playthrough is 378 key presses.
 
 ## Fair, and provably so
 
-The stages get hard, but none of them needs a guess. `DEDUCTION_KEY.md` gives, for every stage, the chain of observations that leads to the solution — 73 of them in all — and **every one is machine-checked**: each claim is an exhaustive search of that stage’s complete state graph on the same engine the game runs on. “Every solution must do X” is proved by deleting X from the game and showing nothing wins. “That position is lost” is proved by searching backwards from every winning position. A claim that turns out false stops the build and prints a counter-example; several of my first drafts died that way and were rewritten to say only what is true.
+The stages get hard, but none of them needs a guess. `DEDUCTION_KEY.md` gives, for every stage, the chain of observations that leads to the solution — 71 of them in all — and **every one is machine-checked**: each claim is an exhaustive search of that stage’s complete state graph on the same engine the game runs on. “Every solution must do X” is proved by deleting X from the game and showing nothing wins. “That position is lost” is proved by searching backwards from every winning position. A claim that turns out false stops the build and prints a counter-example; several of my first drafts died that way and were rewritten to say only what is true.
 
 The same key is in the game under **H**, one step at a time, followed by an annotated move list and a “play it for me” button.
 
@@ -60,7 +60,7 @@ The same key is in the game under **H**, one step at a time, followed by an anno
 ## What was verified
 
 - All 14 stages are solvable, and the listed solutions are the shortest possible (breadth-first search; the largest graph, the finale, has about four million positions).
-- All 73 deductions in the key pass their exhaustive checks.
+- All 71 deductions in the key pass their exhaustive checks.
 - The walkthrough legs in `SOLUTION.md` replay on the engine and match the shortest lengths.
 - A browser run of the complete game — 378 key presses, every update card, the collapse and the ending — finishes with no console errors, with WebGL on; a second run at phone width drives it by touch.
 - Not every stage has a single line of play, and the key says so where it matters: 6.0 has an 18-key solution of a different shape from the 17-key one, and the finale can be finished with one restart instead of two (63 keys instead of 50). The deductions are written to hold for *every* solution, not just the listed one.

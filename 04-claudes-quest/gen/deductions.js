@@ -34,7 +34,7 @@ K['1.1'] = {
   steps: [
     { h: 'The dots form a shaft that can only be fed from the top.', p: 'The three dots are (1,2), (1,3), (1,4). The wall column at x=2 closes the shaft on the right, and a crate in column 0 can never be pushed right (you would have to stand outside the room). So a crate enters the shaft only at (1,2), pushed down from (1,1).',
       check: c => c.always((s, a, ns) => c.pushed(s, a, ns).every(i => { const [x, y] = c.pos(ns, i), [px, py] = c.pos(s, i); return !(x === 1 && y >= 2) || (px === 1 && py >= 1); })) },
-    { h: 'A crate that leaves the top row anywhere else is lost.', p: 'Row 0, column 0 and column 6 are edges: a crate against one can never be pushed away from it again. The corridor under the gap, (3,2)–(3,4), is a dead end one cell wide, and a crate on the bottom row can never be pushed up again. Off row 1 only two cells are safe to park a crate on, besides the shaft itself: (5,2) and (5,3), where you can still get underneath and push it back up.',
+    { h: 'A crate that leaves row 1 anywhere else is lost.', p: 'Row 0, column 0 and column 6 are edges: a crate against one can never be pushed away from it again. The corridor under the gap, (3,2)–(3,4), is a dead end one cell wide, and a crate on the bottom row can never be pushed up again. Off row 1 only two cells are safe to park a crate on, besides the shaft itself: (5,2) and (5,3), where you can still get underneath and push it back up.',
       check: c => { const safe = (x, y) => (y === 1 && x >= 1 && x <= 5) || (x === 1 && y >= 2) || (x === 5 && (y === 2 || y === 3));
         const d = c.dead(s => c.kind('crate').some(i => { const [x, y] = c.pos(s, i); return !safe(x, y); }));
         const park = c.aliveWhere(s => c.kind('crate').some(i => { const [x, y] = c.pos(s, i); return x === 5 && (y === 2 || y === 3); }));
@@ -421,10 +421,13 @@ K['∞'] = {
       check: c => { const r = require('./solve.js').solve(c.L, { max: 3e7, flags0: 0, flag: (f, s, a) => a === 'x' ? f + 1 : f, forbid: (s, a, ns, f) => a === 'x' && f >= 1 }); return { ok: r.solved && r.path.length === 63, n: r.n, say: 'with a single restart allowed the shortest solution is 63 inputs (' + c.fmt(r.n) + ' positions searched)' }; } },
     { h: 'Riding it: stay off the door, and let the walls hold you.', p: 'Inside, Claude moves on the same keys as the room. If he is on the door column when the room goes down, he walks out of the floor. One step west first, and every DOWN after that is a bump for him. The corner block inside stops the second RIGHT from carrying him past the door column, and the last UP moves only him: the room is under bedrock on the OUTBOX.',
       check: c => { const cl = c.kind('claude')[0], rm = c.kind('room')[0], L = c.L;
-        const open = (s, x, y) => y <= 6 && !L.stat[c.cell(x, y)] && c.at(s, x, y, 0).length === 0;
-        const fall = c.always((s, a, ns) => { if (!(a === 'd' && c.has(s, 'QUEST', 'YOU') && s[cl] === c.cell(1, 3, 1) && c.moved(s, ns, rm))) return true; const [rx, ry] = c.pos(ns, rm); return !open(s, rx, ry + 1) || c.pos(ns, cl)[2] === 0; });
+        // the position just after the second restart of the solution, then DOWN, DOWN without stepping aside
+        let s = L.init; for (const a of 'dduullldllddrrudruulldluudrrulxdduullldlux') s = c.E.step(L, s, a);
+        const start = s[cl] === c.cell(1, 2, 1) && s[rm] === c.cell(8, 2) && c.has(s, 'QUEST', 'YOU');
+        const d1 = c.E.step(L, s, 'd'), d2 = c.E.step(L, d1, 'd');
+        const fell = d1[cl] === c.cell(1, 3, 1) && d2[cl] === c.cell(8, 5) && d2[rm] === c.cell(8, 4);
         const hold = c.without((s, a, ns) => a !== 'x' && c.moved(s, ns, rm) && !c.moved(s, ns, cl) && c.pos(s, cl)[2] === 1);
-        return { ok: fall.ok && hold.ok, n: hold.n, say: 'on every possible move, when the room steps down with Claude on its door cell and the floor beneath it is clear, he ends up outside; and forbidding keys that move the room while a wall holds Claude still inside it leaves no solution (' + c.fmt(hold.n) + ' positions searched)' }; } },
+        return { ok: start && fell && hold.ok, n: hold.n, say: 'replayed on the engine: after the second restart, DOWN DOWN without the step west drops Claude out of the bottom of the room and into the corridor beneath it; and forbidding keys that move the room while a wall holds Claude still inside it leaves no solution (' + c.fmt(hold.n) + ' positions searched)' }; } },
     { h: 'Fifty key presses is the least possible.', p: 'Two words carried to the title, two restarts, and eight keys to ship.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 50, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
   ],

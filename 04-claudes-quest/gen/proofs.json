@@ -341,9 +341,9 @@
     "v": "no winning position of that kind is reachable (76,933 positions searched)",
     "n": 76933
    },
-   "b65ef0937e910f3d": {
+   "f02da081d52f7c3f": {
     "ok": true,
-    "v": "on every one of the 213,520 possible moves, Claude goes in only when the room has bedrock or a crate behind it; and forbidding the east entry with a crate as the pin leaves no solution (61,046 positions searched)",
+    "v": "on every one of the 213,520 possible moves, Claude goes in only when the room has bedrock or a crate behind it; none of the 22,512 reachable positions with the room against the west bedrock can still be won; and forbidding the east entry with a crate as the pin leaves no solution (61,046 positions searched)",
     "n": 137979
    },
    "23bc6b09e10ef669": {
@@ -465,6 +465,26 @@
     "ok": true,
     "v": "on every one of the 14,319,876 possible moves: YOU leaves column 6 sideways only from row 1, and while it sits at (6,1) Claude steps onto (7,1) only from (8,1)",
     "n": 4027916
+   },
+   "4c0708565a2209cd": {
+    "ok": true,
+    "v": "allowing only 0 leaves no solution (590,901 positions searched); allowing 1 is enough",
+    "n": 590901
+   },
+   "c28aa995289ce648": {
+    "ok": true,
+    "v": "with a single restart allowed the shortest solution is 63 inputs (2,597,777 positions searched)",
+    "n": 2597777
+   },
+   "fdadd4ea9b0357ba": {
+    "ok": true,
+    "v": "replayed on the engine: after the second restart, DOWN DOWN without the step west drops Claude out of the bottom of the room and into the corridor beneath it; and forbidding keys that move the room while a wall holds Claude still inside it leaves no solution (3,957,896 positions searched)",
+    "n": 3957896
+   },
+   "f8740175e3ef36c9": {
+    "ok": true,
+    "v": "breadth-first search over 1,356,679 positions",
+    "n": 1356679
    }
   },
   "walk": {

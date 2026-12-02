@@ -102,7 +102,7 @@ function documents(proofs) {
   D += '1. An arrow key moves everything that **IS YOU** one cell, if it can move.\n';
   D += '2. Walking into something that **IS PUSH** pushes it one cell — unless there is anything solid behind it. Two things are never pushed at once.\n';
   D += '3. Things that are **STOP** (walls) block. Bedrock — wall drawn as part of the room’s own frame rather than as separate blocks, `=` in the maps — blocks no matter what the rules say.\n';
-  D += '4. A thing with no rule at all is a **ghost**: it is drawn as a dashed outline, and everything passes through it.\n';
+  D += '4. A thing with no rule at all is a **ghost**: it is drawn faint, as a dashed outline, and everything passes through it.\n';
   D += '5. From version 2, **R restarts** the stage: everything returns to where it began, except things that are **KEEP**. A restart is refused if it would put two solid things on one cell.\n';
   D += '6. From version 3 there may be several things that are YOU. One key moves them all.\n';
   D += '7. From version 4 some rules are spelled out on the floor as pushable words: **NOUN IS PROPERTY**, read left-to-right or top-to-bottom. A sentence counts only while its three words are adjacent. Words are always pushable. The Rules panel lists what is currently true.\n';

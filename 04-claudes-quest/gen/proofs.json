@@ -1,0 +1,477 @@
+{
+ "1.0": {
+  "steps": {
+   "712e682a2d35593f": {
+    "ok": true,
+    "v": "checked on every one of the 8 possible moves between the 6 reachable positions",
+    "n": 6
+   },
+   "c604dbf03a37ce52": {
+    "ok": true,
+    "v": "breadth-first search: the shortest solution is RRR and nothing shorter exists",
+    "n": 5
+   }
+  },
+  "walk": {
+   "sig": "8373b1d51769ac9e",
+   "sol": "rrr",
+   "shortest": 3,
+   "positions": 5
+  }
+ },
+ "1.1": {
+  "steps": {
+   "ac86f65c4b77251b": {
+    "ok": true,
+    "v": "checked on every one of the 131,064 possible moves between the 52,252 reachable positions",
+    "n": 52252
+   },
+   "c8cfe661e97af7ce": {
+    "ok": true,
+    "v": "of the 52,252 positions reachable, 49,752 have this property and none of them can still be won (the property being: some crate is anywhere except row 1 between columns 1 and 5, the shaft, (5,2) or (5,3))",
+    "n": 52252
+   },
+   "d0c59c7e6c5ff8ae": {
+    "ok": true,
+    "v": "from the start, walking without pushing reaches 10 positions, and the only pushes any of them offers are that crate down or that crate up",
+    "n": 10
+   },
+   "0677a86ed901af85": {
+    "ok": true,
+    "v": "no such position occurs anywhere among the 52,631 reachable positions",
+    "n": 52631
+   },
+   "704f55111f350376": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 11,560 positions finds no solution",
+    "n": 11560
+   },
+   "46f9db0b52c34247": {
+    "ok": true,
+    "v": "allowing only 2 leaves no solution (86,261 positions searched); allowing 3 is enough",
+    "n": 86261
+   },
+   "91e9c5412cdb98ba": {
+    "ok": true,
+    "v": "breadth-first search over 40,881 positions: no solution shorter than 48 inputs",
+    "n": 40881
+   }
+  },
+  "walk": {
+   "sig": "4a2c2992a3e2aaf1",
+   "sol": "rdlllulldrdduurrrurrdllllulddurrrrrddlurulllluld",
+   "shortest": 48,
+   "positions": 40881
+  }
+ },
+ "2.0": {
+  "steps": {
+   "1f97927c34d9ea0c": {
+    "ok": true,
+    "v": "on the engine, RIGHT from the starting position changes nothing",
+    "n": 1
+   },
+   "fdff7a131026f0ae": {
+    "ok": true,
+    "v": "from the start the only pushes on offer are the crate up and the crate down; and of the 359 positions reachable without restarting, 354 have this property and none of them can still be won without a restart (the property being: the crate is in a corner of the left room)",
+    "n": 359
+   },
+   "1c3699e8eabed0fd": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 359 positions finds no solution",
+    "n": 359
+   },
+   "e3c5834f231056d9": {
+    "ok": true,
+    "v": "allowing only 0 leaves no solution (359 positions searched); allowing 1 is enough",
+    "n": 359
+   },
+   "1b403a2b3cf26425": {
+    "ok": true,
+    "v": "breadth-first search over 160 positions",
+    "n": 160
+   }
+  },
+  "walk": {
+   "sig": "472f0fda2567c851",
+   "sol": "urdrrrxrrr",
+   "shortest": 10,
+   "positions": 160
+  }
+ },
+ "2.1": {
+  "steps": {
+   "2d41304568b45785": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 3,250 positions finds no solution",
+    "n": 3250
+   },
+   "ee81e4f11d93ba05": {
+    "ok": true,
+    "v": "no winning position can be reached by any key other than restart (20,068 positions searched)",
+    "n": 20068
+   },
+   "9276c711caab5e37": {
+    "ok": true,
+    "v": "allowing only 1 leaves no solution (38,055 positions searched); allowing 2 is enough",
+    "n": 38055
+   },
+   "6cacd42eb0d00980": {
+    "ok": true,
+    "v": "checked on every one of the 67,716 possible moves between the 19,839 reachable positions",
+    "n": 19839
+   },
+   "2e1fde8864c257e0": {
+    "ok": true,
+    "v": "of the 19,839 positions reachable, 1,274 have this property and none of them can still be won (the property being: the south ring is filled and the east ring is not)",
+    "n": 19839
+   },
+   "41180b5f7c3e246e": {
+    "ok": true,
+    "v": "breadth-first search over 19,713 positions",
+    "n": 19713
+   }
+  },
+  "walk": {
+   "sig": "0c7c33cd21235ccf",
+   "sol": "drrrurrddduuulldlldldrrrrrrxdddrrrrruuulldrurdddx",
+   "shortest": 49,
+   "positions": 19713
+  }
+ },
+ "3.0": {
+  "steps": {
+   "13ded087e7135cb8": {
+    "ok": true,
+    "v": "checked on every one of the 5,362 possible moves between the 1,757 reachable positions",
+    "n": 1757
+   },
+   "2747b53aa381c379": {
+    "ok": true,
+    "v": "the shortest solution contains exactly four pushes: up and left in one room, up and right in the other",
+    "n": 521
+   },
+   "d8ec0758905d6dfb": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 3 positions finds no solution",
+    "n": 3
+   },
+   "14b8526d2eb4cf8f": {
+    "ok": true,
+    "v": "breadth-first search over 521 positions",
+    "n": 521
+   }
+  },
+  "walk": {
+   "sig": "eac1bf97edf87e6b",
+   "sol": "lurdruul",
+   "shortest": 8,
+   "positions": 521
+  }
+ },
+ "3.1": {
+  "steps": {
+   "ae55fdd8cd3ce10c": {
+    "ok": true,
+    "v": "for each crate, forbidding that first push leaves no solution (246,784 positions searched in four runs)",
+    "n": 246784
+   },
+   "6c18dc1e0a30c9ad": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 1 positions finds no solution",
+    "n": 1
+   },
+   "653cddf850a64deb": {
+    "ok": true,
+    "v": "forbidding keys that move exactly one Claude leaves no solution (63,874 positions searched); the same for exactly three (7,361)",
+    "n": 71235
+   },
+   "6e7435a4dd315caa": {
+    "ok": true,
+    "v": "breadth-first search over 87,593 positions",
+    "n": 87593
+   }
+  },
+  "walk": {
+   "sig": "1be5649619a05562",
+   "sol": "llurrurdululddrurddluurul",
+   "shortest": 25,
+   "positions": 87593
+  }
+ },
+ "4.0": {
+  "steps": {
+   "474cde9a43d10bfd": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 20 positions finds no solution",
+    "n": 20
+   },
+   "a27f0d2470f3f111": {
+    "ok": true,
+    "v": "the stage is solvable moving only WALL, only IS, or only STOP (three searches)",
+    "n": 756
+   },
+   "824a6c21d7a0b526": {
+    "ok": true,
+    "v": "breadth-first search over 4,913 positions",
+    "n": 4913
+   }
+  },
+  "walk": {
+   "sig": "ed6f4512136345f1",
+   "sol": "ddrrduuurrrrurdd",
+   "shortest": 16,
+   "positions": 4913
+  }
+ },
+ "4.1": {
+  "steps": {
+   "6e1a28bed3885527": {
+    "ok": true,
+    "v": "checked on every one of the 474 possible moves between the 136 reachable positions",
+    "n": 136
+   },
+   "829c9cb24e5965cb": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 1 positions finds no solution",
+    "n": 1
+   },
+   "d47e255250cf7a66": {
+    "ok": true,
+    "v": "checked on every one of the 474 possible moves between the 136 reachable positions",
+    "n": 136
+   },
+   "cdf9bba16f75a07f": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 14 positions finds no solution",
+    "n": 14
+   },
+   "7598f98893ced274": {
+    "ok": true,
+    "v": "breadth-first search over 134 positions",
+    "n": 134
+   }
+  },
+  "walk": {
+   "sig": "33eac3b60291e687",
+   "sol": "durrdrllddruuu",
+   "shortest": 14,
+   "positions": 134
+  }
+ },
+ "4.2": {
+  "steps": {
+   "e416971afd60d122": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 33 positions finds no solution",
+    "n": 33
+   },
+   "b1e92d920bdf4b18": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (17,367 positions searched)",
+    "n": 17367
+   },
+   "5da98003202fda3a": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 590 positions finds no solution",
+    "n": 590
+   },
+   "91743123b7b595c9": {
+    "ok": true,
+    "v": "forbidding a wake-up with a crate on the hook dot (7,4) or the cell beside it (8,4) leaves no solution (15,615 positions searched); and on every possible move, nothing Claude pushes arrives on (8,4)",
+    "n": 15615
+   },
+   "f99fef1f82af0cec": {
+    "ok": true,
+    "v": "breadth-first search over 10,094 positions",
+    "n": 10094
+   }
+  },
+  "walk": {
+   "sig": "5fb9e7153b6d41fc",
+   "sol": "durrruurddurrrrddddlludrddllurrr",
+   "shortest": 32,
+   "positions": 10094
+  }
+ },
+ "5.0": {
+  "steps": {
+   "02953a70ebeb5d38": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 30,744 positions finds no solution",
+    "n": 30744
+   },
+   "38fcb3f0828709f9": {
+    "ok": true,
+    "v": "checked on every one of the 300,176 possible moves between the 94,262 reachable positions",
+    "n": 94262
+   },
+   "81e9f10513d6ba52": {
+    "ok": true,
+    "v": "of the 94,262 positions reachable, 13,390 have this property and none of them can still be won",
+    "n": 94262
+   },
+   "11d596bcb77f4dc4": {
+    "ok": true,
+    "v": "breadth-first search over 44,675 positions",
+    "n": 44675
+   }
+  },
+  "walk": {
+   "sig": "70b93bf663c4cbe9",
+   "sol": "rrrrrrrllllurddururddldl",
+   "shortest": 24,
+   "positions": 44675
+  }
+ },
+ "5.1": {
+  "steps": {
+   "5fe950c211bffdc5": {
+    "ok": true,
+    "v": "checked on every one of the 213,520 possible moves between the 76,933 reachable positions",
+    "n": 76933
+   },
+   "65a5a44b8153af23": {
+    "ok": true,
+    "v": "keeping Claude out of either pocket leaves no solution (49,504 and 49,504 positions searched)",
+    "n": 99008
+   },
+   "487888d4b6f47dda": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (76,933 positions searched)",
+    "n": 76933
+   },
+   "b65ef0937e910f3d": {
+    "ok": true,
+    "v": "on every one of the 213,520 possible moves, Claude goes in only when the room has bedrock or a crate behind it; and forbidding the east entry with a crate as the pin leaves no solution (61,046 positions searched)",
+    "n": 137979
+   },
+   "23bc6b09e10ef669": {
+    "ok": true,
+    "v": "on every possible move a room that is on its dot stays there; and of the 76,933 positions reachable, 5,211 have this property and none of them can still be won (the property being: the room is on its dot and the east dot is still empty)",
+    "n": 76933
+   },
+   "e31a4809b9683fc3": {
+    "ok": true,
+    "v": "breadth-first search over 67,339 positions",
+    "n": 67339
+   }
+  },
+  "walk": {
+   "sig": "5c161f548e114f4c",
+   "sol": "dllurluurdduurrdluldrrdlulldrurdrdlrullldrrrdruu",
+   "shortest": 48,
+   "positions": 67339
+  }
+ },
+ "6.0": {
+  "steps": {
+   "133352c7363d4e3b": {
+    "ok": true,
+    "v": "of the 2,913 positions reachable, 671 have this property and none of them can still be won",
+    "n": 2913
+   },
+   "331c4da964affff8": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 794 positions finds no solution",
+    "n": 794
+   },
+   "c55973f893035a54": {
+    "ok": true,
+    "v": "with the outside Claude kept off the two westmost cells of the corridor, an exhaustive search of 655 positions finds no solution",
+    "n": 655
+   },
+   "5155f8582972ba73": {
+    "ok": true,
+    "v": "forbidding a Claude from entering the west door while the other stands in the pocket leaves no solution (971 positions searched); the same if the entry may not shove the crate off the doorstep (788)",
+    "n": 1759
+   },
+   "7b66fa2b3671be02": {
+    "ok": true,
+    "v": "forbidding the first westward push of the room while the other Claude is inside it leaves no solution (997 positions searched); and on every possible move, a Claude on the west doorstep when the room is pushed west ends up outside it (unless the cell he would step onto is taken, or is the end of the corridor)",
+    "n": 997
+   },
+   "7f2890ce6236ef3c": {
+    "ok": true,
+    "v": "breadth-first search over 1,278 positions: 17 is the shortest; every solution pushes the crate up from (2,1) onto its dot; and the shortest solution that ends with a Claude outside the room takes 18",
+    "n": 3937
+   }
+  },
+  "walk": {
+   "sig": "a26a218128284caa",
+   "sol": "lllrdrrrullllldru",
+   "shortest": 17,
+   "positions": 1278
+  }
+ },
+ "6.1": {
+  "steps": {
+   "a4fd0cc05c371773": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 298,770 positions finds no solution",
+    "n": 298770
+   },
+   "57bb67e39c1961f1": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 298,770 positions finds no solution",
+    "n": 298770
+   },
+   "88815739d112fa5c": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 298,770 positions finds no solution",
+    "n": 298770
+   },
+   "4469bb046230ed31": {
+    "ok": true,
+    "v": "walk one step further west in the solution, onto the lower crate's starting cell (3,4), and the engine refuses the restart; and across all 1,560,960 reachable positions no restart ever leaves Claude sharing a cell with a crate",
+    "n": 1560960
+   },
+   "607c0662a34d928d": {
+    "ok": true,
+    "v": "breadth-first search over 82,924 positions",
+    "n": 381694
+   }
+  },
+  "walk": {
+   "sig": "8fa471e169ea6be6",
+   "sol": "urrrrrrrudrddllllxllrrrrrruullllll",
+   "shortest": 34,
+   "positions": 82924
+  }
+ },
+ "∞": {
+  "steps": {
+   "2cd9dbde848304dc": {
+    "ok": true,
+    "v": "at the start CLAUDE IS YOU is spelled twice and no sentence mentions QUEST",
+    "n": 1
+   },
+   "3c12ccdf945b0dae": {
+    "ok": true,
+    "v": "the three title words never move on any of the 14,319,876 possible moves; and with QUEST IS YOU and QUEST IS PUSH both forbidden there is no solution (3,537,292 positions searched)",
+    "n": 7565208
+   },
+   "af54232f16eafd6b": {
+    "ok": true,
+    "v": "QUEST IS PUSH can be spelled (in 25 inputs), but with QUEST IS YOU forbidden an exhaustive search of 3,571,686 positions finds no solution",
+    "n": 3571686
+   },
+   "8083d7dab59c01d1": {
+    "ok": true,
+    "v": "on every one of the 14,319,876 possible moves between the 4,027,916 reachable positions, the three words inside the little room stay where they are and Claude is YOU afterwards",
+    "n": 4027916
+   },
+   "331b426497e462dd": {
+    "ok": true,
+    "v": "on every one of the 14,319,876 possible moves: YOU leaves column 6 sideways only from row 1, and while it sits at (6,1) Claude steps onto (7,1) only from (8,1)",
+    "n": 4027916
+   }
+  },
+  "walk": {
+   "sig": "357bbe04ac619da9",
+   "sol": "dduullldllddrrudruulldluudrrulxdduullldluxdldddrru",
+   "shortest": 50,
+   "positions": 1356679
+  }
+ }
+}

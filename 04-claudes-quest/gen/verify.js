@@ -1,0 +1,148 @@
+// Proves the deduction key and writes it out.
+//   node gen/verify.js              prove every stage, then write src/key.js, DEDUCTION_KEY.md, SOLUTION.md
+//   node gen/verify.js 2.1 6.0      prove only those stages (results are remembered in gen/proofs.json)
+//   node gen/verify.js --trace 5.1  also print what each leg of the walkthrough actually does
+//   node gen/verify.js --write      write the documents from remembered proofs (refuses if any is stale or failed)
+// A step is "proved" when its machine check — an exhaustive search of the stage's state graph on the game's
+// own engine — comes back true. If any check fails, nothing is written.
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const E = require('../src/engine.js'); const { STAGES, PHASES } = require('../src/levels.js');
+const { ctx, fmt } = require('./prove.js'); const K = require('./deductions.js');
+
+const args = process.argv.slice(2), TRACE = args.includes('--trace'), WRITE_ONLY = args.includes('--write');
+const ids = args.filter(a => !a.startsWith('--'));
+const CACHE = path.join(__dirname, 'proofs.json');
+const cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, 'utf8')) : {};
+// a proof is remembered per step, keyed by the stage definition and the source of the check itself
+const sha = t => crypto.createHash('sha1').update(t).digest('hex').slice(0, 16);
+const stepSig = (st, step) => sha(JSON.stringify(st) + '|' + step.check);
+const walkSig = st => sha(JSON.stringify(st) + '|' + JSON.stringify(K[st.id].walk.map(w => w[0])));
+for (const st of STAGES) {            // old layout (a list per stage) -> new layout (a table per stage)
+  const e = cache[st.id]; if (e && Array.isArray(e.steps)) { const t = {}; if (e.steps.length === K[st.id].steps.length) e.steps.forEach((r, i) => { t[stepSig(st, K[st.id].steps[i])] = r; }); cache[st.id] = { steps: t, walk: e.walkOk ? { sig: walkSig(st), sol: e.sol, shortest: e.shortest, positions: e.positions } : null }; }
+}
+const FORCE = args.includes('--force');
+
+function legs(st, c) {
+  // replay the walkthrough leg by leg, describing what really happens
+  const L = c.L, nm = i => { const e = L.ents[i]; return e.kind === 'tok' ? e.text : e.kind === 'room' ? 'ROOM' : e.kind; };
+  const pos = cell => (L.cr[cell] ? 'r' + L.cr[cell] + ':' : '') + '(' + L.cx[cell] + ',' + L.cy[cell] + ')';
+  let s = L.init; const out = [];
+  for (const [mv, text] of K[st.id].walk) {
+    const ev = [];
+    for (const a of mv) {
+      const e = { moves: [] }, before = E.sentences(L, s).map(z => z.noun + ' IS ' + z.prop).sort().join('; ');
+      const ns = E.step(L, s, a, e); if (!ns) throw new Error(st.id + ': walkthrough move is not legal in leg "' + mv + '"');
+      const after = E.sentences(L, ns).map(z => z.noun + ' IS ' + z.prop).sort().join('; ');
+      ev.push(a.toUpperCase() + ': ' + (a === 'x' ? 'restart' : e.moves.map(m => nm(m.i) + (m.pushed ? '*' : '') + ' ' + pos(m.from) + '>' + pos(m.to)).join(', ')) + (before !== after ? '   [rules: ' + (after || 'none') + ']' : ''));
+      s = ns;
+    }
+    out.push({ mv, text, ev });
+  }
+  return { out, end: s };
+}
+
+function prove(st) {
+  const k = K[st.id]; if (!k) throw new Error('no key for ' + st.id);
+  const entry = cache[st.id] && cache[st.id].steps && !Array.isArray(cache[st.id].steps) ? cache[st.id] : (cache[st.id] = { steps: {}, walk: null });
+  const c = ctx(st), t0 = Date.now(); let ok = true;
+  const sol = k.walk.map(w => w[0]).join('');
+  console.log('\n== ' + st.id + '  ' + st.name + '   ' + sol.toUpperCase() + '  (' + sol.length + ')');
+  if (FORCE || !entry.walk || entry.walk.sig !== walkSig(st)) {
+    const sh = c.shortest(), rp = E.run(c.L, sol), good = !!(rp.ok && rp.won) && sol.length === sh.path.length;
+    entry.walk = good ? { sig: walkSig(st), sol, shortest: sh.path.length, positions: sh.n } : null;
+    if (!good) { ok = false; console.log('   !! walkthrough: legal+wins=' + !!(rp.ok && rp.won) + ' length ' + sol.length + ' vs shortest ' + sh.path.length + ' ' + sh.path); }
+  }
+  if (TRACE) { const lg = legs(st, c); for (const l of lg.out) { console.log('   ' + l.mv.toUpperCase().padEnd(10) + l.text); for (const e of l.ev) console.log('        ' + e); } }
+  const keep = {};
+  k.steps.forEach((step, i) => {
+    const sg = stepSig(st, step), old = entry.steps[sg];
+    if (old && old.ok && !FORCE) { keep[sg] = old; console.log('   ok   ' + (i + 1) + '. ' + step.h + '\n        ' + old.v + '  [remembered]'); return; }
+    const t = Date.now(); let r;
+    try { r = step.check(c); } catch (err) { r = { ok: false, say: 'check threw: ' + err.stack }; }
+    const good = !!(r && r.ok);
+    keep[sg] = { ok: good, v: r && r.say || '', n: r && r.n || 0 };
+    if (!good) ok = false;
+    console.log('   ' + (good ? 'ok  ' : 'FAIL') + ' ' + (i + 1) + '. ' + step.h + '\n        ' + (r && r.say) + '  [' + ((Date.now() - t) / 1000).toFixed(1) + 's]' + (good ? '' : '\n        ' + JSON.stringify(Object.assign({}, r, { firstBad: undefined, parts: r && r.parts && r.parts.map(p => p.ok + ':' + p.say), path: r && r.path }))));
+    if (!good && r && r.firstBad) { const b = r.firstBad; console.log('        counter-example: ' + b.a + '  ' + Array.from(b.s).map(x => c.xy(x).join(',')).join(' | ') + '  ->  ' + Array.from(b.ns).map(x => c.xy(x).join(',')).join(' | ')); }
+    entry.steps = Object.assign({}, entry.steps, keep); fs.writeFileSync(CACHE, JSON.stringify(cache, null, 1));
+  });
+  entry.steps = keep;
+  console.log('   ' + (ok ? 'PROVED' : 'NOT PROVED') + ' in ' + ((Date.now() - t0) / 1000).toFixed(1) + 's');
+}
+// the remembered proof of a stage, or null if any part is missing, failed, or out of date
+function proofOf(st) {
+  const e = cache[st.id], k = K[st.id]; if (!e || !e.walk || e.walk.sig !== walkSig(st) || Array.isArray(e.steps)) return null;
+  const steps = k.steps.map(s => e.steps[stepSig(st, s)]); if (steps.some(r => !r || !r.ok)) return null;
+  return { sol: e.walk.sol, positions: e.walk.positions, steps };
+}
+
+/* ---------------------------------------------------------------- documents */
+const up = s => s.toUpperCase().replace(/X/g, '⟲');
+const groups = walk => walk.map(w => up(w[0])).join(' ');
+const mapOf = st => st.rooms.map((r, i) => {
+  const w = Math.max.apply(null, r.map.map(l => l.length)), d = r.doors || {};
+  const rows = r.map.map((l, y) => (d.l === y ? '>' : '|') + l.padEnd(w) + (d.r === y ? '<' : '|'));
+  const bar = col => ' ' + Array.from({ length: w }, (_, x) => x === col ? 'v' : '-').join('') + ' ';
+  return (st.rooms.length > 1 ? (i ? 'room ' + i + (r.label ? ' “' + r.label + '”' : '') + ' (inside the crate marked ' + i + ')' : 'room 0 (outside)') + '\n' : '') + bar(d.u) + '\n' + rows.join('\n') + '\n' + bar(d.d).replace('v', '^');
+}).join('\n\n');
+const rulesOf = st => st.rules.map(r => r[0] + ' IS ' + r[1]).join(' · ') + (st.reset ? ' · restart key enabled' : '');
+
+function documents(proofs) {
+  const total = STAGES.reduce((a, st) => a + proofs[st.id].sol.length, 0);
+  const nsteps = STAGES.reduce((a, st) => a + K[st.id].steps.length, 0);
+  let D = '', S = '';
+  D += '# Claude’s Quest — deduction key\n\n';
+  D += 'This is the argument that every stage can be solved **by reasoning from what is on the screen**, not by trial and error — and that the reasoning is sound.\n\n';
+  D += 'Each stage below is a short chain of numbered deductions. Every deduction has three parts:\n\n';
+  D += '- the **claim**, in bold;\n- the **reason** a solver can see it, from the board and the rules alone;\n- a **machine check**: an exhaustive search of that stage’s complete state graph, run on the same engine the game uses (`src/engine.js`), that confirms the claim is literally true.\n\n';
+  D += 'The checks come in a few shapes. *“With that removed … no solution”* means the move in question was deleted from the game and the whole graph searched again: if nothing wins, every solution needs that move. *“None of them can still be won”* is a backward search from all winning positions. *“Checked on every one of the N possible moves”* is a property verified edge by edge.\n\n';
+  D += 'All ' + nsteps + ' deductions across the ' + STAGES.length + ' stages pass. To re-run them: `node gen/verify.js` (the claims are in `gen/deductions.js`, the search in `gen/prove.js` and `gen/solve.js`). If any claim is false the script says which, shows a counter-example, and refuses to write this file.\n\n';
+  D += '## What you are given\n\n';
+  D += 'The game never explains more than this, and nothing below uses more than this.\n\n';
+  D += '1. An arrow key moves everything that **IS YOU** one cell, if it can move.\n';
+  D += '2. Walking into something that **IS PUSH** pushes it one cell — unless there is anything solid behind it. Two things are never pushed at once.\n';
+  D += '3. Things that are **STOP** (walls) block. Bedrock — wall drawn as part of the room’s own frame rather than as separate blocks, `=` in the maps — blocks no matter what the rules say.\n';
+  D += '4. A thing with no rule at all is a **ghost**: it is drawn as a dashed outline, and everything passes through it.\n';
+  D += '5. From version 2, **R restarts** the stage: everything returns to where it began, except things that are **KEEP**. A restart is refused if it would put two solid things on one cell.\n';
+  D += '6. From version 3 there may be several things that are YOU. One key moves them all.\n';
+  D += '7. From version 4 some rules are spelled out on the floor as pushable words: **NOUN IS PROPERTY**, read left-to-right or top-to-bottom. A sentence counts only while its three words are adjacent. Words are always pushable. The Rules panel lists what is currently true.\n';
+  D += '8. From version 5 a crate with a window is a **room**, and still a crate. It is pushed like one. If you walk into a side that has a door and the crate *cannot* be pushed, you go in instead. A thing you push against a door goes in too (two things are never pushed at once). Leaving a room through a door puts you on the cell just outside its crate, on that side.\n';
+  D += '9. A stage is won when every dot holds a crate, every ring holds a disk, and every labelled outline holds the thing it names.\n\n';
+  D += 'Cells are written (column, row), counted from 0 at the top-left of a room. Maps use the legend in `src/levels.js`: `@` Claude, `$` crate, `.` dot, `*` crate on a dot, `&` disk, `o` ring, `#` wall, `=` bedrock, a digit for a crate that contains that room, and letters for words (`C` CLAUDE, `B` CRATE, `W` WALL, `Q` QUEST, `I` IS, `Y` YOU, `P` PUSH, `S` STOP, `K` KEEP, `\'` ’S). `>` `<` `v` `^` on a frame mark a door. `⟲` in a solution is the restart key.\n\n';
+
+  S += '# Claude’s Quest — solutions\n\n';
+  S += 'Shortest solutions for all ' + STAGES.length + ' stages: ' + total + ' key presses in total. Each was found by breadth-first search over the complete state graph, so none can be shortened; the walkthrough legs below were replayed on the game’s engine by `node gen/verify.js`.\n\n';
+  S += '`U D L R` are the arrow keys and `⟲` is restart (the R key). For *why* each of these is the answer — and proof that it can be reasoned out — see [DEDUCTION_KEY.md](DEDUCTION_KEY.md). In the game, press **H** for the same key one step at a time.\n\n';
+  S += '| Stage | Name | Keys | Solution |\n|---|---|---:|---|\n';
+  for (const st of STAGES) S += '| ' + st.id + ' | ' + st.name + ' | ' + proofs[st.id].sol.length + ' | `' + groups(K[st.id].walk) + '` |\n';
+  S += '\n';
+
+  let ph = 0;
+  for (const st of STAGES) {
+    const k = K[st.id], p = proofs[st.id];
+    if (st.phase !== ph) { ph = st.phase; const P = PHASES[ph]; const head = '## ' + P.ver + ' — ' + P.name + '\n\n*' + P.line + '*\n\n'; D += head; S += head; }
+    const title = '### ' + st.id + ' · ' + st.name + '\n\n';
+    const board = '```\n' + mapOf(st) + '\n```\n\n';
+    D += title + '> ' + st.note + '\n\n' + board + 'Rules in force: ' + rulesOf(st) + '.\n\n';
+    k.steps.forEach((s, i) => { D += (i + 1) + '. **' + s.h + '** ' + s.p + '\n   - *Machine check:* ' + p.steps[i].v + '.\n'; });
+    D += '\n**Solution** (' + p.sol.length + ' keys, shortest possible; ' + fmt(p.positions) + ' positions searched): `' + groups(k.walk) + '`\n\n';
+    S += title + board + '`' + groups(k.walk) + '` — ' + p.sol.length + ' keys\n\n';
+    k.walk.forEach(w => { S += '- `' + up(w[0]) + '` ' + w[1] + '\n'; });
+    S += '\n';
+  }
+  const key = {}; for (const st of STAGES) key[st.id] = { sol: proofs[st.id].sol, walk: K[st.id].walk, steps: K[st.id].steps.map((s, i) => ({ h: s.h, p: s.p, v: proofs[st.id].steps[i].v })) };
+  const root = path.join(__dirname, '..');
+  fs.writeFileSync(path.join(root, 'src/key.js'), '/* Generated by gen/verify.js from gen/deductions.js — do not edit. Every step here passed its machine check. */\n(function(root){root.CQKey=' + JSON.stringify(key) + ';})(typeof self!=="undefined"?self:this);\n');
+  fs.writeFileSync(path.join(root, 'DEDUCTION_KEY.md'), D);
+  fs.writeFileSync(path.join(root, 'SOLUTION.md'), S);
+  console.log('\nwrote src/key.js, DEDUCTION_KEY.md, SOLUTION.md  (' + nsteps + ' deductions, ' + total + ' keys)');
+}
+
+/* ---------------------------------------------------------------- main */
+if (!WRITE_ONLY) {
+  for (const st of STAGES) { if (ids.length && !ids.includes(st.id)) continue; prove(st); fs.writeFileSync(CACHE, JSON.stringify(cache, null, 1)); }
+} else fs.writeFileSync(CACHE, JSON.stringify(cache, null, 1));
+const proofs = {}, bad = [];
+for (const st of STAGES) { const p = proofOf(st); if (p) proofs[st.id] = p; else bad.push(st.id); }
+if (bad.length) { console.log('\nNOT WRITTEN — unproved, failed or out of date: ' + bad.join(', ')); process.exitCode = 1; }
+else documents(proofs);

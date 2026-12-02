@@ -1,0 +1,3 @@
+// Solve every stage from scratch and print shortest solutions (sanity check of levels.js).
+const E = require('../src/engine.js'); const { STAGES } = require('../src/levels.js'); const { solve, pushes } = require('./solve.js'); const { show } = require('./util.js');
+for (const st of STAGES) { const L = E.compile(st); const t0 = Date.now(); const r = solve(L, { max: 8e6 }); console.log(st.id.padEnd(4), st.name.padEnd(26), r.solved ? ('moves ' + String(r.path.length).padStart(3) + ' pushes ' + String(pushes(L, r.path)).padStart(2) + ' states ' + String(r.n).padStart(8) + ' ' + (Date.now() - t0) + 'ms  ' + r.path) : 'UNSOLVED ' + r.n); }

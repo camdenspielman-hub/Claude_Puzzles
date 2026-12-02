@@ -1,0 +1,34 @@
+// Phone-width smoke test: touch controls, layout and the key drawer.   node test/phone.js [screenshot-dir]
+const { chromium, devices } = require('playwright'); const path = require('path'), fs = require('fs');
+const shots = process.argv[2]; if (shots) fs.mkdirSync(shots, { recursive: true });
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext(Object.assign({}, devices['Pixel 7']));
+  const page = await ctx.newPage();
+  const errors = []; page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  await page.goto('file://' + path.resolve(__dirname, '..', 'index.html') + '#unlock');
+  await page.waitForFunction(() => window.CQ && CQ.state().mode === 'title');
+  const snap = async n => { if (shots) await page.screenshot({ path: path.join(shots, n + '.png') }); };
+  const wide = async tag => { const o = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if (o > 0) { errors.push(tag + ': page scrolls sideways by ' + o + 'px'); } };
+  await snap('p0-title'); await wide('title');
+  await page.locator('#title-opts button').first().tap();
+  await page.waitForFunction(() => CQ.state().mode === 'play' && !CQ.state().lock);
+  // touch: solve 1.0 with the on-screen pad
+  for (let i = 0; i < 3; i++) { await page.locator('#touch [data-a="r"]').tap(); await page.waitForTimeout(160); }
+  await page.waitForFunction(() => '1.0' in CQ.save().done); console.log('1.0 solved by touch');
+  await page.evaluate(() => CQ.loadStage(1)); await page.waitForTimeout(1600);   // jumping away mid-celebration must not fire the pending "next stage"
+  if ((await page.evaluate(() => CQ.state().id)) !== '1.1') errors.push('stage changed under a pending timer');
+  for (const [idx, name] of [[3, 'p1-learn'], [5, 'p2-agents'], [8, 'p3-update'], [10, 'p4-descend'], [12, 'p5-escalate'], [13, 'p6-finale']]) {
+    await page.evaluate(i => CQ.loadStage(i), idx); await page.waitForTimeout(1500); await snap(name); await wide(name);
+    const r = await page.evaluate(() => { const b = document.getElementById('board').getBoundingClientRect(), t = document.getElementById('touch').getBoundingClientRect(); return { board: [b.width | 0, b.height | 0], touch: [t.top | 0, t.height | 0], vh: innerHeight }; });
+    console.log(name, JSON.stringify(r));
+  }
+  await page.evaluate(() => CQ.loadStage(9)); await page.waitForTimeout(900);
+  await page.locator('#btn-menu').tap(); await page.waitForTimeout(300); await snap('p7-menu'); await wide('menu');
+  await page.locator('#drawer [data-tab="key"]').tap(); await page.waitForTimeout(200);
+  for (let i = 0; i < 12; i++) { const b = page.locator('#drawer-body .btn').first(); if (!(await b.count())) break; const t = await b.textContent(); if (/Play it/.test(t)) break; await b.tap(); await page.waitForTimeout(120); }
+  await snap('p8-key'); await wide('key');
+  await page.locator('#drawer [data-tab="how"]').tap(); await page.waitForTimeout(200); await snap('p9-how'); await wide('how');
+  console.log('errors:', errors.length); errors.forEach(e => console.log('  ' + e)); if (errors.length) process.exitCode = 1;
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });

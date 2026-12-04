@@ -20,4 +20,7 @@ const PHASES = [null,
 const WORLDS = fs.readdirSync(__dirname).filter(f => /^w\d\d[a-z]?\.js$/.test(f)).sort().map(f => { try { return Object.assign({ file: f.replace('.js', '') }, require(path.join(__dirname, f))); } catch (e) { console.error('!! ' + f + ' did not load: ' + e.message); return null; } }).filter(Boolean);
 const STAGES = [], K = {}, worldOf = {};
 for (const W of WORLDS) for (const st of W.stages) { st.phase = W.version; STAGES.push(st); worldOf[st.id] = W.file; if (W.key && W.key[st.id]) K[st.id] = W.key[st.id]; }
-module.exports = { STAGES, PHASES, K, WORLDS, worldOf };
+// The hidden chain: a world may export `meta` — legs [inputs, what they do] that, played from the main ending, fill the
+// title screen's two empty cells — and `metaText`, a paragraph for the deduction key.
+const META = [].concat(...WORLDS.map(W => W.meta || [])), META_TEXT = WORLDS.map(W => W.metaText).filter(Boolean).join(' ');
+module.exports = { STAGES, PHASES, K, WORLDS, worldOf, META, META_TEXT };

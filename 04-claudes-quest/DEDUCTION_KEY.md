@@ -14,19 +14,26 @@ All 71 deductions across the 14 stages pass. To re-run them: `node gen/verify.js
 
 ## What you are given
 
-The game never explains more than this, and nothing below uses more than this.
+The game never explains more than this, and nothing below uses more than this. Each version adds one rule set; a stage uses only its own version and earlier ones.
 
 1. An arrow key moves everything that **IS YOU** one cell, if it can move.
 2. Walking into something that **IS PUSH** pushes it one cell — unless there is anything solid behind it. Two things are never pushed at once.
-3. Things that are **STOP** (walls) block. Bedrock — wall drawn as part of the room’s own frame rather than as separate blocks, `=` in the maps — blocks no matter what the rules say.
-4. A thing with no rule at all is a **ghost**: it is drawn faint, as a dashed outline, and everything passes through it.
-5. From version 2, **R restarts** the stage: everything returns to where it began, except things that are **KEEP**. A restart is refused if it would put two solid things on one cell.
-6. From version 3 there may be several things that are YOU. One key moves them all.
-7. From version 4 some rules are spelled out on the floor as pushable words: **NOUN IS PROPERTY**, read left-to-right or top-to-bottom. A sentence counts only while its three words are adjacent. Words are always pushable. The Rules panel lists what is currently true.
-8. From version 5 a crate with a window is a **room**, and still a crate. It is pushed like one. If you walk into a side that has a door and the crate *cannot* be pushed, you go in instead. A thing you push against a door goes in too (two things are never pushed at once). Leaving a room through a door puts you on the cell just outside its crate, on that side.
-9. A stage is won when every dot holds a crate, every ring holds a disk, and every labelled outline holds the thing it names.
+3. Things that are **STOP** (walls) block. Bedrock (`=`) blocks no matter what the rules say.
+4. A thing with none of YOU, PUSH or STOP is a **ghost**: drawn as a dashed outline; everything passes through it and it weighs nothing.
+5. *v2 LEARN.* **R restarts** the stage: everything returns to where it began, except things that are **KEEP**. A restart is refused if it would put two solid things on one cell.
+6. *v3 AGENTS.* There may be several things that are YOU. One key moves them all; a blocked one stays put.
+7. *v4 UPDATE.* Rules are spelled on the floor as pushable words: **NOUN IS PROPERTY**, read left-to-right or top-to-bottom. A sentence counts only while its three words are in line. Words are always pushable.
+8. *v5 DESCEND.* A crate with a window is a **room**, and still a crate. If you walk into a side that has a door and the crate cannot be pushed, you go in instead; a thing pushed against a door goes in. Leaving through a door puts you beside the crate, wherever it now is.
+9. *v6 EVALS.* A **plate** is down while something solid stands on it. A **gate** of the same colour is open while every plate of its colour is down. A closed gate cannot be entered.
+10. *v7 SLIP.* A **SLIP** thing that starts moving keeps going until something stops it.
+11. *v8 QUOTA.* A number on a thing is how many more times it can be shoved. A spent thing cannot be shoved at all — the game answers 429.
+12. *v9 UNSUPERVISED.* **AUTO** things (bots) step forward by themselves every turn, after you, the way they face; blocked, they turn round. **Space waits** a turn. Things face the way they last moved or were shoved.
+13. *v10 ERASE.* At the end of a turn, a cell holding an **ERASE** thing (a void) and anything else is emptied. Erased things come back on a restart unless they are KEEP.
+14. *v11 SKIP.* Some rooms **wrap**: leaving by one edge you come in at the opposite edge. Shoves, slides and sentences carry across the seam.
+15. *v12 TAKEOFF.* All of the above at once. *ANTI* (a YOU thing that moves the opposite way) appears in the title-screen stages.
+16. A stage is won when every dot holds a crate, every ring holds a disk, and every labelled outline holds the thing it names. Every rule and gate state is read once, at the start of a turn.
 
-Cells are written (column, row), counted from 0 at the top-left of a room. Maps use the legend in `src/levels.js`: `@` Claude, `$` crate, `.` dot, `*` crate on a dot, `&` disk, `o` ring, `#` wall, `=` bedrock, a digit for a crate that contains that room, and letters for words (`C` CLAUDE, `B` CRATE, `W` WALL, `Q` QUEST, `I` IS, `Y` YOU, `P` PUSH, `S` STOP, `K` KEEP, `'` ’S). `>` `<` `v` `^` on a frame mark a door. `⟲` in a solution is the restart key.
+Cells are written (column, row), counted from 0 at the top-left of a room. Maps use the legend in `src/levels.js`: `@` Claude, `$` crate, `.` dot, `*` crate on a dot, `&` disk, `o` ring, `#` wall, `=` bedrock, a digit for a crate with that room inside, `a b c` plates and `x y z` their gates, `> v < ^` bots, `~` voids, capital letters for words.
 
 ## v1 — CLASSIC
 
@@ -51,7 +58,7 @@ Rules in force: CLAUDE IS YOU · CRATE IS PUSH · WALL IS STOP.
 
 **Solution** (3 keys, shortest possible; 5 positions searched): `RRR`
 
-### 1.1 · Bottleneck
+### 1.2 · Bottleneck
 
 > Three boxes, one storage column.
 
@@ -115,7 +122,7 @@ Rules in force: CLAUDE IS YOU · CRATE IS PUSH · WALL IS STOP · DISK IS PUSH �
 
 **Solution** (10 keys, shortest possible; 160 positions searched): `URD RRR ⟲ RRR`
 
-### 2.1 · Leave it as you found it
+### 2.2 · Leave it as you found it
 
 > The crate is already home. It will not stay there.
 
@@ -292,6 +299,36 @@ Rules in force: CRATE IS PUSH · WALL IS STOP.
 
 **Solution** (32 keys, shortest possible; 10,094 positions searched): `D URRR UUR DDU RRRR DDDD LL U D RDDLLU RRR`
 
+### 4.3 · You are the save file
+
+> Where do you want to be standing when everything else resets?
+
+```
+ ---------- 
+|=====CI   |
+|====   K  |
+| . $      |
+|@  =====$=|
+| . $      |
+|======== =|
+ ---------- 
+```
+
+Rules in force: CLAUDE IS YOU · CRATE IS PUSH · WALL IS STOP · restart key enabled.
+
+1. **Every crate needs to be pushed from the side you cannot reach.** Claude starts in the west pocket. Two crates plug the two corridors and want to come west, toward him; the third stands in the doorway between the corridors and wants to go up. Each has to be pushed from its far side. Going along the top means shoving the upper crate ahead of you to the east end, where it can never come back; going along the bottom does the same to the lower crate; and the doorway crate can only be cleared by pushing it down a dead-end stub. Whatever you do to get behind one crate ruins another.
+   - *Machine check:* with that removed, an exhaustive search of 298,770 positions finds no solution.
+2. **A restart would fix the crates — and put Claude back in the pocket.** Unless he is KEEP. The words CLAUDE IS sit in the top row with a gap after them, and KEEP lies loose one row down. Pushed up from below, it completes CLAUDE IS KEEP.
+   - *Machine check:* with that removed, an exhaustive search of 298,770 positions finds no solution.
+3. **The useful place to be standing is the lower corridor.** After the restart the lower-corridor crate is back at (3,4) and wants pushing west, and the doorway crate is back at (8,3) and wants pushing up from below. Both are served from the lower corridor, and the only way into it without losing the lower crate is to sacrifice the doorway crate down the stub — which the restart then undoes.
+   - *Machine check:* with that removed, an exhaustive search of 298,770 positions finds no solution.
+4. **A restart is refused if you are standing where something has to come back.** Two solid things cannot share a cell, so do not stop on a crate's starting cell.
+   - *Machine check:* walk one step further west in the solution, onto the lower crate's starting cell (3,4), and the engine refuses the restart; and across all 1,560,960 reachable positions no restart ever leaves Claude sharing a cell with a crate.
+5. **One restart is enough, and 34 key presses is the least possible.** The word KEEP goes home with everything else, so the rule lasts for exactly one restart. That is all it needs to.
+   - *Machine check:* breadth-first search over 82,924 positions.
+
+**Solution** (34 keys, shortest possible; 82,924 positions searched): `URRRRRRR U DR DD LLLL ⟲ LL RRRRRRUU LLLLLL`
+
 ## v5 — DESCEND
 
 *Contains itself.*
@@ -328,7 +365,42 @@ Rules in force: CLAUDE IS YOU · CRATE IS PUSH · WALL IS STOP.
 
 **Solution** (24 keys, shortest possible; 44,675 positions searched): `RRR R RRR LLLL URDD UR URDD LDL`
 
-### 5.1 · Strange loop
+### 5.1 · Trading places
+
+> The crate has a tenant. The corridor is one Claude wide.
+
+```
+room 0 (outside)
+ ------ 
+|.  @1 |
+ ------ 
+
+room 1 “annex” (inside the crate marked 1)
+ --- 
+|@ .|
+>$  <
+| = |
+ --- 
+```
+
+Rules in force: CLAUDE IS YOU · CRATE IS PUSH · WALL IS STOP.
+
+1. **The Claude outside can only do harm.** The room-crate has to travel four cells west. The outside Claude is west of it in a corridor one cell wide: all he can do is push it east, into the dead-end pocket, where nothing can ever get behind it.
+   - *Machine check:* of the 4,641 positions reachable, 1,342 have this property and none of them can still be won.
+2. **So a Claude must leave by the east door and push the room from the pocket.** Leaving through the east door puts you on the cell east of the crate — the pocket — which is the only place it can be pushed west from. The Claude who starts inside is the one who can get there.
+   - *Machine check:* with that removed, an exhaustive search of 1,465 positions finds no solution.
+3. **The Claude outside has to back off first.** The inside Claude needs three RIGHTs to get out: two steps and the exit. The outside Claude hears every one of them, and if he is touching the crate while the pocket is still empty he pushes it in (step 1). He starts right beside it, so he must retreat before those RIGHTs are spent. The far end of the corridor makes the count exact: three LEFTs, which cost the inside Claude nothing because he is against his own west wall.
+   - *Machine check:* with the outside Claude kept off the two westmost cells of the corridor, an exhaustive search of 1,313 positions finds no solution.
+4. **Now the outside Claude is in the way, and must go inside.** The corridor is one Claude wide and the room has to pass along all of it. The only place for him to go is into the room, and the only moment its west door will take him is when the room cannot move: with the other Claude standing in the pocket behind it. Going in shoves the little crate off the doorstep to the middle of the room.
+   - *Machine check:* forbidding a Claude from entering the west door while the other stands in the pocket leaves no solution (1,642 positions searched); the same if the entry may not shove the crate off the doorstep (1,029).
+5. **He rides inside while the room is pushed — and must not be on the doorstep.** Every LEFT that pushes the room is also a LEFT for the Claude inside it. If he is standing on the west doorstep he walks straight back out into the corridor, in front of the room. One step up first, and every LEFT after that is a bump against his own wall.
+   - *Machine check:* forbidding the first westward push of the room while the other Claude is inside it leaves no solution (1,668 positions searched); and on every possible move, a Claude on the west doorstep when the room is pushed west ends up outside it (unless the cell he would step onto is taken, or is the end of the corridor).
+6. **The little crate: one push east, one push up.** It is in the middle of the room now, and its dot is the top-east corner: push it east from the doorstep, then up from the cell below it, (2,2). The bedrock block at (1,2) keeps a Claude who has just pushed it east from walking round to (2,2). The other Claude solves that. With the room parked at the end of the corridor it can no longer move, so the pusher walks in through the east door, arrives on (2,1), and one step down is standing exactly where the second push is made from. They push one each: 17 key presses, the least possible. (One Claude can do both pushes alone by sending the crate out of the east door and back in again. That takes 18.)
+   - *Machine check:* breadth-first search over 1,839 positions: 17 is the shortest; every solution pushes the crate up from (2,1) onto its dot; and the shortest solution that ends with a Claude outside the room takes 18.
+
+**Solution** (17 keys, shortest possible; 1,839 positions searched): `LLL R D RR R U LLLL L D R U`
+
+### 5.4 · Strange loop
 
 > The small copy is this room. The doors lead out to wherever it is.
 
@@ -357,75 +429,6 @@ Rules in force: CLAUDE IS YOU · CRATE IS PUSH · WALL IS STOP.
    - *Machine check:* breadth-first search over 67,339 positions.
 
 **Solution** (48 keys, shortest possible; 67,339 positions searched): `DLLUR LUURDD UURRDL ULD RRDL ULLDR URD RDL R ULLLD R R R DRUU`
-
-## v6 — ESCALATE
-
-*All of the above, at once.*
-
-### 6.0 · Trading places
-
-> The crate has a tenant. The corridor is one Claude wide.
-
-```
-room 0 (outside)
- ------ 
-|.  @1 |
- ------ 
-
-room 1 “annex” (inside the crate marked 1)
- --- 
-|@ .|
->$  <
-| = |
- --- 
-```
-
-Rules in force: CLAUDE IS YOU · CRATE IS PUSH · WALL IS STOP.
-
-1. **The Claude outside can only do harm.** The room-crate has to travel four cells west. The outside Claude is west of it in a corridor one cell wide: all he can do is push it east, into the dead-end pocket, where nothing can ever get behind it.
-   - *Machine check:* of the 2,913 positions reachable, 671 have this property and none of them can still be won.
-2. **So a Claude must leave by the east door and push the room from the pocket.** Leaving through the east door puts you on the cell east of the crate — the pocket — which is the only place it can be pushed west from. The Claude who starts inside is the one who can get there.
-   - *Machine check:* with that removed, an exhaustive search of 794 positions finds no solution.
-3. **The Claude outside has to back off first.** The inside Claude needs three RIGHTs to get out: two steps and the exit. The outside Claude hears every one of them, and if he is touching the crate while the pocket is still empty he pushes it in (step 1). He starts right beside it, so he must retreat before those RIGHTs are spent. The far end of the corridor makes the count exact: three LEFTs, which cost the inside Claude nothing because he is against his own west wall.
-   - *Machine check:* with the outside Claude kept off the two westmost cells of the corridor, an exhaustive search of 655 positions finds no solution.
-4. **Now the outside Claude is in the way, and must go inside.** The corridor is one Claude wide and the room has to pass along all of it. The only place for him to go is into the room, and the only moment its west door will take him is when the room cannot move: with the other Claude standing in the pocket behind it. Going in shoves the little crate off the doorstep to the middle of the room.
-   - *Machine check:* forbidding a Claude from entering the west door while the other stands in the pocket leaves no solution (971 positions searched); the same if the entry may not shove the crate off the doorstep (788).
-5. **He rides inside while the room is pushed — and must not be on the doorstep.** Every LEFT that pushes the room is also a LEFT for the Claude inside it. If he is standing on the west doorstep he walks straight back out into the corridor, in front of the room. One step up first, and every LEFT after that is a bump against his own wall.
-   - *Machine check:* forbidding the first westward push of the room while the other Claude is inside it leaves no solution (997 positions searched); and on every possible move, a Claude on the west doorstep when the room is pushed west ends up outside it (unless the cell he would step onto is taken, or is the end of the corridor).
-6. **The little crate: one push east, one push up.** It is in the middle of the room now, and its dot is the top-east corner: push it east from the doorstep, then up from the cell below it, (2,2). The bedrock block at (1,2) keeps a Claude who has just pushed it east from walking round to (2,2). The other Claude solves that. With the room parked at the end of the corridor it can no longer move, so the pusher walks in through the east door, arrives on (2,1), and one step down is standing exactly where the second push is made from. They push one each: 17 key presses, the least possible. (One Claude can do both pushes alone by sending the crate out of the east door and back in again. That takes 18.)
-   - *Machine check:* breadth-first search over 1,278 positions: 17 is the shortest; every solution pushes the crate up from (2,1) onto its dot; and the shortest solution that ends with a Claude outside the room takes 18.
-
-**Solution** (17 keys, shortest possible; 1,278 positions searched): `LLL R D RR R U LLLL L D R U`
-
-### 6.1 · You are the save file
-
-> Where do you want to be standing when everything else resets?
-
-```
- ---------- 
-|=====CI   |
-|====   K  |
-| . $      |
-|@  =====$=|
-| . $      |
-|======== =|
- ---------- 
-```
-
-Rules in force: CLAUDE IS YOU · CRATE IS PUSH · WALL IS STOP · restart key enabled.
-
-1. **Every crate needs to be pushed from the side you cannot reach.** Claude starts in the west pocket. Two crates plug the two corridors and want to come west, toward him; the third stands in the doorway between the corridors and wants to go up. Each has to be pushed from its far side. Going along the top means shoving the upper crate ahead of you to the east end, where it can never come back; going along the bottom does the same to the lower crate; and the doorway crate can only be cleared by pushing it down a dead-end stub. Whatever you do to get behind one crate ruins another.
-   - *Machine check:* with that removed, an exhaustive search of 298,770 positions finds no solution.
-2. **A restart would fix the crates — and put Claude back in the pocket.** Unless he is KEEP. The words CLAUDE IS sit in the top row with a gap after them, and KEEP lies loose one row down. Pushed up from below, it completes CLAUDE IS KEEP.
-   - *Machine check:* with that removed, an exhaustive search of 298,770 positions finds no solution.
-3. **The useful place to be standing is the lower corridor.** After the restart the lower-corridor crate is back at (3,4) and wants pushing west, and the doorway crate is back at (8,3) and wants pushing up from below. Both are served from the lower corridor, and the only way into it without losing the lower crate is to sacrifice the doorway crate down the stub — which the restart then undoes.
-   - *Machine check:* with that removed, an exhaustive search of 298,770 positions finds no solution.
-4. **A restart is refused if you are standing where something has to come back.** Two solid things cannot share a cell, so do not stop on a crate's starting cell.
-   - *Machine check:* walk one step further west in the solution, onto the lower crate's starting cell (3,4), and the engine refuses the restart; and across all 1,560,960 reachable positions no restart ever leaves Claude sharing a cell with a crate.
-5. **One restart is enough, and 34 key presses is the least possible.** The word KEEP goes home with everything else, so the rule lasts for exactly one restart. That is all it needs to.
-   - *Machine check:* breadth-first search over 82,924 positions.
-
-**Solution** (34 keys, shortest possible; 82,924 positions searched): `URRRRRRR U DR DD LLLL ⟲ LL RRRRRRUU LLLLLL`
 
 ## v∞ — QUEST
 

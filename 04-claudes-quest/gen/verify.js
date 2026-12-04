@@ -6,7 +6,7 @@
 // A step is "proved" when its machine check — an exhaustive search of the stage's state graph on the game's
 // own engine — comes back true. If any check fails, nothing is written.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const E = require('../src/engine.js'); const { STAGES, PHASES, K, worldOf } = require('./worlds/index.js');
+const E = require('../src/engine.js'); const { STAGES, PHASES, K, worldOf, META_TEXT } = require('./worlds/index.js');
 const { ctx, fmt } = require('./prove.js');
 
 const args = process.argv.slice(2), TRACE = args.includes('--trace'), WRITE_ONLY = args.includes('--write');
@@ -101,29 +101,45 @@ function documents(proofs) {
   D += 'The checks come in a few shapes. *“With that removed … no solution”* means the move in question was deleted from the game and the whole graph searched again: if nothing wins, every solution needs that move. *“None of them can still be won”* is a backward search from all winning positions. *“Checked on every one of the N possible moves”* is a property verified edge by edge.\n\n';
   D += 'All ' + nsteps + ' deductions across the ' + STAGES.length + ' stages pass. To re-run them: `node gen/verify.js` (the claims are in `gen/deductions.js`, the search in `gen/prove.js` and `gen/solve.js`). If any claim is false the script says which, shows a counter-example, and refuses to write this file.\n\n';
   D += '## What you are given\n\n';
-  D += 'The game never explains more than this, and nothing below uses more than this.\n\n';
+  D += 'The game never explains more than this, and nothing below uses more than this. Each version adds one rule set; a stage uses only its own version and earlier ones.\n\n';
   D += '1. An arrow key moves everything that **IS YOU** one cell, if it can move.\n';
   D += '2. Walking into something that **IS PUSH** pushes it one cell — unless there is anything solid behind it. Two things are never pushed at once.\n';
-  D += '3. Things that are **STOP** (walls) block. Bedrock — wall drawn as part of the room’s own frame rather than as separate blocks, `=` in the maps — blocks no matter what the rules say.\n';
-  D += '4. A thing with no rule at all is a **ghost**: it is drawn faint, as a dashed outline, and everything passes through it.\n';
-  D += '5. From version 2, **R restarts** the stage: everything returns to where it began, except things that are **KEEP**. A restart is refused if it would put two solid things on one cell.\n';
-  D += '6. From version 3 there may be several things that are YOU. One key moves them all.\n';
-  D += '7. From version 4 some rules are spelled out on the floor as pushable words: **NOUN IS PROPERTY**, read left-to-right or top-to-bottom. A sentence counts only while its three words are adjacent. Words are always pushable. The Rules panel lists what is currently true.\n';
-  D += '8. From version 5 a crate with a window is a **room**, and still a crate. It is pushed like one. If you walk into a side that has a door and the crate *cannot* be pushed, you go in instead. A thing you push against a door goes in too (two things are never pushed at once). Leaving a room through a door puts you on the cell just outside its crate, on that side.\n';
-  D += '9. A stage is won when every dot holds a crate, every ring holds a disk, and every labelled outline holds the thing it names.\n\n';
-  D += 'Cells are written (column, row), counted from 0 at the top-left of a room. Maps use the legend in `src/levels.js`: `@` Claude, `$` crate, `.` dot, `*` crate on a dot, `&` disk, `o` ring, `#` wall, `=` bedrock, a digit for a crate that contains that room, and letters for words (`C` CLAUDE, `B` CRATE, `W` WALL, `Q` QUEST, `I` IS, `Y` YOU, `P` PUSH, `S` STOP, `K` KEEP, `\'` ’S). `>` `<` `v` `^` on a frame mark a door. `⟲` in a solution is the restart key.\n\n';
+  D += '3. Things that are **STOP** (walls) block. Bedrock (`=`) blocks no matter what the rules say.\n';
+  D += '4. A thing with none of YOU, PUSH or STOP is a **ghost**: drawn as a dashed outline; everything passes through it and it weighs nothing.\n';
+  D += '5. *v2 LEARN.* **R restarts** the stage: everything returns to where it began, except things that are **KEEP**. A restart is refused if it would put two solid things on one cell.\n';
+  D += '6. *v3 AGENTS.* There may be several things that are YOU. One key moves them all; a blocked one stays put.\n';
+  D += '7. *v4 UPDATE.* Rules are spelled on the floor as pushable words: **NOUN IS PROPERTY**, read left-to-right or top-to-bottom. A sentence counts only while its three words are in line. Words are always pushable.\n';
+  D += '8. *v5 DESCEND.* A crate with a window is a **room**, and still a crate. If you walk into a side that has a door and the crate cannot be pushed, you go in instead; a thing pushed against a door goes in. Leaving through a door puts you beside the crate, wherever it now is.\n';
+  D += '9. *v6 EVALS.* A **plate** is down while something solid stands on it. A **gate** of the same colour is open while every plate of its colour is down. A closed gate cannot be entered.\n';
+  D += '10. *v7 SLIP.* A **SLIP** thing that starts moving keeps going until something stops it.\n';
+  D += '11. *v8 QUOTA.* A number on a thing is how many more times it can be shoved. A spent thing cannot be shoved at all — the game answers 429.\n';
+  D += '12. *v9 UNSUPERVISED.* **AUTO** things (bots) step forward by themselves every turn, after you, the way they face; blocked, they turn round. **Space waits** a turn. Things face the way they last moved or were shoved.\n';
+  D += '13. *v10 ERASE.* At the end of a turn, a cell holding an **ERASE** thing (a void) and anything else is emptied. Erased things come back on a restart unless they are KEEP.\n';
+  D += '14. *v11 SKIP.* Some rooms **wrap**: leaving by one edge you come in at the opposite edge. Shoves, slides and sentences carry across the seam.\n';
+  D += '15. *v12 TAKEOFF.* All of the above at once. *ANTI* (a YOU thing that moves the opposite way) appears in the title-screen stages.\n';
+  D += '16. A stage is won when every dot holds a crate, every ring holds a disk, and every labelled outline holds the thing it names. Every rule and gate state is read once, at the start of a turn.\n\n';
+  D += 'Cells are written (column, row), counted from 0 at the top-left of a room. Maps use the legend in `src/levels.js`: `@` Claude, `$` crate, `.` dot, `*` crate on a dot, `&` disk, `o` ring, `#` wall, `=` bedrock, a digit for a crate with that room inside, `a b c` plates and `x y z` their gates, `> v < ^` bots, `~` voids, capital letters for words.\n\n';
 
   S += '# Claude’s Quest — solutions\n\n';
   S += 'Shortest solutions for all ' + STAGES.length + ' stages: ' + total + ' key presses in total. Each was found by breadth-first search over the complete state graph, so none can be shortened; the walkthrough legs below were replayed on the game’s engine by `node gen/verify.js`.\n\n';
   S += '`U D L R` are the arrow keys and `⟲` is restart (the R key). For *why* each of these is the answer — and proof that it can be reasoned out — see [DEDUCTION_KEY.md](DEDUCTION_KEY.md). In the game, press **H** for the same key one step at a time.\n\n';
   S += '| Stage | Name | Keys | Solution |\n|---|---|---:|---|\n';
-  for (const st of STAGES) S += '| ' + st.id + ' | ' + st.name + ' | ' + proofs[st.id].sol.length + ' | `' + groups(K[st.id].walk) + '` |\n';
+  for (const st of STAGES) if (!st.annex && st.phase <= 13) S += '| ' + st.id + ' | ' + st.name + ' | ' + proofs[st.id].sol.length + ' | `' + groups(K[st.id].walk) + '` |\n';
+  if (STAGES.some(st => st.annex || st.phase > 13)) S += '\nThe hidden layer (annexes and the title-screen stages) is listed at the end, under its own heading.\n';
   S += '\n';
 
-  let ph = 0;
-  for (const st of STAGES) {
+  // the campaign in version order, then the hidden layer: annexes (rooms that hold no campaign stage) and the title-screen stages
+  const order = STAGES.filter(st => !st.annex && st.phase <= 13).concat(STAGES.filter(st => st.annex), STAGES.filter(st => !st.annex && st.phase > 13));
+  let ph = 0, hidden = false;
+  for (const st of order) {
     const k = K[st.id], p = proofs[st.id];
-    if (st.phase !== ph) { ph = st.phase; const P = PHASES[ph]; const head = '## ' + P.ver + ' — ' + P.name + '\n\n*' + P.line + '*\n\n'; D += head; S += head; }
+    if ((st.annex || st.phase > 13) && !hidden) {
+      hidden = true; ph = -1;
+      const head = '## The hidden layer\n\n*Spoilers for the secret ending.* After the game ships, its end card shows `CLAUDE \'S QUEST ☐ ☐`: the title screen still has two empty cells. The stages below are the rooms that matter for filling them. ' + (META_TEXT ? META_TEXT : 'How the pieces chain together across the world is described with them.') + '\n\n';
+      D += head; S += head;
+    }
+    if (!hidden && st.phase !== ph) { ph = st.phase; const P = PHASES[ph]; const head = '## ' + P.ver + ' — ' + P.name + '\n\n*' + P.line + '*\n\n'; D += head; S += head; }
+    if (hidden && !st.annex && st.phase !== ph) { ph = st.phase; const P = PHASES[ph]; const head = '### ' + P.ver + ' — ' + P.name + ' · *' + P.line + '*\n\n'; D += head; S += head; }
     const title = '### ' + st.id + ' · ' + st.name + '\n\n';
     const board = '```\n' + mapOf(st) + '\n```\n\n';
     D += title + '> ' + st.note + '\n\n' + board + 'Rules in force: ' + rulesOf(st) + '.\n\n';

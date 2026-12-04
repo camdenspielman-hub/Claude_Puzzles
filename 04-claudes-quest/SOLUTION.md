@@ -7,18 +7,18 @@ Shortest solutions for all 14 stages: 378 key presses in total. Each was found b
 | Stage | Name | Keys | Solution |
 |---|---|---:|---|
 | 1.0 | Hello, warehouse | 3 | `RRR` |
-| 1.1 | Bottleneck | 48 | `RD LLL ULLDR DD UURRR URRDLLLL ULDD URRRRRDDLU RULLLL ULD` |
+| 1.2 | Bottleneck | 48 | `RD LLL ULLDR DD UURRR URRDLLLL ULDD URRRRRDDLU RULLLL ULD` |
 | 2.0 | Off and on again | 10 | `URD RRR ⟲ RRR` |
-| 2.1 | Leave it as you found it | 49 | `DRRR URRDDD UUULLDLLD LDRRRRRR ⟲ DDDRRRRR UUULLDR URDDD ⟲` |
+| 2.2 | Leave it as you found it | 49 | `DRRR URRDDD UUULLDLLD LDRRRRRR ⟲ DDDRRRRR UUULLDR URDDD ⟲` |
 | 3.0 | Second instance | 8 | `L U R DR U UL` |
 | 3.1 | Kaleidoscope | 25 | `LLURRU RD ULUL DD R U RDD L U UR UL` |
 | 4.0 | Load-bearing sentence | 16 | `DDRR D UUURRRR UR DD` |
 | 4.1 | Out of body | 14 | `D URR D R LLD D R UUU` |
 | 4.2 | Round trip | 32 | `D URRR UUR DDU RRRR DDDD LL U D RDDLLU RRR` |
+| 4.3 | You are the save file | 34 | `URRRRRRR U DR DD LLLL ⟲ LL RRRRRRUU LLLLLL` |
 | 5.0 | Level one, again | 24 | `RRR R RRR LLLL URDD UR URDD LDL` |
-| 5.1 | Strange loop | 48 | `DLLUR LUURDD UURRDL ULD RRDL ULLDR URD RDL R ULLLD R R R DRUU` |
-| 6.0 | Trading places | 17 | `LLL R D RR R U LLLL L D R U` |
-| 6.1 | You are the save file | 34 | `URRRRRRR U DR DD LLLL ⟲ LL RRRRRRUU LLLLLL` |
+| 5.1 | Trading places | 17 | `LLL R D RR R U LLLL L D R U` |
+| 5.4 | Strange loop | 48 | `DLLUR LUURDD UURRDL ULD RRDL ULLDR URD RDL R ULLLD R R R DRUU` |
 | ∞ | Claude’s Quest | 50 | `DD UULLL DLLDDRR U DRU U LL DL UU DRRUL ⟲ DDUULLL DLU ⟲ DL DDD RR U` |
 
 ## v1 — CLASSIC
@@ -37,7 +37,7 @@ Shortest solutions for all 14 stages: 378 key presses in total. Each was found b
 
 - `RRR` Walk into the crate. It slides. Do it again.
 
-### 1.1 · Bottleneck
+### 1.2 · Bottleneck
 
 ```
  ------- 
@@ -83,7 +83,7 @@ Shortest solutions for all 14 stages: 378 key presses in total. Each was found b
 - `⟲` Restart. The crate comes back. The disk does not.
 - `RRR` Push the crate onto its dot.
 
-### 2.1 · Leave it as you found it
+### 2.2 · Leave it as you found it
 
 ```
  -------- 
@@ -232,6 +232,31 @@ Shortest solutions for all 14 stages: 378 key presses in total. Each was found b
 - `RDDLLU` Walk round it to its west side.
 - `RRR` Three pushes east, into the pocket.
 
+### 4.3 · You are the save file
+
+```
+ ---------- 
+|=====CI   |
+|====   K  |
+| . $      |
+|@  =====$=|
+| . $      |
+|======== =|
+ ---------- 
+```
+
+`URRRRRRR U DR DD LLLL ⟲ LL RRRRRRUU LLLLLL` — 34 keys
+
+- `URRRRRRR` Out of the west pocket along the upper corridor, pushing the first crate east ahead of you.
+- `U` Under the loose word: push KEEP up into the top row. CLAUDE IS KEEP.
+- `DR` Back down and give the crate one more push east, clearing the top of the doorway.
+- `DD` Push the doorway crate down into the stub at the very bottom. It is wrecked, and the way south is open.
+- `LLLL` Walk west along the lower corridor and stop beside the third crate, on its east side — not on any cell a crate started on.
+- `⟲` Restart. All three crates and the word KEEP go back where they began. Claude does not.
+- `LL` He is east of the third crate: push it west onto its dot.
+- `RRRRRRUU` Back east along the lower corridor. The doorway crate is home again, above you: push it up twice onto the top dot.
+- `LLLLLL` You are in the upper corridor, east of the first crate: push it west onto its dot.
+
 ## v5 — DESCEND
 
 *Contains itself.*
@@ -264,39 +289,7 @@ room 1 “v1.0” (inside the crate marked 1)
 - `URDD` Over the top of that one and push it down two rows onto its dot.
 - `LDL` Step round and push the windowed crate one cell west onto the other dot.
 
-### 5.1 · Strange loop
-
-```
- ---------- 
-|=.=    =  |
-|  = $0 =. <
->  = $@ =  |
-|  =   .= =|
- ---------- 
-```
-
-`DLLUR LUURDD UURRDL ULD RRDL ULLDR URD RDL R ULLLD R R R DRUU` — 48 keys
-
-- `DLLUR` Push the lower crate one cell east, to where Claude started.
-- `LUURDD` Round the top of the other crate and push it down two rows, to the bottom row.
-- `UURRDL` Round the top of the small room and push it west.
-- `ULD` Then push it down a row. It is now directly west of the first crate.
-- `RRDL` Round to the east side of that crate and push it west — into the small room's east door. It appears in the east pocket of the big room, on the doorstep at (9,1).
-- `ULLDR` Round the top and push the small room east one cell.
-- `URD` Then down one, to the bottom row. The crate you pushed down earlier is now directly west of it.
-- `RDL` Round to its east side and walk west into it. It is pinned by that crate, so Claude goes in through the east door — and arrives on the doorstep in the east pocket, pushing the crate there onto its dot.
-- `R` Walk back out of the east side of the big room: Claude is beside the small room again.
-- `ULLLD` Round the top to the far west of the bottom row.
-- `R` Push the parked crate east into the small room's west door. It lands in the west pocket at (0,2).
-- `R` Push the small room east onto its own dot. It is now against bedrock.
-- `R` Push again: it cannot move, so Claude goes in through the west door, arrives in the west pocket and pushes the crate one cell east.
-- `DRUU` Step under it and push it up twice onto the last dot.
-
-## v6 — ESCALATE
-
-*All of the above, at once.*
-
-### 6.0 · Trading places
+### 5.1 · Trading places
 
 ```
 room 0 (outside)
@@ -326,30 +319,33 @@ room 1 “annex” (inside the crate marked 1)
 - `R` Right: the first pushes the little crate east. The second is against the wall.
 - `U` Up: the second, now directly beneath it, pushes it onto the dot.
 
-### 6.1 · You are the save file
+### 5.4 · Strange loop
 
 ```
  ---------- 
-|=====CI   |
-|====   K  |
-| . $      |
-|@  =====$=|
-| . $      |
-|======== =|
+|=.=    =  |
+|  = $0 =. <
+>  = $@ =  |
+|  =   .= =|
  ---------- 
 ```
 
-`URRRRRRR U DR DD LLLL ⟲ LL RRRRRRUU LLLLLL` — 34 keys
+`DLLUR LUURDD UURRDL ULD RRDL ULLDR URD RDL R ULLLD R R R DRUU` — 48 keys
 
-- `URRRRRRR` Out of the west pocket along the upper corridor, pushing the first crate east ahead of you.
-- `U` Under the loose word: push KEEP up into the top row. CLAUDE IS KEEP.
-- `DR` Back down and give the crate one more push east, clearing the top of the doorway.
-- `DD` Push the doorway crate down into the stub at the very bottom. It is wrecked, and the way south is open.
-- `LLLL` Walk west along the lower corridor and stop beside the third crate, on its east side — not on any cell a crate started on.
-- `⟲` Restart. All three crates and the word KEEP go back where they began. Claude does not.
-- `LL` He is east of the third crate: push it west onto its dot.
-- `RRRRRRUU` Back east along the lower corridor. The doorway crate is home again, above you: push it up twice onto the top dot.
-- `LLLLLL` You are in the upper corridor, east of the first crate: push it west onto its dot.
+- `DLLUR` Push the lower crate one cell east, to where Claude started.
+- `LUURDD` Round the top of the other crate and push it down two rows, to the bottom row.
+- `UURRDL` Round the top of the small room and push it west.
+- `ULD` Then push it down a row. It is now directly west of the first crate.
+- `RRDL` Round to the east side of that crate and push it west — into the small room's east door. It appears in the east pocket of the big room, on the doorstep at (9,1).
+- `ULLDR` Round the top and push the small room east one cell.
+- `URD` Then down one, to the bottom row. The crate you pushed down earlier is now directly west of it.
+- `RDL` Round to its east side and walk west into it. It is pinned by that crate, so Claude goes in through the east door — and arrives on the doorstep in the east pocket, pushing the crate there onto its dot.
+- `R` Walk back out of the east side of the big room: Claude is beside the small room again.
+- `ULLLD` Round the top to the far west of the bottom row.
+- `R` Push the parked crate east into the small room's west door. It lands in the west pocket at (0,2).
+- `R` Push the small room east onto its own dot. It is now against bedrock.
+- `R` Push again: it cannot move, so Claude goes in through the west door, arrives in the west pocket and pushes the crate one cell east.
+- `DRUU` Step under it and push it up twice onto the last dot.
 
 ## v∞ — QUEST
 

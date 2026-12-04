@@ -16,14 +16,16 @@ const shots = process.argv[2]; if (shots) fs.mkdirSync(shots, { recursive: true 
   // touch: solve 1.0 with the on-screen pad
   for (let i = 0; i < 3; i++) { await page.locator('#touch [data-a="r"]').tap(); await page.waitForTimeout(160); }
   await page.waitForFunction(() => '1.0' in CQ.save().done); console.log('1.0 solved by touch');
-  await page.evaluate(() => CQ.loadStage(1)); await page.waitForTimeout(1600);   // jumping away mid-celebration must not fire the pending "next stage"
-  if ((await page.evaluate(() => CQ.state().id)) !== '1.1') errors.push('stage changed under a pending timer');
-  for (const [idx, name] of [[3, 'p1-learn'], [5, 'p2-agents'], [8, 'p3-update'], [10, 'p4-descend'], [12, 'p5-escalate'], [13, 'p6-finale']]) {
-    await page.evaluate(i => CQ.loadStage(i), idx); await page.waitForTimeout(1500); await snap(name); await wide(name);
+  await page.evaluate(() => CQ.enterStage('1.2', { snap: true })); await page.waitForTimeout(1600);   // jumping away mid-celebration must not fire the pending "next stage"
+  if ((await page.evaluate(() => CQ.state().id)) !== '1.2') errors.push('stage changed under a pending timer');
+  const ids = await page.evaluate(() => { const L = CQ.L, seen = {}, out = []; L.ents.forEach(e => { if (e.kind === 'lvl') { const v = e.stage.split('.')[0]; if (!seen[v]) { seen[v] = 1; out.push(e.stage); } } }); return out; });
+  for (const id of ids) {
+    await page.evaluate(i => CQ.enterStage(i, { snap: true }), id); await page.waitForTimeout(1300); await snap('s-' + id.replace('∞', 'inf')); await wide(id);
     const r = await page.evaluate(() => { const b = document.getElementById('board').getBoundingClientRect(), t = document.getElementById('touch').getBoundingClientRect(); return { board: [b.width | 0, b.height | 0], touch: [t.top | 0, t.height | 0], vh: innerHeight }; });
-    console.log(name, JSON.stringify(r));
+    console.log(id, JSON.stringify(r));
   }
-  await page.evaluate(() => CQ.loadStage(9)); await page.waitForTimeout(900);
+  for (const [p, name] of [[1, 'h-lobby'], [0, 'h-title'], [8, 'h-v7']]) { await page.evaluate(q => CQ.travel(q), p); await page.waitForTimeout(1500); await snap(name); await wide(name); }
+  await page.evaluate(() => CQ.enterStage('4.2', { snap: true })); await page.waitForTimeout(900);
   await page.locator('#btn-menu').tap(); await page.waitForTimeout(300); await snap('p7-menu'); await wide('menu');
   await page.locator('#drawer [data-tab="key"]').tap(); await page.waitForTimeout(200);
   for (let i = 0; i < 12; i++) { const b = page.locator('#drawer-body .btn').first(); if (!(await b.count())) break; const t = await b.textContent(); if (/Play it/.test(t)) break; await b.tap(); await page.waitForTimeout(120); }

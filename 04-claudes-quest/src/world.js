@@ -16,6 +16,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
 'use strict';
 const YOU = ['CLAUDE', 'YOU'], LSTOP = ['LEVEL', 'STOP'];
+const DIRS = ['r', 'd', 'l', 'u'];                                    // the engine's facing order
 const TITLE = { w: 13, h: 9, crate: [7, 1], words: [[1, 1, 'CLAUDE'], [2, 1, "'S"], [3, 1, 'QUEST']], spawn: [6, 1], menu: [2, 3] };
 const HUB = { w: 13, h: 7, door: { l: 6 }, spawn: [0, 1], top: 0, low: 3, last: [12, 5] };
 const VROOM = { w: 9, h: 5, door: { d: 4 }, spawn: [4, 3],
@@ -50,15 +51,23 @@ function buildWorld(STAGES, PHASES) {
     const up = v <= NV ? vplace(v) : v === 13 ? 1 : 0;
     places.push({ name: st.id, kind: v >= 14 ? 'secret' : 'stage', id: st.id, v, up, rules: st.rules || [], reset: !!st.reset, dynWalls: !!st.dynWalls, theme: v, open: !!st.open });
     if (st.id === '1.0') start = p;
+    // the stage's first @ is where the player's Claude appears; a facing given for it there belongs to the place
+    let spawn = null; st.rooms.forEach((rs, k) => rs.map.forEach((row, y) => { const x = row.search(/[@+]/); if (!spawn && x >= 0) spawn = [k, x, y]; }));
+    let face = 0;
     st.rooms.forEach((rs, k) => {
       const R = Object.assign(clone(rs), { place: p, base });
+      if (spawn && spawn[0] === k) {
+        const at = q => q[0] === spawn[1] && q[1] === spawn[2];
+        if (R.face) { const f = R.face.find(at); if (f) face = DIRS.indexOf(f[2]); R.face = R.face.filter(q => !at(q)); }
+        if (R.quota && R.quota.some(at)) throw new Error(st.id + ': a quota on the player\'s Claude cannot be carried into the world');
+      }
       if (rs.more) R.more = rs.more.map(m => (m[2] && typeof m[2] === 'object' && m[2].room != null) ? [m[0], m[1], Object.assign({}, m[2], { room: m[2].room + base })] : m);
       if (st.roomNoun && st.roomNoun[k]) R.noun = st.roomNoun[k];
       if (k === 0 && st.open) { R.pass = true; R.noun = 'LEVEL'; }
       if (k === 0) R.stage = st.id;
       rooms.push(R);
     });
-    info[st.id] = { place: p, room: base, open: !!st.open, v };
+    info[st.id] = { place: p, room: base, open: !!st.open, v, face };
   });
 
   // version rooms: a marker per stage; an open stage stands as a crate with its door over a one-cell alcove
@@ -101,5 +110,12 @@ function framers(L, W) {
   return out;
 }
 
-return { buildWorld, framers, TITLE, HUB, VROOM, MENU, NV };
+/* In a stage, the player's Claude starts facing the way the stage says (right unless it says otherwise), exactly as in
+   the stand-alone level. The engine keeps a facing per thing; set the player's after travelling into a stage or restarting it. */
+function faceSpawn(L, W, s, id) {
+  const inf = id && W.info[id], x = L.avatar >= 0 ? L.aux[L.avatar] : -1;
+  if (!inf || x < 0 || (s[x] & 3) === inf.face) return s;
+  const t = Int16Array.from(s); t[x] = (t[x] & ~3) | inf.face; return t;
+}
+return { buildWorld, framers, faceSpawn, TITLE, HUB, VROOM, MENU, NV };
 });

@@ -96,37 +96,42 @@
  },
  "8.3": {
   "steps": {
-   "d13086e6c6cd2fbf": {
+   "454cf23fa9254fc6": {
     "ok": true,
-    "v": "checked on every one of the 694 possible moves between the 211 reachable positions",
-    "n": 211
+    "v": "on every one of the 7,303 possible moves, a restart leaves the disk on its square with the shoves it had; and of the 2,044 positions reachable, 1,376 have this property and none of them can still be won",
+    "n": 4088
    },
-   "ba6bbbd0569673ee": {
+   "1995b69ab0cacb33": {
     "ok": true,
-    "v": "forbidding the shove that moves the disk west leaves no solution (79 positions searched); and of the 211 positions reachable, 40 have this property and none of them can still be won",
-    "n": 290
+    "v": "of the 2,044 positions reachable, 158 have this property and none of them can still be won; and forbidding the shove that moves the disk south from (3,1) to (3,2) leaves no solution (1,571 positions searched)",
+    "n": 3615
    },
-   "81bf61e50a3735f9": {
+   "02d3478022ef4957": {
     "ok": true,
-    "v": "forbidding the second before the first leaves no solution (21 positions searched)",
-    "n": 21
+    "v": "with every shove of the disk forbidden until the crate has been shoved, there is no solution (1,221 positions searched); and forbidding the shove that moves the crate west off its square leaves none either (801)",
+    "n": 2022
    },
-   "9c5c00624aaa1573": {
+   "6aa7518b68c7785a": {
     "ok": true,
-    "v": "allowing only 0 leaves no solution (108 positions searched); allowing 1 is enough",
-    "n": 108
+    "v": "allowing only 0 leaves no solution (1,502 positions searched); allowing 1 is enough; with the crate's quota lifted the stage is solvable without a restart (17 inputs), and so it is with the disk's lifted (15)",
+    "n": 6061
    },
-   "7ca06e481adaf97c": {
+   "7bb8e62359ef34b6": {
     "ok": true,
-    "v": "breadth-first search over 143 positions: the shortest solution has 21 inputs",
-    "n": 143
+    "v": "on every one of the 7,303 possible moves, no restart is ever made with the disk on its ring; and of the 2,044 positions reachable, 193 have this property and none of them can still be won",
+    "n": 4088
+   },
+   "f316f2ca53d38ad6": {
+    "ok": true,
+    "v": "breadth-first search over 1,840 positions: the shortest solution has 22 inputs",
+    "n": 1840
    }
   },
   "walk": {
-   "sig": "d8926fd887244058",
-   "sol": "urrddlxlddrrururduull",
-   "shortest": 21,
-   "positions": 143
+   "sig": "60cc89b30170ab3d",
+   "sol": "uulluurdxuuulldduurrdl",
+   "shortest": 22,
+   "positions": 1840
   }
  },
  "8.4": {

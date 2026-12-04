@@ -898,6 +898,7 @@ return { compile, step, reset, reinstall, travel, won, key, run, propsOf, propsA
 })(typeof self !== 'undefined' ? self : this, function () {
 'use strict';
 const YOU = ['CLAUDE', 'YOU'], LSTOP = ['LEVEL', 'STOP'];
+const DIRS = ['r', 'd', 'l', 'u'];                                    // the engine's facing order
 const TITLE = { w: 13, h: 9, crate: [7, 1], words: [[1, 1, 'CLAUDE'], [2, 1, "'S"], [3, 1, 'QUEST']], spawn: [6, 1], menu: [2, 3] };
 const HUB = { w: 13, h: 7, door: { l: 6 }, spawn: [0, 1], top: 0, low: 3, last: [12, 5] };
 const VROOM = { w: 9, h: 5, door: { d: 4 }, spawn: [4, 3],
@@ -932,15 +933,23 @@ function buildWorld(STAGES, PHASES) {
     const up = v <= NV ? vplace(v) : v === 13 ? 1 : 0;
     places.push({ name: st.id, kind: v >= 14 ? 'secret' : 'stage', id: st.id, v, up, rules: st.rules || [], reset: !!st.reset, dynWalls: !!st.dynWalls, theme: v, open: !!st.open });
     if (st.id === '1.0') start = p;
+    // the stage's first @ is where the player's Claude appears; a facing given for it there belongs to the place
+    let spawn = null; st.rooms.forEach((rs, k) => rs.map.forEach((row, y) => { const x = row.search(/[@+]/); if (!spawn && x >= 0) spawn = [k, x, y]; }));
+    let face = 0;
     st.rooms.forEach((rs, k) => {
       const R = Object.assign(clone(rs), { place: p, base });
+      if (spawn && spawn[0] === k) {
+        const at = q => q[0] === spawn[1] && q[1] === spawn[2];
+        if (R.face) { const f = R.face.find(at); if (f) face = DIRS.indexOf(f[2]); R.face = R.face.filter(q => !at(q)); }
+        if (R.quota && R.quota.some(at)) throw new Error(st.id + ': a quota on the player\'s Claude cannot be carried into the world');
+      }
       if (rs.more) R.more = rs.more.map(m => (m[2] && typeof m[2] === 'object' && m[2].room != null) ? [m[0], m[1], Object.assign({}, m[2], { room: m[2].room + base })] : m);
       if (st.roomNoun && st.roomNoun[k]) R.noun = st.roomNoun[k];
       if (k === 0 && st.open) { R.pass = true; R.noun = 'LEVEL'; }
       if (k === 0) R.stage = st.id;
       rooms.push(R);
     });
-    info[st.id] = { place: p, room: base, open: !!st.open, v };
+    info[st.id] = { place: p, room: base, open: !!st.open, v, face };
   });
 
   // version rooms: a marker per stage; an open stage stands as a crate with its door over a one-cell alcove
@@ -983,7 +992,14 @@ function framers(L, W) {
   return out;
 }
 
-return { buildWorld, framers, TITLE, HUB, VROOM, MENU, NV };
+/* In a stage, the player's Claude starts facing the way the stage says (right unless it says otherwise), exactly as in
+   the stand-alone level. The engine keeps a facing per thing; set the player's after travelling into a stage or restarting it. */
+function faceSpawn(L, W, s, id) {
+  const inf = id && W.info[id], x = L.avatar >= 0 ? L.aux[L.avatar] : -1;
+  if (!inf || x < 0 || (s[x] & 3) === inf.face) return s;
+  const t = Int16Array.from(s); t[x] = (t[x] & ~3) | inf.face; return t;
+}
+return { buildWorld, framers, faceSpawn, TITLE, HUB, VROOM, MENU, NV };
 });
 
 </script>
@@ -1034,17 +1050,17 @@ const STAGES = [
   {"id":"6.2","name":"Doorstop","note":"The disk remembers where you left it. The crate does not.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["DISK","PUSH"],["DISK","KEEP"]],"reset":true,"rooms":[{"map":["a   =   "," $  x & ","@   = . "]}],"phase":6},
   {"id":"6.3","name":"Paperweight","note":"A word weighs as much as a crate. Only a sentence can move one.","rules":[["CLAUDE","YOU"],["WALL","STOP"]],"rooms":[{"map":["==   a==","= BIP ==","@    $x."]}],"phase":6},
   {"id":"6.4","name":"Bring your own key","note":"The plate is in the warehouse. The warehouse is a crate.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"]],"rooms":[{"map":["      "," 1$ ==","@   x."]},{"map":[" a"],"doors":{"l":0},"label":"warehouse"}],"phase":6},
-  {"id":"6.5","name":"Two-phase commit","note":"Each crate holds a door for the other. Who goes first?","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"]],"rooms":[{"map":["====.=","@$yax."," =b= =","  $  =","     ="]}],"phase":6},
+  {"id":"6.5","name":"Two-phase commit","note":"Each crate holds a door for another. Who goes first?","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"]],"rooms":[{"map":["==@.===","===y===","   .=  "," $axb. ","=== $  ","===  =="],"more":[[4,3,"$"]]}],"phase":6},
   {"id":"7.0","name":"Brakes not included","note":"CRATE IS SLIP. A pushed crate keeps going until something stops it.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["CRATE","SLIP"]],"rooms":[{"map":["   @  "," $    ","      "," .    ","#.  $ "]}],"phase":7},
   {"id":"7.1","name":"Claude slips too","note":"CLAUDE IS SLIP as well. He stops where crates stop.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["CRATE","SLIP"],["CLAUDE","SLIP"]],"rooms":[{"map":[".     ","      ","  $   ","  $ @ "]}],"phase":7},
   {"id":"7.2","name":"Open, then shut","note":"A sliding crate does not stop on a plate.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["CRATE","SLIP"]],"rooms":[{"map":["===.="," $ax.","   .=","   $=","    =","   $=","  @ ="]}],"phase":7},
   {"id":"7.3","name":"Stop word","note":"CLAUDE IS SLIP is written on the floor, and words can be pushed.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["CRATE","SLIP"]],"rooms":[{"map":["==    ","CIZ$  ","==.   ","== .$@"]}],"phase":7},
   {"id":"7.4","name":"Straight through","note":"The crate marked 1 is a short pipe with a dot in it.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["CRATE","SLIP"]],"rooms":[{"map":["      ","  #$  ",". 1 $ ","  @   "]},{"map":["  ."],"doors":{"l":0,"r":0},"label":"pipe"}],"phase":7},
-  {"id":"7.5","name":"The corner seat","note":"Two of you, one keyboard, and you both slip.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["CRATE","SLIP"],["CLAUDE","SLIP"]],"rooms":[{"map":["   #  #",".#    @","       "," $     ","       ",". $@   "]}],"phase":7},
+  {"id":"7.5","name":"Second sitting","note":"Two of you, one keyboard. Take turns sitting down.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["CRATE","SLIP"],["CLAUDE","SLIP"]],"rooms":[{"map":["       ",". @$   ","     $ ","       ","   $@#.",".      "]}],"phase":7},
   {"id":"8.0","name":"Metered","note":"Shoves are metered. Walking is free.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"]],"rooms":[{"map":["    #","   $@","  #  ","    ."],"quota":[[3,1,3]]}],"phase":8},
   {"id":"8.1","name":"Countdown","note":"You slide. The crates do not, and each takes only so many shoves.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["CLAUDE","SLIP"]],"rooms":[{"map":["    # @   ","          "," $  .$ .$."],"quota":[[1,2,3],[5,2,2],[8,2,1]]}],"phase":8},
   {"id":"8.2","name":"Running on empty","note":"To get a crate out of the pipe, push the pipe.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"]],"rooms":[{"map":["       "," @   1 ","       ",".  $   "],"quota":[[5,1,6],[3,3,2]]},{"map":[" "],"doors":{"l":0,"r":0},"label":"pipe"}],"phase":8},
-  {"id":"8.3","name":"Lifetime limit","note":"The disk gets one shove. Not one per restart. One.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["DISK","PUSH"],["DISK","KEEP"]],"reset":true,"rooms":[{"map":[" . $ "," @#  ","  & $","   #."],"quota":[[3,0,2],[2,2,1],[4,2,1]]}],"phase":8},
+  {"id":"8.3","name":"Address already in use","note":"The disk’s ring is under the crate. Its shoves do not come back.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["DISK","PUSH"],["DISK","KEEP"]],"reset":true,"rooms":[{"map":["    #","   & ","  $  ","   # ","  .#@"],"quota":[[2,2,2],[3,1,2]],"more":[[2,2,"o"]]}],"phase":8},
   {"id":"8.4","name":"Walking papers","note":"The crates have no shoves left. Walking was never metered.","rules":[["CRATE","PUSH"],["WALL","STOP"]],"rooms":[{"map":[" .     ","CIY    ","BI.   @","    $  ","       "," $  #.$"],"quota":[[2,1,2],[1,5,0],[4,3,0],[6,5,0]]}],"phase":8},
   {"id":"9.0","name":"Right of way","note":"It shoves whatever is in its lane. Cross behind its back.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["BOT","AUTO"],["BOT","STOP"]],"rooms":[{"map":["####v####","#### ####","@ $     .","#### ####"]}],"phase":9},
   {"id":"9.1","name":"Helper and hazard","note":"It delivers whatever you put in its path, in the direction it is walking.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["BOT","AUTO"],["BOT","STOP"]],"rooms":[{"map":["###.####","#>    .#","### ####","###$$ ##","###@  ##","########"]}],"phase":9},
@@ -1053,16 +1069,27 @@ const STAGES = [
   {"id":"9.4","name":"Three roles","note":"On ice a crate stops only against something. The bot is something.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["BOT","AUTO"],["BOT","STOP"],["CRATE","SLIP"]],"rooms":[{"map":["########","#####v##","#@$ . .#","# $$#.##","#   ####","########"]}],"phase":9},
   {"id":"9.5","name":"Service lift","note":"The bot boards only what it cannot shove, and leaves by the door it came in.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["BOT","AUTO"],["BOT","STOP"]],"rooms":[{"map":["========","=    ..=","==== ===","=>     =","=   1$ =","=@     =","========"]},{"map":[" "],"doors":{"l":0}}],"phase":9},
   {"id":"10.0","name":"/dev/null","note":"Two crates, one dot, and a hole that takes anything once.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["VOID","ERASE"]],"rooms":[{"map":[".    ","     ","##~##"," $ $ ","  @  "]}],"phase":10},
-  {"id":"10.1","name":"Spare instance","note":"One crate, one hole in its way, and more of you than the job needs.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["VOID","ERASE"]],"rooms":[{"map":["@@  =  ."," $  = $ "," ~. =@  "]}],"phase":10},
-  {"id":"10.2","name":"Respawn","note":"Restart puts you back. It does not put the hole back.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["DISK","PUSH"],["DISK","KEEP"],["VOID","ERASE"],["VOID","KEEP"]],"reset":true,"rooms":[{"map":["#     #","@ & & #","##~#~##","##o#o##"]}],"phase":10},
-  {"id":"10.3","name":"Moving the hole","note":"The crate will never reach the hole.","rules":[["CLAUDE","YOU"],["WALL","STOP"],["VOID","ERASE"]],"rooms":[{"map":[" @  . ","BIP   ","VI #~ "," $   #","    $ "]}],"phase":10},
+  {"id":"10.1","name":"Spare instance","note":"Three instances, two jobs, one hole.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["VOID","ERASE"]],"rooms":[{"map":["@@  =  ."," $  = $ "," ~. =@  "]}],"phase":10},
+  {"id":"10.2","name":"Respawn","note":"Restart puts you back. It does not put the hole back.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["DISK","PUSH"],["DISK","KEEP"],["VOID","ERASE"],["VOID","KEEP"]],"reset":true,"rooms":[{"map":["#     ","@ & & ","##~#~#","##o#o#"]}],"phase":10},
+  {"id":"10.3","name":"Moving the hole","note":"The crate will never reach the hole.","rules":[["CLAUDE","YOU"],["WALL","STOP"],["VOID","ERASE"]],"rooms":[{"map":[" @  .","BIP  ","VI #~"," $   ","    $"]}],"phase":10},
   {"id":"10.4","name":"Hand-off","note":"Erasing happens last, after everything has moved.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["BOT","AUTO"],["BOT","STOP"],["VOID","ERASE"]],"rooms":[{"map":["########  ","      <~  ","####### # ","### $  @# ","###     #."]}],"phase":10},
-  {"id":"10.5","name":"Recycle bin","note":"Restart brings the crate back. Not the holes. Not you.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["VOID","ERASE"],["VOID","KEEP"],["CLAUDE","KEEP"]],"reset":true,"rooms":[{"map":["########","#  #   #","# ~$ @ #","# ## # #","# ~~ . #","########"]}],"phase":10},
-  {"id":"12.0","name":"Doorstop","note":"It moves once. Make it count twice.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"]],"rooms":[{"map":["       ","    @$ ","   ####","  1a x."],"quota":[[2,3,1]]},{"map":[" "],"doors":{"l":0,"r":0}}],"phase":12},
+  {"id":"10.5","name":"Recycle bin","note":"Restart brings the crate back. Not the holes. Not you.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["VOID","ERASE"],["VOID","KEEP"],["CLAUDE","KEEP"]],"reset":true,"rooms":[{"map":["  #   "," ~$ @ "," ## # "," ~~ . "]}],"phase":10},
+  {"id":"11.0","name":"Edge case","note":"The dot is behind the wall. So is everything else, from the other side.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"]],"rooms":[{"wrap":"x","map":["   #   ",". @# $ ","   #   "]}],"phase":11},
+  {"id":"11.1","name":"Ring buffer","note":"Nothing can stop a crate under the middle dot. Almost nothing.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["CRATE","SLIP"]],"rooms":[{"wrap":"x","map":[".====.=.","$$ $    ","      @ "]}],"phase":11},
+  {"id":"11.2","name":"Baggage claim","note":"The belt only stops when the luggage does.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["BOT","AUTO"],["BOT","STOP"]],"rooms":[{"wrap":"x","map":["   ..> .. ","$=$=$==$==","     @    "]}],"phase":11},
+  {"id":"11.3","name":"Word wrap","note":"There is one IS, and it is already holding you up.","rules":[],"rooms":[{"wrap":"x","map":["C    ","I  @ ","Y BP ","$  . "]}],"phase":11},
+  {"id":"11.4","name":"Off by one","note":"No walls, no edges, nothing to lean on.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"]],"rooms":[{"wrap":"xy","map":["@@$$ ","     ","     "],"goals":[[0,0,"CLAUDE"],[3,0,"CLAUDE"]]}],"phase":11},
+  {"id":"12.0","name":"The long way round","note":"The floor is ice, and its east edge is its west edge.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["CRATE","SLIP"],["BOT","AUTO"],["BOT","STOP"]],"rooms":[{"map":["  @    ","   $   ","##### #","  .# < "],"wrap":"x"}],"phase":12},
   {"id":"12.1","name":"Work from home","note":"Restart always sends you home. Nobody said home stays put.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["DISK","PUSH"],["DISK","KEEP"],["BOT","AUTO"],["BOT","STOP"]],"reset":true,"roomNoun":{"1":"DISK"},"rooms":[{"map":[" $   . ","       ","###x###","       ","#a#  1 ","   ^   "]},{"map":["@"],"doors":{"l":0,"r":0}}],"phase":12},
-  {"id":"12.2","name":"Passengers only","note":"One push to point it. It does the driving, but the gate wants a rider.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"]],"rooms":[{"map":["@    B ","1    I ","    A  ","###x###","   .   "],"quota":[[0,1,1]]},{"map":["a"," "],"doors":{"l":1}}],"phase":12},
-  {"id":"12.3","name":"Moving day","note":"Ship the house first. Unpack upstairs.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["DISK","PUSH"],["DISK","KEEP"],["BOT","AUTO"],["BOT","STOP"]],"reset":true,"roomNoun":{"1":"DISK"},"rooms":[{"map":["###.###","###y###","   A   ","   D$I ","      #","###x###","     1 ","#a#    ","   ^   "],"quota":[[5,6,4]]},{"map":["b","@"],"doors":{"l":1,"r":1}}],"phase":12},
-  {"id":"∞","name":"Claude’s Quest","note":"The interface fell into the level. It never did reset with the rest.","rules":[["TEXT","KEEP"]],"reset":true,"roomNoun":{"1":"QUEST"},"rooms":[{"map":["C'Q  ======","===  P   ==","===    =1==","=== CIY= ==","===    = ==","======== ==","========   "],"goals":[[10,6,"QUEST"]]},{"map":["CIY","   "," @ ","  ="],"doors":{"d":1},"goals":[[1,2,"CLAUDE"]],"label":"QUEST"}],"phase":13}
+  {"id":"12.2","name":"Passengers only","note":"The plate is in the crate. The crate has one shove in it.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"]],"rooms":[{"map":["@    B","1    I","    A ","###x##","   .  "],"quota":[[0,1,1]]},{"map":["a"," "],"doors":{"l":1}}],"phase":12},
+  {"id":"12.3","name":"Moving day","note":"Ship the house first. Unpack upstairs.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["WALL","STOP"],["DISK","PUSH"],["DISK","KEEP"],["BOT","AUTO"],["BOT","STOP"]],"reset":true,"roomNoun":{"1":"DISK"},"rooms":[{"map":["###.###","###y###","   A   ","   D$I ","      #","###x###","     1 ","#a#^   "],"quota":[[5,6,4]]},{"map":["b","@"],"doors":{"l":1,"r":1}}],"phase":12},
+  {"id":"12.4","name":"Hot reload","note":"A restart puts the lab back with its shove. It does not ask who is inside.","rules":[["CLAUDE","YOU"],["CRATE","PUSH"],["BOT","AUTO"],["BOT","STOP"],["VOID","ERASE"]],"reset":true,"rooms":[{"map":["======= ===="," .===>x1  ~ ","======= ====","==C====  ===","=BI===== ===","VIa== =  ===","=@    = ====","= Z K = = @=","====  =   =="],"wrap":"x","quota":[[7,1,1]]},{"map":[" a ","   ","   "],"doors":{"d":1},"label":"lab"}],"phase":12},
+  {"id":"∞","name":"Claude’s Quest","note":"The interface fell into the level. It never did reset with the rest.","rules":[["TEXT","KEEP"]],"reset":true,"roomNoun":{"1":"QUEST"},"rooms":[{"map":["C'Q  ======","===  P   ==","===    =1==","=== CIY= ==","===    = ==","======== ==","========   "],"goals":[[10,6,"QUEST"]]},{"map":["CIY","   "," @ ","  ="],"doors":{"d":1},"goals":[[1,2,"CLAUDE"]],"label":"QUEST"}],"phase":13},
+  {"id":"0.1","name":"CONTINUE","note":"You can’t push him. You can be in his way.","rules":[["QUEST","YOU"],["CLAUDE","AUTO"]],"roomNoun":{"1":"QUEST"},"rooms":[{"map":["  1    ","===== =","       "," ======","@      "],"goals":[[0,0,"CLAUDE"],[1,0,"QUEST"]]},{"map":["  "],"doors":{"r":0},"label":"CLAUDE’S QUEST"}],"phase":14},
+  {"id":"0.2","name":"LOAD GAME","note":"The world reloads. You don’t.","rules":[["QUEST","YOU"],["QUEST","KEEP"],["CLAUDE","AUTO"],["VOID","ERASE"],["VOID","KEEP"]],"reset":true,"roomNoun":{"1":"QUEST"},"rooms":[{"map":["   ~  =","===== =","       "," ======","~~  ~ 1"],"goals":[[1,0,"CLAUDE"],[0,0,"QUEST"]]},{"map":["@ "],"doors":{"r":0},"label":"CLAUDE’S QUEST"}],"phase":14},
+  {"id":"0.3","name":"OPTIONS","note":"Settings are stored locally.","rules":[["QUEST","YOU"]],"roomNoun":{"1":"QUEST"},"rooms":[{"map":["  #  1 @ "],"goals":[[0,0,"CLAUDE"],[8,0,"QUEST"]]},{"map":["QI   ","     ","   N "," WIS ","CIY  "],"doors":{"l":2,"r":2},"label":"CLAUDE’S QUEST"}],"phase":14},
+  {"id":"0.4","name":"CREDITS","note":"The credits roll. Nobody can stop them; you can give one a lift.","rules":[["QUEST","YOU"],["TEXT","AUTO"]],"roomNoun":{"1":"QUEST"},"rooms":[{"map":["= = ==","=C= ==","= = ==","=@= ==","  I  1","= = ==","= =P==","= = =="],"wrap":"y","face":[[1,1,"u"],[3,6,"u"],[2,4,"r"]],"quota":[[1,1,0],[3,6,0],[2,4,0]],"goals":[[3,2,"CLAUDE"]]},{"map":[" "],"doors":{"u":0,"d":0},"label":"CLAUDE’S QUEST"}],"phase":14},
+  {"id":"0.5","name":"QUIT","note":"To finish, stop being there.","rules":[["QUEST","YOU"],["TEXT","AUTO"],["VOID","ERASE"]],"roomNoun":{"1":"QUEST"},"rooms":[{"map":["  ~ @  ","== ====","==1A===","== ====","== ====","== I===","== ====","== ====","== C==="],"face":[[4,0,"r"],[3,2,"l"],[3,5,"l"],[3,8,"l"]],"goals":[[0,0,"CLAUDE"]]},{"map":["   "],"doors":{"r":0},"label":"CLAUDE’S QUEST"}],"phase":14}
 ];
 return { STAGES, PHASES };
 });
@@ -2194,7 +2221,7 @@ function placeAvatar(s, place, cell) {
 function enterStage(id, o) {
   o = o || {}; const inf = W.info[id]; if (!inf) return;
   G.gen++; if (!o.auto) G.auto = stopAuto();
-  let s = E.reinstall(L, G.s, inf.place); s = E.travel(L, s, inf.place) || s;
+  let s = E.reinstall(L, G.s, inf.place); s = WB.faceSpawn(L, W, E.travel(L, s, inf.place) || s, id);
   G.hist = []; G.base = 0; G.lock = false; G.mode = 'play';
   setWorldState(s, { snap: o.snap || !save.revealed, skin: true, wipe: o.wipe });
   if (G.skin >= 2 && !calm && !save.revealed) FX.hit('fade', 1, 0.5);
@@ -2286,6 +2313,7 @@ function restart(full) {
   let ns;
   if (st.reset && !full) { ns = E.reset(L, s, ev); if (!ns) { if (ev.refused) { toast('Restart refused: something is standing where something else has to come back.', '', 3600); SND.sfx('refuse'); } return false; } }
   else { ns = E.reinstall(L, s, p); if (!ns.some((c, i) => c !== s[i])) return false; }
+  ns = WB.faceSpawn(L, W, ns, id);
   G.hist.push({ s, a: 'x', base: G.base }); save.stats.moves++; save.stats.restarts++;
   if (!(st.reset && !full)) G.base = G.hist.length;
   G.s = ns; R.update(ns, s, ev, null, moveDur(), 'reset'); frameView();

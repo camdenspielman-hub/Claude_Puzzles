@@ -201,7 +201,7 @@ function placeAvatar(s, place, cell) {
 function enterStage(id, o) {
   o = o || {}; const inf = W.info[id]; if (!inf) return;
   G.gen++; if (!o.auto) G.auto = stopAuto();
-  let s = E.reinstall(L, G.s, inf.place); s = E.travel(L, s, inf.place) || s;
+  let s = E.reinstall(L, G.s, inf.place); s = WB.faceSpawn(L, W, E.travel(L, s, inf.place) || s, id);
   G.hist = []; G.base = 0; G.lock = false; G.mode = 'play';
   setWorldState(s, { snap: o.snap || !save.revealed, skin: true, wipe: o.wipe });
   if (G.skin >= 2 && !calm && !save.revealed) FX.hit('fade', 1, 0.5);
@@ -293,6 +293,7 @@ function restart(full) {
   let ns;
   if (st.reset && !full) { ns = E.reset(L, s, ev); if (!ns) { if (ev.refused) { toast('Restart refused: something is standing where something else has to come back.', '', 3600); SND.sfx('refuse'); } return false; } }
   else { ns = E.reinstall(L, s, p); if (!ns.some((c, i) => c !== s[i])) return false; }
+  ns = WB.faceSpawn(L, W, ns, id);
   G.hist.push({ s, a: 'x', base: G.base }); save.stats.moves++; save.stats.restarts++;
   if (!(st.reset && !full)) G.base = G.hist.length;
   G.s = ns; R.update(ns, s, ev, null, moveDur(), 'reset'); frameView();

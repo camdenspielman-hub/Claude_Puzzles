@@ -128,7 +128,7 @@ K['2.3'] = {
     ['uuluurddd', 'Up into the attic, over the first disk, and push it down three cells onto the top ring.'],
   ],
   steps: [
-    { h: 'A disk pushed into the junction (3,3) shuts you in the east.', p: 'The junction is the only door between east and west, and a disk can only be pushed into it from the east side. Only a restart gets you out.',
+    { h: 'A disk pushed west into the junction (3,3) shuts you in the east.', p: 'The junction is the only door between east and west, so a disk leaves the east only by being pushed west into it. That leaves you on the east side, and the disk cannot go any further west. Only a restart gets you out.',
       check: c => { const d = c.dead(s => c.kind('disk').some(i => c.is(s, i, 3, 3)) && east23(c, s), true); d.say += ' (the property being: a disk is in the junction and you are east of it)'; return d; } },
     { h: 'Both disks have to come through that door, so the stage needs at least two restarts.', p: 'Each disk costs a life; the second restart is followed by a third life that finishes the job.',
       check: c => c.fewest((s, a) => a === 'x', 2) },

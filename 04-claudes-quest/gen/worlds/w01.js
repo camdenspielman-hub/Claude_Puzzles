@@ -102,7 +102,7 @@ K['1.2'] = {
 /* ------------------------------------------------------------------ 1.3 */
 K['1.3'] = {
   walk: [
-    ['ldldldr', 'Leave the top crate alone. Walk down the left side and push the left crate east.'],
+    ['ldldldr', 'Leave the top crate alone for now. Walk down the left side and push the left crate east: it has to be clear of the left side before the top crate is parked there.'],
     ['r', 'Again: it reaches the centre.'],
     ['luururrdl', 'Round the top and push the top crate one cell west, off its column. Now (3,1) is free.'],
     ['dd', 'Step onto the top dot and push the centre crate down the shaft...'],
@@ -118,12 +118,14 @@ K['1.3'] = {
       check: c => { const cl = c.kind('claude')[0]; return c.always((s, a, ns) => c.pushed(s, a, ns).every(i => !(c.is(ns, i, 3, 4) && !c.is(s, i, 3, 4)) || (a === 'd' && c.is(s, cl, 3, 2)))); } },
     { h: 'So the top dot is filled last, from above.', p: 'While a crate stands on (3,2) nothing can be pushed into the shaft. Every winning move is a push down onto the top dot.',
       check: c => c.always((s, a, ns) => !c.E.won(c.L, ns) || (a === 'd' && c.kindAt(ns, 'crate', 3, 2) && !c.kindAt(s, 'crate', 3, 2))) },
-    { h: 'And the crate that fills it is the one that starts above it.', p: 'The side crates can reach row 1 only through the centre and the top dot, and they are needed in the shaft.',
+    { h: 'And the crate that fills it is the one that starts above it.', p: 'A side crate could get above the top dot only by being pushed up out of the centre, and nobody can stand under the centre: the shaft is entered only from it.',
       check: c => c.neverEnds(s => !c.is(s, c.thing(3, 1), 3, 2)) },
     { h: 'That crate must step aside before anything goes down the shaft.', p: 'With a crate in the centre, the only way onto (3,2) is from (3,1), where it stands.',
       check: c => { const t = c.thing(3, 1); return c.before((s, a, ns) => c.pushed(s, a, ns).some(i => c.is(ns, i, 3, 4)), (s, a, ns) => c.moved(s, ns, t)); } },
     { h: 'It can step aside only one cell, east or west.', p: 'Pushed up it is stuck against the top wall; pushed two cells it is in a corner; pushed down it is on its dot, in the way.',
       check: c => { const t = c.thing(3, 1), ok = s => { const [x, y] = c.pos(s, t); return (y === 1 && x >= 2 && x <= 4) || (x === 3 && y >= 2); }; const d = c.dead(s => !ok(s)); d.say += ' (the property being: the top crate is anywhere but (2,1), (3,1), (4,1) or the middle column)'; return d; } },
+    { h: 'Parked on one side, it seals in that side\'s crate, so that crate goes to the centre first.', p: 'With the top crate on (2,1), the only ways round to the west of the left crate are through (2,1) and through the crate itself, so nothing can push it east again. The same holds on the right.',
+      check: c => { const t = c.thing(3, 1), lc = c.thing(1, 3), rc = c.thing(5, 3); const d = c.dead(s => (c.is(s, t, 2, 1) && c.pos(s, lc)[0] <= 2) || (c.is(s, t, 4, 1) && c.pos(s, rc)[0] >= 4)); d.say += ' (the property being: the top crate is parked on one side and that side\'s crate has not yet reached the middle column)'; return d; } },
     { h: '45 key presses is the least possible.', p: 'Two side crates through the centre and down, the top crate aside first and home last.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 45, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
   ],

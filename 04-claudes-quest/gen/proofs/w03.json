@@ -116,10 +116,10 @@
     "v": "with that removed, an exhaustive search of 11,408 positions finds no solution",
     "n": 11408
    },
-   "80a6b8732a48d7ed": {
+   "d21b4c1f381a6da5": {
     "ok": true,
-    "v": "allowing only 1 leaves no solution (25,156 positions searched); allowing 2 is enough",
-    "n": 25156
+    "v": "with that removed, an exhaustive search of 10,098 positions finds no solution; allowing only 1 leaves no solution (25,156 positions searched); allowing 2 is enough",
+    "n": 35254
    },
    "a79c61f5981c8768": {
     "ok": true,

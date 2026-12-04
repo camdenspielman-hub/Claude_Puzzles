@@ -1,0 +1,67 @@
+{
+ "0.5": {
+  "steps": {
+   "d2e0135895aa492c": {
+    "ok": true,
+    "v": "no winning position has you still on the board, and none has lost a word (751,429 positions searched, twice)",
+    "n": 1502858
+   },
+   "1e7269b4eaca0546": {
+    "ok": true,
+    "v": "whenever CLAUDE IS AUTO holds with Claude still on the board, the three words stand in a column in the shaft — checked on every one of the 3,757,050 possible moves between the 751,429 reachable positions",
+    "n": 751429
+   },
+   "455dbaa1a36ac07d": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 1,515 positions finds no solution",
+    "n": 1515
+   },
+   "0211e9be12bc6a0e": {
+    "ok": true,
+    "v": "breadth-first search over 95,825 positions",
+    "n": 95825
+   }
+  },
+  "walk": {
+   "sig": "62e5df3d7d04b9b6",
+   "sol": "dwdwwwwwdddwwwuuuuuwudududdwwwuuwduwwuwww",
+   "shortest": 41,
+   "positions": 95825
+  }
+ },
+ "0.4": {
+  "steps": {
+   "3008639d50f7150d": {
+    "ok": true,
+    "v": "all three words start with quota 0 and the sentence is not spelled at the start; it is never spelled on two beats running — checked on every one of the 8,195,920 possible moves between the 1,639,254 reachable positions",
+    "n": 1639254
+   },
+   "469e4c264ffbe58c": {
+    "ok": true,
+    "v": "pressing only wait, the 21 positions that can occur never spell it",
+    "n": 21
+   },
+   "75895897061e2200": {
+    "ok": true,
+    "v": "with Claude never passing your doors there is no solution (771,433 positions searched); allowing only 1 leaves no solution (385,568 positions searched); allowing 2 is enough; every time he passes a door, a walking credit has shoved him (checked on every one of the 8,195,920 possible moves between the 1,639,254 reachable positions)",
+    "n": 2796255
+   },
+   "9148f09b5e01ab98": {
+    "ok": true,
+    "v": "with no word ever passing your doors there is no solution (4,850 positions searched); nor if you never move while a word is inside you (6,848)",
+    "n": 11698
+   },
+   "dff14d0f92ffb005": {
+    "ok": true,
+    "v": "breadth-first search over 230,172 positions",
+    "n": 230172
+   }
+  },
+  "walk": {
+   "sig": "7d8f35d59451020a",
+   "sol": "wwwwwwwlllwwwwwwrwuwwdlluuuuuuuuwwwwrruwww",
+   "shortest": 42,
+   "positions": 230172
+  }
+ }
+}

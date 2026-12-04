@@ -156,37 +156,42 @@
  },
  "7.5": {
   "steps": {
-   "8eefa0feb1bc56df": {
+   "a07b02a02846c116": {
     "ok": true,
-    "v": "with that removed, an exhaustive search of 1,301 positions finds no solution",
-    "n": 1301
+    "v": "no winning position of that kind is reachable (6,243 positions searched); no winning position of that kind is reachable (6,243 positions searched); no winning position of that kind is reachable (6,243 positions searched)",
+    "n": 18729
    },
-   "0643cc5a206b14da": {
+   "156318f109936107": {
     "ok": true,
-    "v": "of the 1,403 positions reachable, 720 have this property and none of them can still be won",
-    "n": 1403
+    "v": "with that removed, an exhaustive search of 3,837 positions finds no solution; with that removed, an exhaustive search of 6,084 positions finds no solution; of the 6,243 positions reachable, 1,650 have this property and none of them can still be won; of the 6,243 positions reachable, 1,752 have this property and none of them can still be won",
+    "n": 22407
    },
-   "0cf54b97ee32817e": {
+   "fa0fa1dad740ebf2": {
     "ok": true,
-    "v": "with that removed, an exhaustive search of 846 positions finds no solution",
-    "n": 846
+    "v": "forbidding the second before the first leaves no solution (3,460 positions searched); with that removed, an exhaustive search of 4,610 positions finds no solution; with that removed, an exhaustive search of 6,128 positions finds no solution",
+    "n": 14198
    },
-   "6314ac2f94c0bf93": {
+   "5a240737dc843e03": {
     "ok": true,
-    "v": "with every shove of the bottom crate east removed, no crate ever reaches the seat (615 positions searched); of the 1,403 positions reachable, 326 have this property and none of them can still be won; with that removed, an exhaustive search of 719 positions finds no solution",
-    "n": 2737
+    "v": "with that removed, an exhaustive search of 2,265 positions finds no solution; with that removed, an exhaustive search of 5,955 positions finds no solution; with that removed, an exhaustive search of 6,160 positions finds no solution",
+    "n": 14380
    },
-   "780ba7dc9722c551": {
+   "dd63a684a27ab423": {
     "ok": true,
-    "v": "breadth-first search over 1,305 positions",
-    "n": 1305
+    "v": "allowing only 1 leaves no solution (8,007 positions searched); allowing 2 is enough; allowing only 1 leaves no solution (7,034 positions searched); allowing 2 is enough",
+    "n": 15041
+   },
+   "22f72eaf85acc0f0": {
+    "ok": true,
+    "v": "breadth-first search over 2,131 positions",
+    "n": 2131
    }
   },
   "walk": {
-   "sig": "29ff5e5462a8d828",
-   "sol": "urululdruldlurdrurdrulurulurdlurdrurdl",
-   "shortest": 38,
-   "positions": 1305
+   "sig": "cf6a9cf8730fce7d",
+   "sol": "lrdlurdlruldurd",
+   "shortest": 15,
+   "positions": 2131
   }
  }
 }

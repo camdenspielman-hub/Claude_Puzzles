@@ -1,0 +1,102 @@
+{
+ "0.1": {
+  "steps": {
+   "68cb5f8ae47989f8": {
+    "ok": true,
+    "v": "checked on every one of the 4,290 possible moves between the 860 reachable positions",
+    "n": 860
+   },
+   "d21156341315c5b4": {
+    "ok": true,
+    "v": "every solution takes him in; he always lands on the east cell of your inside",
+    "n": 1126
+   },
+   "a507bba9602ac71d": {
+    "ok": true,
+    "v": "allowing only 1 leaves no solution (819 positions searched); allowing 2 is enough",
+    "n": 819
+   },
+   "28a05d7fa4505263": {
+    "ok": true,
+    "v": "checked on every one of the 4,290 possible moves between the 860 reachable positions; with that removed, an exhaustive search of 589 positions finds no solution",
+    "n": 1449
+   },
+   "1d501de71a11f398": {
+    "ok": true,
+    "v": "breadth-first search over 613 positions",
+    "n": 613
+   }
+  },
+  "walk": {
+   "sig": "90a3e7dab7864c47",
+   "sol": "rrrddllllldduurwrrrruuwdullll",
+   "shortest": 29,
+   "positions": 613
+  }
+ },
+ "0.2": {
+  "steps": {
+   "717eb85e06895ba7": {
+    "ok": true,
+    "v": "of the 1,522 positions reachable, 77 have this property and none of them can still be won",
+    "n": 1522
+   },
+   "6c5e4f3f8122b30f": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (1,522 positions searched)",
+    "n": 1522
+   },
+   "bf50149a7773b5cf": {
+    "ok": true,
+    "v": "allowing only 3 leaves no solution (1,021 positions searched); allowing 4 is enough",
+    "n": 1021
+   },
+   "09dd974bad3e7c4e": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 21 positions finds no solution",
+    "n": 21
+   },
+   "e06dd54943845e1e": {
+    "ok": true,
+    "v": "breadth-first search over 745 positions",
+    "n": 745
+   }
+  },
+  "walk": {
+   "sig": "da66f7f5ad7675ab",
+   "sol": "wlrwxwllllrwxrrllllrlluurrrrruxulrlllxll",
+   "shortest": 40,
+   "positions": 745
+  }
+ },
+ "0.3": {
+  "steps": {
+   "4af3ce1eb02dee10": {
+    "ok": true,
+    "v": "checked on every one of the 312,393 possible moves between the 98,294 reachable positions",
+    "n": 98294
+   },
+   "c43813cd5480bc0c": {
+    "ok": true,
+    "v": "every solution turns QUEST IS ANTI on, and every solution has him leave by your west door",
+    "n": 186662
+   },
+   "57eeb1f09ace33ac": {
+    "ok": true,
+    "v": "forbidding either before QUEST IS ANTI leaves no solution: every solution pushes ANTI up out of its first square, and switches walls off, before inverting controls",
+    "n": 75200
+   },
+   "10f9694e76f6b457": {
+    "ok": true,
+    "v": "breadth-first search over 43,048 positions",
+    "n": 43048
+   }
+  },
+  "walk": {
+   "sig": "d06f7ae84f27e61f",
+   "sol": "lllllduulldrurrddluruldludlllllll",
+   "shortest": 33,
+   "positions": 43048
+  }
+ }
+}

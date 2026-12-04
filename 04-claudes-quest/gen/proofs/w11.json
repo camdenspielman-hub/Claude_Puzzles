@@ -1,0 +1,157 @@
+{
+ "11.0": {
+  "steps": {
+   "c57682627368e3e1": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 9 positions finds no solution",
+    "n": 9
+   },
+   "4a196fc0317211ad": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 153 positions finds no solution",
+    "n": 153
+   },
+   "2e78c6de85b5a3bf": {
+    "ok": true,
+    "v": "of the 256 positions reachable, 221 have this property and none of them can still be won",
+    "n": 256
+   },
+   "e901ffedcab6e0bd": {
+    "ok": true,
+    "v": "breadth-first search over 66 positions",
+    "n": 66
+   }
+  },
+  "walk": {
+   "sig": "59ac64c097e795a4",
+   "sol": "lllulldrr",
+   "shortest": 9,
+   "positions": 66
+  }
+ },
+ "11.1": {
+  "steps": {
+   "604013a5e9984fe5": {
+    "ok": true,
+    "v": "checked on every one of the 12,688 possible moves between the 4,650 reachable positions",
+    "n": 4650
+   },
+   "285b6a66ccc93344": {
+    "ok": true,
+    "v": "of the 4,650 positions reachable, 1,192 have this property and none of them can still be won",
+    "n": 4650
+   },
+   "bde8f6e254ddde05": {
+    "ok": true,
+    "v": "no such position occurs anywhere among the 4,650 reachable positions; with that removed, an exhaustive search of 3,999 positions finds no solution",
+    "n": 8649
+   },
+   "763c0576c381ed70": {
+    "ok": true,
+    "v": "of the 4,650 positions reachable, 320 have this property and none of them can still be won",
+    "n": 4650
+   },
+   "2a64020de3ad7aa0": {
+    "ok": true,
+    "v": "breadth-first search over 856 positions",
+    "n": 856
+   }
+  },
+  "walk": {
+   "sig": "f65530044e9abb74",
+   "sol": "llllurdlllurdlludllurdlu",
+   "shortest": 24,
+   "positions": 856
+  }
+ },
+ "11.2": {
+  "steps": {
+   "81b9f6076e5e91b6": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 712,457 positions finds no solution",
+    "n": 712457
+   },
+   "8a9ebeb0ee832df1": {
+    "ok": true,
+    "v": "of the 941,446 positions reachable, 239,074 have this property and none of them can still be won",
+    "n": 941446
+   },
+   "edbcb43cfa24c8db": {
+    "ok": true,
+    "v": "with that removed the stage is still solvable (24 inputs)",
+    "n": 5247
+   },
+   "42d7c07985d28c3d": {
+    "ok": true,
+    "v": "breadth-first search over 13,269 positions",
+    "n": 13269
+   }
+  },
+  "walk": {
+   "sig": "1fb8d3f95e8512bb",
+   "sol": "wludlludwwwwllllludrrruw",
+   "shortest": 24,
+   "positions": 13269
+  }
+ },
+ "11.3": {
+  "steps": {
+   "0471192a4983466f": {
+    "ok": true,
+    "v": "of the 8,769 positions reachable, 2,048 have this property and none of them can still be won",
+    "n": 8769
+   },
+   "823fbde3cf968edf": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 5,309 positions finds no solution",
+    "n": 5309
+   },
+   "bfd16818e4a67402": {
+    "ok": true,
+    "v": "checked on every one of the 21,806 possible moves between the 8,769 reachable positions",
+    "n": 8769
+   },
+   "d6ba833636d5ba01": {
+    "ok": true,
+    "v": "breadth-first search over 5,329 positions",
+    "n": 5329
+   }
+  },
+  "walk": {
+   "sig": "73a22e4b3f601f34",
+   "sol": "llddrulurrlddrrulldludll",
+   "shortest": 24,
+   "positions": 5329
+  }
+ },
+ "11.4": {
+  "steps": {
+   "f3b76f6ffc21fd96": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 1,170 positions finds no solution",
+    "n": 1170
+   },
+   "f21375ae5c9f0c2b": {
+    "ok": true,
+    "v": "checked on every one of the 56,436 possible moves between the 14,310 reachable positions",
+    "n": 14310
+   },
+   "25e0901597e243aa": {
+    "ok": true,
+    "v": "checked on every one of the 56,436 possible moves between the 14,310 reachable positions; allowing only 2 leaves no solution (9,630 positions searched); allowing 3 is enough",
+    "n": 23940
+   },
+   "a0106d7283816dee": {
+    "ok": true,
+    "v": "breadth-first search over 8,410 positions",
+    "n": 8410
+   }
+  },
+  "walk": {
+   "sig": "fb91e8e0fac9ce73",
+   "sol": "urdldrdrurddrudldulru",
+   "shortest": 21,
+   "positions": 8410
+  }
+ }
+}

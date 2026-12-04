@@ -61,29 +61,29 @@
  },
  "10.2": {
   "steps": {
-   "749e225011b7d3dc": {
+   "768379ee6a128b7c": {
     "ok": true,
     "v": "of the 1,196 positions reachable, 345 have this property and none of them can still be won",
     "n": 1196
    },
-   "cdc1e9857e37b2c6": {
+   "fea7454f67ac6101": {
     "ok": true,
     "v": "forbidding the restart leaves no solution; so does forbidding Claude to be erased",
     "n": 696
    },
-   "09019dcda0317d97": {
+   "fd7655aa8e10cec2": {
     "ok": true,
-    "v": "forbidding the first disk to be pushed west from where it starts leaves no solution; the same for the second; and every position with the west disk on Claude's start is lost",
-    "n": 2464
+    "v": "forbidding the west disk to be pushed west from where it starts leaves no solution; the same for the east disk; and every position is lost with the east disk at the east edge, with the two disks side by side between the holes, or with the west disk on Claude's start",
+    "n": 4856
    },
-   "7c26207d0ede21e7": {
+   "e7eb7d9d77f85f07": {
     "ok": true,
     "v": "the shortest solution is 29 inputs (1,111 positions); allowing only 1 leaves no solution (1,259 positions searched); allowing 2 is enough restarts",
     "n": 2370
    }
   },
   "walk": {
-   "sig": "b1869023f9d08196",
+   "sig": "950ad930321288ec",
    "sol": "rurrdldxrurdurrrdldxrrdururdd",
    "shortest": 29,
    "positions": 1111
@@ -91,32 +91,32 @@
  },
  "10.3": {
   "steps": {
-   "3c1eb0d34543047b": {
+   "f3f31b4407b97e69": {
     "ok": true,
-    "v": "no such position occurs anywhere among the 9,648 reachable positions",
-    "n": 9648
+    "v": "no such position occurs anywhere among the 3,485 reachable positions",
+    "n": 3485
    },
-   "5874b656d99498f9": {
+   "257d7619aad71e07": {
     "ok": true,
-    "v": "of the 9,648 positions reachable, 59 have this property and none of them can still be won",
-    "n": 9648
+    "v": "every position with Claude in the bottom rows and the hole where it starts is lost; so is every position with PUSH on the bottom row",
+    "n": 6970
    },
-   "c21a7bcd1370f0a4": {
+   "58fb4dcfb8e80839": {
     "ok": true,
     "v": "forbidding VOID IS PUSH leaves no solution; so does forbidding the spare crate to be erased",
-    "n": 337
+    "n": 237
    },
-   "141f5e907802f6e5": {
+   "ad5e28e28f9370b3": {
     "ok": true,
-    "v": "no win is reachable without CRATE IS PUSH (9,648 positions); the shortest solution is 22 inputs",
-    "n": 10411
+    "v": "once the hole has moved, CRATE IS PUSH is never spelled while it is still there (3,485 positions); no win is reachable without CRATE IS PUSH; the shortest solution is 22 inputs",
+    "n": 7559
    }
   },
   "walk": {
-   "sig": "326ac2687e24758f",
+   "sig": "d912199b267848e7",
    "sol": "rdrrddlluddllurrrdruuu",
    "shortest": 22,
-   "positions": 763
+   "positions": 589
   }
  },
  "10.4": {
@@ -151,29 +151,29 @@
  },
  "10.5": {
   "steps": {
-   "30cd9b591cb7e9cf": {
+   "fa798bf89f8166f3": {
     "ok": true,
     "v": "of the 925 positions reachable, 42 have this property and none of them can still be won",
     "n": 925
    },
-   "48371ddf25e74355": {
+   "90626768ce83bc45": {
     "ok": true,
     "v": "no such position occurs anywhere among the 925 reachable positions",
     "n": 925
    },
-   "3e3a87da3386653c": {
+   "1ef09ee13cfa4d71": {
     "ok": true,
     "v": "no winning position of that kind is reachable (925 positions searched)",
     "n": 925
    },
-   "fea5072f9f8fb244": {
+   "57fbbc4686973564": {
     "ok": true,
     "v": "the shortest solution is 72 inputs (891 positions); allowing only 2 leaves no solution (874 positions searched); allowing 3 is enough restarts",
     "n": 1765
    }
   },
   "walk": {
-   "sig": "396f6f9f4570521f",
+   "sig": "7d2061e9b99337b5",
    "sol": "lllxrrurrdlulddurrddlluullxrrurrdlulddurrddllllluurxrrurrdlulddulllddrrr",
    "shortest": 72,
    "positions": 891

@@ -43,14 +43,14 @@ const stages = [
         '  @   '] },
       { map: ['  .'], doors: { l: 0, r: 0 }, label: 'pipe' }] },
 
-  { id: '7.5', name: 'The corner seat', note: 'Two of you, one keyboard, and you both slip.',
+  { id: '7.5', name: 'Second sitting', note: 'Two of you, one keyboard. Take turns sitting down.',
     rules: plus(CLASSIC, ICE, [['CLAUDE', 'SLIP']]), rooms: [{ map: [
-      '   #  #',
-      '.#    @',
       '       ',
-      ' $     ',
+      '. @$   ',
+      '     $ ',
       '       ',
-      '. $@   '] }] },
+      '   $@#.',
+      '.      '] }] },
 ];
 
 const K = {};
@@ -181,32 +181,41 @@ K['7.4'] = {
 /* ------------------------------------------------------------------ 7.5 */
 K['7.5'] = {
   walk: [
-    ['urululd', 'Call them East (starting at the end of row 1) and South (in the bottom row). Up, east, up, west, up, west, down: walls hold one of them, or stop one sooner, and the gap between them changes. They end in the bottom row on either side of the bottom crate: East in the west corner, South at (4,5).'],
-    ['r', 'Both slide east. East shoves the bottom crate; South reaches the corner first, and the crate stops against him at (5,5) — kept off the corner, so it can be pushed back west later.'],
-    ['uldl', 'Round the top again. They end in the bottom row, South in the west corner and East beside him, under the west crate.'],
-    ['u', 'Up: East shoves the west crate one cell, under the wall at (1,1); South goes to the top-left corner.'],
-    ['rdrurdru', 'Over to the east column. South stops against the wall at (6,0), East stops against South: one directly above the other.'],
-    ['l', 'Both slide west. East, in row 2, shoves the crate to the west edge at (0,2); South stops against the wall at (1,1).'],
-    ['urulur', 'Into the top row, side by side: South at (1,0), East at (2,0).'],
-    ['d', 'Down. The wall at (1,1) holds South in the top row while East drops to the bottom row.'],
-    ['l', 'West: South into the top-left corner, East into the bottom-left corner. The west column now holds South, the crate, and East.'],
-    ['u', 'East slides up and shoves the crate; South, in the corner, stops it on the dot below him.'],
-    ['rdrurd', 'Back over to the east side: East in the bottom-right corner beside the bottom crate.'],
-    ['l', 'East shoves it west along the bottom row into the empty corner dot.'],
+    ['l', 'Call them North (row 1) and South (row 4). Left: South shoves the bottom crate along row 4 to the west edge, (0,4). North slides to the west edge as well.'],
+    ['r', 'Right: North slides back and shoves the top crate along row 1 to the east edge, (6,1); South slides back to the wall at (5,4). The crates have changed sides: each now stands in line with the dot on the far side.'],
+    ['d', 'Down: North shoves the middle crate one cell, onto (5,3), where the wall stops it: parked for later. South drops to the bottom row. North is now in row 2 and South in row 5, one on each side of the west crate\'s row.'],
+    ['l', 'Left: both slide to the west edge, North to (0,2) above the crate and South to (0,5) below it.'],
+    ['u', 'Up: North slides into the corner. South shoves the crate up the edge; it stops against North, on the top-left dot, and South stops just below it at (0,2).'],
+    ['r', 'Right: North along the top row, South along row 2. They stop at (6,0) and (6,2), on either side of the crate at (6,1).'],
+    ['d', 'Down: South reaches the corner first and the crate stops against him, on the right-hand dot. North, who sat for the first crate, has pushed the second; he stops at (6,3), in the row of the parked crate.'],
+    ['l', 'Left: North shoves the parked crate along row 3 to the west edge, (0,3), two cells under the seated one. South slides along the bottom row to (0,5).'],
+    ['ru', 'Right, then up: both slide back to the east edge, North to (6,3) and South into the corner; then North slides to the top and South shoves the seated crate back up, off its dot. It stops under North at (6,1), and they are at (6,0) and (6,2) again.'],
+    ['l', 'Left: North into the top-left corner, South to (0,2). The west column now reads North, crate, South, crate.'],
+    ['d', 'Down: the whole column moves. South shoves the lower crate into the bottom-left corner, onto the third dot; North shoves the seated crate down behind him, off its dot.'],
+    ['urd', 'Up, right, down: seat both crates again, the same way as the first time.'],
   ],
   steps: [
-    { h: 'The dot under the top-left corner needs one of you in the corner.', p: 'The wall at (1,1) shuts it off from the east, so a crate can only come up the west column — and it slides on into the corner unless something is already there. No crate can be spared for it, so it has to be the other Claude.',
-      check: c => c.without((s, a, ns) => lands(c, 0, 1)(s, a, ns) && c.kindAt(ns, 'claude', 0, 0)) },
-    { h: 'Fill that dot first; the bottom corner last.', p: 'Shoving the bottom crate west (the move that looks obvious) fills the corner dot at once — and then the other dot can never be filled.',
-      check: c => c.dead(s => c.kindAt(s, 'crate', 0, 5) && !c.kindAt(s, 'crate', 0, 1)) },
-    { h: 'Lining up for the seat needs the wall at (1,1) to hold one of you in the top row while the other slides down.', p: 'Both of you move on every key, so the gap between you changes only when one is stopped and the other is not. The seat needs one Claude in the top-left corner and the other below the crate in the west column, rows apart. Every solution opens that gap the same way.',
-      check: c => { const tw = c.kind('claude'); return c.without((s, a, ns) => a === 'd' && tw.some(i => s[i] === c.cell(1, 0) && ns[i] === c.cell(1, 0)) && tw.some(i => c.moved(s, ns, i))); } },
-    { h: 'The bottom crate has to go east first, and it needs a Claude as a stopper too.', p: 'Until it has been pushed east the seat cannot be filled at all, and west is the trap of step 2. Slid east it would end in the bottom-right corner, where it could never be pushed again. A Claude already in that corner stops it at (5,5).',
-      check: c => { const b = c.thing(2, 5), r = c.unreachable(s => c.kindAt(s, 'crate', 0, 1), { forbid: (s, a, ns) => c.pos(ns, b)[0] > c.pos(s, b)[0] });
-        r.say = 'with every shove of the bottom crate east removed, no crate ever reaches the seat (' + c.fmt(r.n) + ' positions searched)';
-        return c.all([r, c.dead(s => c.kindAt(s, 'crate', 6, 5)), c.without((s, a, ns) => lands(c, 5, 5)(s, a, ns) && c.kindAt(ns, 'claude', 6, 5))]); } },
-    { h: '38 key presses is the least possible.', p: 'Park the bottom crate, line the crate and both Claudes up in the west column, fill the seat, then bring the bottom crate home.',
-      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 38, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
+    { h: 'The crates cross over: the top one ends on the right-hand dot, the bottom one on the top-left dot, the middle one in the bottom-left corner.',
+      p: 'Each outer crate starts with its Claude on the side towards its own row\'s dot, so its first shove sends it the other way: the top crate to the east edge, the bottom crate to the west edge (the wall at (5,4) would stop it short of the right-hand dot anyway). There each one is in line with the dot on the other side.',
+      check: c => { const top = c.thing(3, 1), bot = c.thing(3, 4), mid = c.thing(5, 2);
+        return c.all([c.neverEnds(s => !c.is(s, top, 6, 4)), c.neverEnds(s => !c.is(s, bot, 0, 1)), c.neverEnds(s => !c.is(s, mid, 0, 5))]); } },
+    { h: 'Both of those dots need a Claude as the stopper.',
+      p: 'A crate slid up the west edge stops on the top-left dot only against something in the corner above it; one slid down the east edge stops on the right-hand dot only against something in the corner below it. A crate in either corner is stuck there for good, so it has to be one of you, and since you both move on every key, the other one is the pusher.',
+      check: c => c.all([c.without((s, a, ns) => lands(c, 0, 1)(s, a, ns) && c.kindAt(ns, 'claude', 0, 0)), c.without((s, a, ns) => lands(c, 6, 4)(s, a, ns) && c.kindAt(ns, 'claude', 6, 5)),
+        c.dead(s => c.kindAt(s, 'crate', 0, 0)), c.dead(s => c.kindAt(s, 'crate', 6, 5))]) },
+    { h: 'The top-left dot is filled first, with North in the corner; the right-hand one after it, with South in the corner. Whoever sits first pushes second.',
+      p: 'After the first seat the sitter is in the top-left corner and the pusher just below the crate, two rows down. Slid east together, they end on either side of the crate at (6,1), and on the next key down the lower one, South, reaches the corner first.',
+      check: c => { const n = c.thing(2, 1), so = c.thing(4, 4);
+        return c.all([c.before(lands(c, 6, 4), lands(c, 0, 1)), c.without((s, a, ns) => lands(c, 0, 1)(s, a, ns) && c.is(ns, n, 0, 0)), c.without((s, a, ns) => lands(c, 6, 4)(s, a, ns) && c.is(ns, so, 6, 5))]); } },
+    { h: 'The middle crate is parked against the wall on the way, and reaches the bottom-left dot only in a shove down the whole west column, which takes the seated crate off its dot.',
+      p: 'Shoved down its column it stops on (5,3), against the wall; from there it slides along row 3 to the west edge, under the seated crate. It can only go on down the edge, shoved from above: the Claude who does that stands between the two crates, the other one is above the seated crate, and the whole column moves.',
+      check: c => { const mid = c.thing(5, 2), bot = c.thing(3, 4), to = (x, y) => (s, a, ns) => c.is(ns, mid, x, y) && !c.is(s, mid, x, y);
+        return c.all([c.without(to(5, 3)), c.without(to(0, 3)), c.without((s, a, ns) => a === 'd' && to(0, 5)(s, a, ns) && c.is(s, bot, 0, 1) && !c.is(ns, bot, 0, 1))]); } },
+    { h: 'So both crates are seated twice.',
+      p: 'The column shove undoes the first seat. To get back to the top of the west column, two rows apart, the Claudes went up the east edge, and that shoved the second crate off its dot as well. Seat them again, exactly as before.',
+      check: c => c.all([c.fewest(lands(c, 0, 1), 2), c.fewest(lands(c, 6, 4), 2)]) },
+    { h: '15 key presses is the least possible.', p: 'Two shoves to cross the crates over, a shove and a slide to line up, three keys to seat both, four to bring the middle crate across and line up again, one shove down the column, three to seat both again.',
+      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 15, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
   ],
 };
 

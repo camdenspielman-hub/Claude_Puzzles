@@ -24,12 +24,13 @@ const stages = [
         '.  $   '], quota: [[5, 1, 6], [3, 3, 2]] },
       { map: [' '], doors: { l: 0, r: 0 }, label: 'pipe' }] },
 
-  { id: '8.3', name: 'Lifetime limit', note: 'The disk gets one shove. Not one per restart. One.',
+  { id: '8.3', name: 'Address already in use', note: 'The disk’s ring is under the crate. Its shoves do not come back.',
     rules: LEARN, reset: true, rooms: [{ map: [
-      ' . $ ',
-      ' @#  ',
-      '  & $',
-      '   #.'], quota: [[3, 0, 2], [2, 2, 1], [4, 2, 1]] }] },
+      '    #',
+      '   & ',
+      '  $  ',
+      '   # ',
+      '  .#@'], quota: [[2, 2, 2], [3, 1, 2]], more: [[2, 2, 'o']] }] },
 
   { id: '8.4', name: 'Walking papers', note: 'The crates have no shoves left. Walking was never metered.',
     rules: [PUSH, STOP], rooms: [{ map: [
@@ -118,26 +119,36 @@ K['8.2'] = {
 /* ------------------------------------------------------------------ 8.3 */
 K['8.3'] = {
   walk: [
-    ['urr', 'Up and east, and shove the top crate east into the corner. That spoils it, but it opens the way round to the far side of the disk.'],
-    ['ddl', 'Down the east side and shove the disk west, out of the gap. That was its only shove, ever.'],
-    ['x', 'Restart. Claude and both crates come back as they started, with all their shoves. The disk does not: it stays out of the gap, spent.'],
-    ['lddrr', 'Round by the west and the south to the foot of the gap.'],
-    ['urur', 'Up through the gap where the disk was, and round to the top of the east crate.'],
-    ['d', 'Shove it down onto its dot.'],
-    ['uull', 'Up to the top row and shove the top crate west twice, onto its dot.'],
+    ['uull', 'Up the east side and shove the crate west, onto open floor. It has one shove left and its dot is now three squares away, so in this life it is spoiled. But the way past it is open, and its square shows the disk\'s ring.'],
+    ['uurd', 'Up from the ring to the top row, one east, and shove the disk south. That is the first of its two shoves: it is out of the way now, one square east of its ring.'],
+    ['x', 'Restart. Claude and the crate go back, the crate onto the ring with both its shoves. The disk stays where it is, with one.'],
+    ['uuull', 'Up the east side and west across the square the disk has left, onto the square above the crate.'],
+    ['dd', 'Shove the crate down twice, onto its dot. The ring is free for good now.'],
+    ['uurrdl', 'Back up and east the way you came, down one beside the disk, and shove it west onto its ring. That was its second shove.'],
   ],
   steps: [
-    { h: 'The disk gets one shove in the whole game. A restart neither moves it back nor gives the shove back.', p: 'DISK IS KEEP: the restart leaves a KEEP thing exactly as it is, spent quota included. The crates get their places and their shoves back.',
-      check: c => { const D = c.kind('disk')[0]; return c.always((s, a, ns) => a !== 'x' || (ns[D] === s[D] && c.quota(ns, D) === c.quota(s, D))); } },
-    { h: 'The disk has to leave the gap westward. Shoved east, it plugs the other side of the gap for good.', p: 'There is wall above it, so it can be shoved only east or west, and it goes once.',
-      check: c => { const D = c.kind('disk')[0]; const w = c.without((s, a, ns) => c.is(s, D, 2, 2) && c.is(ns, D, 1, 2)), d = c.dead(s => c.is(s, D, 3, 2));
-        return { ok: w.ok && d.ok, n: w.n + d.n, say: 'forbidding the shove that moves the disk west leaves no solution (' + c.fmt(w.n) + ' positions searched); and ' + d.say }; } },
-    { h: 'To get to the disk\'s east side you have to spoil the top crate first: shove it east, into the corner.', p: 'East of the disk is closed off by the disk, the walls and the two crates. The east crate cannot be reached from below; the top crate can be shoved east, and that opens the way, but a crate in the corner never moves again.',
-      check: c => { const A = c.thing(3, 0), D = c.kind('disk')[0];
-        return c.before((s, a, ns) => c.is(s, D, 2, 2) && c.is(ns, D, 1, 2), (s, a, ns) => c.is(s, A, 3, 0) && c.is(ns, A, 4, 0)); } },
-    { h: 'So restart once: the spoiled crate goes back to its place, and the gap stays open.', p: 'One restart is needed, and one is enough.',
-      check: c => c.fewest((s, a) => a === 'x', 1) },
-    { h: '21 inputs is the least possible.', p: 'Six to move the disk, a restart, fourteen to deliver both crates through the gap.', check: c => lengthIs(c, 21) },
+    { h: 'The disk has two shoves for good, and its ring is two squares away: every shove it gets has to bring it closer.', p: 'DISK IS KEEP: a restart leaves it where it is, spent shoves included. Its ring is under the crate, one square west and one south of it.',
+      check: c => { const D = c.thing(3, 1);
+        const a = c.always((s, x, ns) => x !== 'x' || (ns[D] === s[D] && c.quota(ns, D) === c.quota(s, D))), d = c.dead(s => { const [x, y] = c.pos(s, D); return Math.abs(x - 2) + Math.abs(y - 2) > c.quota(s, D); });
+        return { ok: a.ok && d.ok, n: a.n + d.n, say: 'on every one of the ' + c.fmt(a.edges) + ' possible moves, a restart leaves the disk on its square with the shoves it had; and ' + d.say }; } },
+    { h: 'So it goes south first, then west. Shoved west first, it would sit on (2,1), the one square the crate can be pushed down from.', p: 'The crate has two shoves and its dot is two squares below it, so in the life it gets there it goes straight down, pushed from (2,1). From (2,1) the disk could reach its ring only by going south onto the crate\'s square, and the crate leaves that square for good only by being pushed down from (2,1). Shoved north instead, the disk would be three squares from its ring with one shove left.',
+      check: c => { const D = c.thing(3, 1);
+        const d = c.dead(s => c.is(s, D, 2, 1)), w = c.without((s, a, ns) => c.is(s, D, 3, 1) && c.is(ns, D, 3, 2));
+        return { ok: d.ok && w.ok, n: d.n + w.n, say: d.say + '; and forbidding the shove that moves the disk south from (3,1) to (3,2) leaves no solution (' + c.fmt(w.n) + ' positions searched)' }; } },
+    { h: 'To shove the disk south, Claude has to stand above it, and the only way up there is past the crate: shove it west first.', p: 'Walking, Claude reaches only the east column and the square beside the crate. The other way in is through the disk\'s square, and that means shoving the disk the wrong way. Shoved west, the crate has one shove left and is three squares from its dot: spoiled.',
+      check: c => { const C = c.thing(2, 2), D = c.thing(3, 1);
+        const b = c.before(pushedThing(c, D), pushedThing(c, C)), w = c.without((s, a, ns) => c.is(s, C, 2, 2) && c.is(ns, C, 1, 2));
+        return { ok: b.ok && w.ok, n: b.n + w.n, say: 'with every shove of the disk forbidden until the crate has been shoved, there is no solution (' + c.fmt(b.n) + ' positions searched); and forbidding the shove that moves the crate west off its square leaves none either (' + c.fmt(w.n) + ')' }; } },
+    { h: 'So restart, once: the crate comes back with both shoves, and the disk stays out of the way with one.', p: 'The restart refunds the crate and not the disk, and that difference is the whole stage: lift either quota and no restart is needed.',
+      check: c => { const f = c.fewest((s, a) => a === 'x', 1);
+        const lift = (x, y) => c.variant(t => { t.rooms[0].quota = t.rooms[0].quota.filter(q => !(q[0] === x && q[1] === y)); }).still((s, a) => a === 'x');
+        const cr = lift(2, 2), dk = lift(3, 1);
+        return { ok: f.ok && cr.ok && dk.ok, n: f.n + cr.n + dk.n, say: f.say + '; with the crate\'s quota lifted the stage is solvable without a restart (' + (cr.path || '').length + ' inputs), and so it is with the disk\'s lifted (' + (dk.path || '').length + ')' }; } },
+    { h: 'The disk goes home last, after the crate is on its dot. Its ring is the crate\'s square, and while the disk is on it the restart is refused.', p: 'A restart is refused when something would come back onto an occupied square. With the disk home and the crate anywhere but its dot, the crate needs the restart and the restart needs the square.',
+      check: c => { const C = c.thing(2, 2), D = c.thing(3, 1);
+        const a = c.always((s, x) => x !== 'x' || !c.is(s, D, 2, 2)), d = c.dead(s => c.is(s, D, 2, 2) && !c.is(s, C, 2, 4));
+        return { ok: a.ok && d.ok, n: a.n + d.n, say: 'on every one of the ' + c.fmt(a.edges) + ' possible moves, no restart is ever made with the disk on its ring; and ' + d.say }; } },
+    { h: '22 inputs is the least possible.', p: 'Eight to spoil the crate and move the disk, the restart, then thirteen: in across the disk\'s old square, the crate down twice, and round to the disk.', check: c => lengthIs(c, 22) },
   ],
 };
 

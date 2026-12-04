@@ -1,0 +1,52 @@
+{
+ "12.4": {
+  "steps": {
+   "697c8ccb11e0dbcf": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 388,678 positions finds no solution",
+    "n": 388678
+   },
+   "0a4bf4e46e74d08f": {
+    "ok": true,
+    "v": "with the bot's fall into the void forbidden, an exhaustive search of 156,478 positions finds no solution",
+    "n": 156478
+   },
+   "7f9d6b51b36e4d8d": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 47,910 positions finds no solution",
+    "n": 47910
+   },
+   "4e7767fd2803f704": {
+    "ok": true,
+    "v": "with every restart taken under CLAUDE IS KEEP and VOID IS KEEP forbidden, an exhaustive search of 82,092 positions finds no solution",
+    "n": 82092
+   },
+   "fcb24b8e167d949e": {
+    "ok": true,
+    "v": "with CRATE IS SLIP forbidden to be written after a restart, an exhaustive search of 579,611 positions finds no solution",
+    "n": 579611
+   },
+   "10d71d9ad209f75b": {
+    "ok": true,
+    "v": "no solution has him leave the lab after its last restart (809,559 positions searched)",
+    "n": 809559
+   },
+   "5a9b62ebadd057f8": {
+    "ok": true,
+    "v": "breadth-first search over 320,401 positions: 59 is the shortest",
+    "n": 320401
+   },
+   "7e4708893661a5cb": {
+    "ok": true,
+    "v": "eleven exhaustive searches, one per rule set, each with that rule set's event forbidden (or, for the second Claude, removed): none finds a solution",
+    "n": 1407059
+   }
+  },
+  "walk": {
+   "sig": "f6bdeab0b3509e69",
+   "sol": "rrrrddldlluuurululdluuuuuuuudrxrdruulllldrrurrddlurullluruu",
+   "shortest": 59,
+   "positions": 320401
+  }
+ }
+}

@@ -10,7 +10,7 @@ const stages = [
       ' $ $ ',
       '  @  '] }] },
 
-  { id: '10.1', name: 'Spare instance', note: 'One crate, one hole in its way, and more of you than the job needs.',
+  { id: '10.1', name: 'Spare instance', note: 'Three instances, two jobs, one hole.',
     rules: plus(CLASSIC, VOIDS), rooms: [{ map: [
       '@@  =  .',
       ' $  = $ ',
@@ -18,18 +18,18 @@ const stages = [
 
   { id: '10.2', name: 'Respawn', note: 'Restart puts you back. It does not put the hole back.',
     rules: plus(LEARN, VOIDS, [['VOID', 'KEEP']]), reset: true, rooms: [{ map: [
-      '#     #',
-      '@ & & #',
-      '##~#~##',
-      '##o#o##'] }] },
+      '#     ',
+      '@ & & ',
+      '##~#~#',
+      '##o#o#'] }] },
 
   { id: '10.3', name: 'Moving the hole', note: 'The crate will never reach the hole.',
     rules: plus([YOU, STOP], VOIDS), rooms: [{ map: [
-      ' @  . ',
-      'BIP   ',
-      'VI #~ ',
-      ' $   #',
-      '    $ '] }] },
+      ' @  .',
+      'BIP  ',
+      'VI #~',
+      ' $   ',
+      '    $'] }] },
 
   { id: '10.4', name: 'Hand-off', note: 'Erasing happens last, after everything has moved.',
     rules: plus(CLASSIC, BOTS, VOIDS), rooms: [{ map: [
@@ -41,12 +41,10 @@ const stages = [
 
   { id: '10.5', name: 'Recycle bin', note: 'Restart brings the crate back. Not the holes. Not you.',
     rules: plus(CLASSIC, VOIDS, [['VOID', 'KEEP'], ['CLAUDE', 'KEEP']]), reset: true, rooms: [{ map: [
-      '########',
-      '#  #   #',
-      '# ~$ @ #',
-      '# ## # #',
-      '# ~~ . #',
-      '########'] }] },
+      '  #   ',
+      ' ~$ @ ',
+      ' ## # ',
+      ' ~~ . '] }] },
 ];
 
 const K = {};
@@ -65,7 +63,7 @@ K['10.0'] = {
       check: c => c.dead(s => !c.alive(s, c.kind('claude')[0])) },
     { h: 'So one crate has to go into the hole.', p: 'The wall has a single gap and the hole sits in it. A crate pushed in is erased with the hole, and only then is the gap floor that a crate can be pushed across.',
       check: c => c.without((s, a, ns, ev) => c.events(s, a, ns, ev).has('erase')) },
-    { h: 'The other crate goes up the middle column all the way to the top row.', p: 'The dot is in the top-west corner, with the wall row right under it, so the crate has to arrive pushed west along the top row. A crate can only cross the wall row pushed north through the gap, and nothing in the top two rows can push it north except from the gap column, so it goes straight up the middle to the top row before it turns west.',
+    { h: 'The other crate goes up the middle column all the way to the top row.', p: 'The dot is in the top-west corner and the cell two below it is wall, so no crate can be pushed up into it: it has to arrive pushed west along the top row. A crate crosses the wall row only pushed north through the gap, and in the second row it can be pushed north again only from the gap, so it goes straight up the middle column to the top row before it turns west.',
       check: c => c.without((s, a, ns) => c.kind('crate').some(i => ns[i] === c.cell(2, 0))) },
     { h: '21 inputs is the least possible.', p: 'Either crate can be the one sacrificed: the two ways are mirror images, and both take 21.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 21, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions: the shortest solution is 21 inputs' }; } },
@@ -115,9 +113,9 @@ K['10.2'] = {
       check: c => c.dead(s => c.kind('disk').some(i => !c.alive(s, i))) },
     { h: 'So Claude fills the holes himself, and restarts.', p: 'Claude is not KEEP: the restart brings him back. The holes are KEEP: they stay filled.',
       check: c => c.all([c.without((s, a) => a === 'x'), c.without((s, a, ns) => !c.alive(ns, c.kind('claude')[0]))], 'forbidding the restart leaves no solution; so does forbidding Claude to be erased') },
-    { h: 'To reach a hole he has to stand on its lip, where its disk is: each disk goes one cell west first.', p: 'Pushed east instead, the east disk is pinned against the wall for good, and with the west disk pushed east the search finds no way through either. Pushed two cells west, the west disk sits on Claude\'s start, where it can never move again.',
-      check: c => { const west = i => c.without((s, a, ns) => a === 'l' && s[i] === c.L.init[i] && ns[i] !== s[i]);
-        return c.all([west(c.thing(2, 1)), west(c.thing(4, 1)), c.dead(s => s[c.thing(2, 1)] === c.cell(0, 1))], 'forbidding the first disk to be pushed west from where it starts leaves no solution; the same for the second; and every position with the west disk on Claude\'s start is lost'); } },
+    { h: 'To reach a hole he has to stand on its lip, where its disk is: each disk goes one cell west first.', p: 'Pushed east, the east disk is pinned against the east edge for good. Pushed east, the west disk lands beside the east disk and the two jam: neither can be shoved sideways past the other, and the only shove left sends the east disk into its hole. Pushed two cells west, the west disk sits on Claude\'s start, where it can never move again.',
+      check: c => { const w = c.thing(2, 1), e = c.thing(4, 1), west = i => c.without((s, a, ns) => a === 'l' && s[i] === c.L.init[i] && ns[i] !== s[i]);
+        return c.all([west(w), west(e), c.dead(s => s[e] === c.cell(5, 1)), c.dead(s => s[w] === c.cell(3, 1) && s[e] === c.cell(4, 1)), c.dead(s => s[w] === c.cell(0, 1))], 'forbidding the west disk to be pushed west from where it starts leaves no solution; the same for the east disk; and every position is lost with the east disk at the east edge, with the two disks side by side between the holes, or with the west disk on Claude\'s start'); } },
     { h: 'Two deaths, two restarts, 29 inputs.',
       check: c => { const r = c.shortest(), f = c.fewest((s, a) => a === 'x', 2); return { ok: r.solved && r.path.length === 29 && f.ok, n: r.n + f.n, say: 'the shortest solution is 29 inputs (' + c.fmt(r.n) + ' positions); ' + f.say + ' restarts' }; } },
   ],
@@ -137,14 +135,15 @@ K['10.3'] = {
     ['uuu', 'Push it up the column, across where the hole was, onto the dot.'],
   ],
   steps: [
-    { h: 'The spare crate can never leave the bottom row.', p: 'Nothing can get below it, so it can only be pushed sideways. It will never reach the hole, which is two rows up.',
-      check: c => c.unreachable(s => c.alive(s, c.thing(4, 4)) && c.pos(s, c.thing(4, 4))[1] < 4) },
-    { h: 'There are two ways down to the crates, and one of them buries PUSH.', p: 'The bottom rows are cut off: the hole fills one column and the word PUSH the other. Shoving PUSH down twice lets Claude through, but the word ends on the bottom row, where nothing can ever push it back up. Every way down that leaves the hole where it is loses the stage. The way down is the hole\'s own column.',
-      check: c => c.dead(s => c.pos(s, c.kind('claude')[0])[1] >= 3 && c.alive(s, c.kind('void')[0]) && s[c.kind('void')[0]] === c.cell(4, 2)) },
+    { h: 'The spare crate can never move, so it will never reach the hole.', p: 'It sits in the bottom-east corner: nothing can get below it or east of it. The hole is two rows up.',
+      check: c => c.unreachable(s => c.alive(s, c.thing(4, 4)) && s[c.thing(4, 4)] !== c.L.init[c.thing(4, 4)]) },
+    { h: 'Going down to the crates while the hole is where it starts loses the stage.', p: 'The hole fills one column and the word PUSH the other. Getting past PUSH takes three shoves and leaves the word on the bottom row, where nothing can push it back up, so CRATE IS PUSH is gone for good. The way down is the hole\'s own column.',
+      check: c => c.all([c.dead(s => c.pos(s, c.kind('claude')[0])[1] >= 3 && c.alive(s, c.kind('void')[0]) && s[c.kind('void')[0]] === c.cell(4, 2)), c.dead(s => c.pos(s, c.word('PUSH')[0])[1] === 4)], 'every position with Claude in the bottom rows and the hole where it starts is lost; so is every position with PUSH on the bottom row') },
     { h: 'So bring the hole to the crate: VOID IS PUSH.', p: 'There is one loose word. Pushed down a row it makes the hole pushable, and the same move breaks CRATE IS PUSH, which turns the crates into ghosts: things that share a cell. Pushed down the column, the hole walks into the spare crate, and the two are erased.',
       check: c => c.all([c.without((s, a, ns) => c.has(ns, 'VOID', 'PUSH')), c.without((s, a, ns) => !c.alive(ns, c.thing(4, 4)))], 'forbidding VOID IS PUSH leaves no solution; so does forbidding the spare crate to be erased') },
-    { h: 'Then PUSH goes back where it was, and 22 inputs is the least.',
-      check: c => { const r = c.shortest(); const b = c.neverEnds(s => !c.has(s, 'CRATE', 'PUSH')); return { ok: r.solved && r.path.length === 22 && b.ok, n: r.n + b.n, say: 'no win is reachable without CRATE IS PUSH (' + c.fmt(b.n) + ' positions); the shortest solution is 22 inputs' }; } },
+    { h: 'PUSH can go back only once the hole has gone, and it has to: 22 inputs is the least.', p: 'Claude gets below the word to shove it back up only after the hole has eaten the spare crate. While crates are ghosts, nothing can push the last one home.',
+      check: c => { const h = c.kind('void')[0], r = c.shortest(), a = c.unreachable(s => c.alive(s, h) && s[h] !== c.L.init[h] && c.rule(s, 'CRATE', 'PUSH')), b = c.neverEnds(s => !c.has(s, 'CRATE', 'PUSH'));
+        return { ok: r.solved && r.path.length === 22 && a.ok && b.ok, n: r.n + a.n + b.n, say: 'once the hole has moved, CRATE IS PUSH is never spelled while it is still there (' + c.fmt(a.n) + ' positions); no win is reachable without CRATE IS PUSH; the shortest solution is 22 inputs' }; } },
   ],
 };
 
@@ -162,7 +161,7 @@ K['10.4'] = {
   steps: [
     { h: 'The bot falls into the hole on turn 13, and if the crate is not there by then, the stage is lost.', p: 'It walks west to the end of its lane, turns, and walks back east into the hole: thirteen steps, and nothing you do can change them, because you cannot get into its lane. When it falls in alone, the hole and the bot are both erased and there is nothing left to carry the crate across.',
       check: c => c.dead(s => !c.alive(s, c.kind('bot')[0]) && c.alive(s, c.kind('crate')[0]) && c.pos(s, c.kind('crate')[0])[0] <= 7) },
-    { h: 'A crate on the hole is erased at the end of the turn, unless something moves it off first.', p: 'You move, then the bot moves, and erasing comes last. If the crate lands on the hole in the very turn the bot steps in, the bot shoves it east and is erased in its place. That is the only way across: the cell east of the hole can only be reached through it, and a crate can only be pushed there from inside the bot\'s lane.',
+    { h: 'So the bot has to carry the crate across: push it onto the hole in the very turn the bot walks in.', p: 'You move, then the bot moves, and erasing comes last: a crate that lands on the hole as the bot steps in is shoved east by the bot, which is erased in its place. Nothing else gets it across: the cell east of the hole can only be reached through it, and a crate can only be pushed there from inside the bot\'s lane.',
       check: c => c.without((s, a, ns, ev) => c.events(s, a, ns, ev).has('botpush')) },
     { h: 'There is not one move to spare.', p: 'Getting the crate onto the hole takes thirteen moves at best, and the bot gives you exactly thirteen. With the bot one cell further west it would arrive a turn earlier, and the stage would have no solution.',
       check: c => { const v = c.variant(t => { t.rooms[0].map[1] = '     < ~  '; }); const r = v.shortest(); return { ok: !r.solved && !r.capped, n: r.n, say: 'with the bot starting one cell west (arriving on turn 12), exhaustive search of ' + c.fmt(r.n) + ' positions finds no solution' }; } },
@@ -193,9 +192,9 @@ K['10.5'] = {
     { h: 'Claude is KEEP: if he falls in a hole, he is gone for good.', p: 'Restart does not bring back what is KEEP, and that now includes him. The holes are walls to him until a crate fills them.',
       check: c => c.dead(s => !c.alive(s, c.kind('claude')[0])) },
     { h: 'The crate\'s first trip is backwards, into the hole behind it.', p: 'Walls above and below it, the hole to its west: the only push it can take is west, into the hole. That looks like the end of the crate; but the crate is not KEEP, so a restart brings it back, while the hole stays filled — and now there is floor to stand on behind it.',
-      check: c => c.unreachable(s => c.alive(s, c.thing(2, 2)) && c.alive(s, c.thing(3, 2)) && s[c.thing(3, 2)] !== c.L.init[c.thing(3, 2)]) },
+      check: c => c.unreachable(s => c.alive(s, c.thing(1, 1)) && c.alive(s, c.thing(2, 1)) && s[c.thing(2, 1)] !== c.L.init[c.thing(2, 1)]) },
     { h: 'The dot can only be reached from the west, across both bottom holes.', p: 'The dot has a wall above it and the edge two cells east, so the crate arrives pushed east along the bottom row, with Claude behind it on the cell where the near bottom hole is. He can only get there across the far one. Both must be filled, and only the crate can fill them, pushed west from the east side.',
-      check: c => c.neverEnds(s => c.alive(s, c.thing(2, 4)) || c.alive(s, c.thing(3, 4))) },
+      check: c => c.neverEnds(s => c.alive(s, c.thing(1, 3)) || c.alive(s, c.thing(2, 3))) },
     { h: 'One crate, three holes, three restarts: 72 inputs.', p: 'Each hole costs the crate once; each restart gives it back. Before each restart, step off the crate\'s home, west onto the filled hole: while you stand on the home the restart is refused, and the crate can only be started east from there.',
       check: c => { const r = c.shortest(), f = c.fewest((s, a) => a === 'x', 3); return { ok: r.solved && r.path.length === 72 && f.ok, n: r.n + f.n, say: 'the shortest solution is 72 inputs (' + c.fmt(r.n) + ' positions); ' + f.say + ' restarts' }; } },
   ],

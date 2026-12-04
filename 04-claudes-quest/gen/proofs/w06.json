@@ -171,47 +171,42 @@
  },
  "6.5": {
   "steps": {
-   "2cf7536604a72f66": {
+   "db0ea16067cf9348": {
     "ok": true,
-    "v": "on every one of the 3,022 possible moves, a crate steps into x only while a crate stands on a",
-    "n": 1331
+    "v": "neither crate from the right stands on a in any of the 7,151 reachable positions; and on every one of the 16,974 possible moves, one of them steps into x only while the west crate is on a",
+    "n": 14302
    },
-   "a5fbca0a89200105": {
+   "2b515405cf587204": {
     "ok": true,
-    "v": "the upper crate stays on the top row on every possible move; and of the 1,331 positions reachable, 75 have this property and none of them can still be won (the property being: the lower crate is in gate y)",
-    "n": 1331
+    "v": "of the 7,151 reachable positions, the 3,024 with the west crate in x or past it while another crate is still there are all lost; no solution ends with the west crate anywhere but the dot beside b; and on every one of the 16,974 possible moves, it steps into x only from a, and out of x only while you stand on a",
+    "n": 21453
    },
-   "77fac443fc76573b": {
+   "331890e33fc28bea": {
     "ok": true,
-    "v": "forbidding the lower crate to reach b until the upper one has entered y leaves no solution (160 positions searched)",
-    "n": 160
+    "v": "on every one of the 16,974 possible moves, a crate from the right that leaves x goes onto the middle dot or back to the right; and forbidding either of them to step into y while the other stands on b leaves no solution (5,508 positions searched)",
+    "n": 12659
    },
-   "ca0a2cc50794a658": {
+   "e6f161f60034e461": {
     "ok": true,
-    "v": "on every possible move, the lower crate enters x only while the upper one is on a; and of the 1,331 positions reachable, 238 have this property and none of them can still be won (the property being: the upper crate is in x and the lower one is not on its dot)",
-    "n": 1331
+    "v": "of the 7,151 positions reachable, 186 have this property and none of them can still be won (the property being: the lower crate has moved while the crate on b is on b); and every solution ends with the crate from b on the top dot, the lower crate on the middle dot and the west crate on the dot beside b",
+    "n": 14302
    },
-   "fbff42dea05eb38f": {
+   "bb74de64e12983a2": {
     "ok": true,
-    "v": "on every one of the 3,022 possible moves, the upper crate leaves x only while you stand on a",
-    "n": 1331
+    "v": "forbidding the west crate to be pushed west off a leaves no solution (4,085 positions searched)",
+    "n": 4085
    },
-   "d4571b5779b26516": {
+   "3a84ecc2247fec99": {
     "ok": true,
-    "v": "every solution steps from b into y at least twice: allowing only 1 leaves no solution (1,863 positions searched); allowing 2 is enough",
-    "n": 1863
-   },
-   "f73b35ce205fc7c8": {
-    "ok": true,
-    "v": "breadth-first search over 1,114 positions",
-    "n": 1114
+    "v": "breadth-first search over 6,297 positions",
+    "n": 6297
    }
   },
   "walk": {
-   "sig": "dedaf502e9d7581f",
-   "sol": "dddrrulluurrdullddrrrdruuuddlluurr",
-   "shortest": 34,
-   "positions": 1114
+   "sig": "542984bd3100e42c",
+   "sol": "rddllldrurrdrlddrurruuldrdlldluuuudddrruldlululldrrrr",
+   "shortest": 53,
+   "positions": 6297
   }
  }
 }

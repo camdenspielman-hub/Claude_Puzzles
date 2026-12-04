@@ -68,4 +68,24 @@ const VO = C.concat([['VOID', 'ERASE']]);
   // a sentence in the stage does not govern the hub; a sentence in the hub governs the stage
   t('hub props', E.propsOf(L, L.init, 0)[E.NOUN.CRATE], 0);
 }
+// --- places: the moves the hidden chain (Air Mail) is made of. A hub holds the crates of rooms a and b, a on the west.
+{
+  const HUB = [['CLAUDE', 'YOU'], ['LEVEL', 'STOP']];
+  const world = (start, rules, rooms) => E.compile({ id: 'w', world: true, start, faces: 'all', places: [{ name: 'hub', rules: HUB }, { name: 'a', rules: rules[0] }, { name: 'b', rules: rules[1] }],
+    rooms: [{ place: 0, map: [rooms[0]], more: [[0, 0, { room: 1, noun: 'LEVEL' }], [2, 0, { room: 2, noun: 'LEVEL' }]] }, { place: 1, pass: true, doors: { r: 0 }, map: rooms[1] }, { place: 2, pass: true, doors: { l: 0 }, map: rooms[2] }] });
+  const at = (L, s, i) => !s ? 'the move is refused' : s[i] < 0 ? 'gone' : 'room ' + L.cr[s[i]] + ' (' + L.cx[s[i]] + ',' + L.cy[s[i]] + ')';
+  const tok = (L, text) => L.ents.findIndex(e => e.kind === 'tok' && e.text === text);
+  const SLIPPY = [['CLAUDE', 'YOU'], ['TEXT', 'SLIP']];
+  // (1) shoved in room a, where TEXT IS SLIP, a word glides out of a's door, across the hub and into b's facing door, in one turn
+  { const L = world(1, [SLIPPY, [['CLAUDE', 'YOU']]], ['     ', ['@Z  '], ['   #']]), s = E.step(L, L.init, 'r'), Z = tok(L, 'SLIP');
+    t('a slip word glides out of a door and in at a facing door, one turn', at(L, s, Z) + ' / Claude ' + at(L, s, L.avatar), 'room 2 (2,0) / Claude room 1 (1,0)'); }
+  // (2) gate x sits on b's door cell and its plate lies in b; the glide starts in a, and Claude stays in a
+  { const L = world(1, [SLIPPY, [['CLAUDE', 'YOU'], ['CRATE', 'PUSH']]], ['     ', ['@Z  '], ['x   ', ' a $']]), Z = tok(L, 'SLIP'), K = L.ents.findIndex(e => e.kind === 'crate');
+    t('a glide stops at a closed gate whose plate lies in another place', at(L, E.step(L, L.init, 'r'), Z), 'room 0 (1,0)');
+    const held = Int16Array.from(L.init); held[K] = E.cell(L, 2, 1, 1);
+    t('...and glides through while a crate holds that plate down, in a place Claude is not in', at(L, E.step(L, held, 'r'), Z), 'room 2 (3,0)'); }
+  // (3) Claude leaves b by its west door onto a word in the hub: the exit shoves it, into a's east door
+  { const L = world(2, [[['CLAUDE', 'YOU']], [['CLAUDE', 'YOU']]], [' T   ', ['   '], ['@  ']]), s = E.step(L, L.init, 'l'), T = tok(L, 'TEXT');
+    t('leaving a room onto a word shoves it, and posts it into a facing door', at(L, s, T) + ' / Claude ' + at(L, s, L.avatar), 'room 1 (2,0) / Claude room 0 (1,0)'); }
+}
 console.log(pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

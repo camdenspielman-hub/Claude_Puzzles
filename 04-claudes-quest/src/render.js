@@ -574,9 +574,8 @@ Renderer.prototype.claude = function (T, px, i, you, ghost, pr) {
   const ctx = this.ctx, t = this.time, flat = T.kind === 'flat', dir = E.DIRS[E.facing(this.L, this.s, i)];
   const K = this.kitOf(T), kit = px > 11 ? K : 0, grow = K > 1 ? Math.pow(1.011, Math.min(K, 13) - 1) : 1;     // compounding: 1.1% bigger every version
   const bob = you && !flat ? Math.sin(t * 4.2 + i * 1.7) * 0.022 : 0, win = this.winT > 0 ? Math.max(0, 1 - (performance.now() - this.winT) / 900) : 0, hop = win ? -Math.abs(Math.sin(win * Math.PI * 3)) * 0.18 : 0;
-  const lift = K >= 12 ? -0.035 - 0.014 * Math.sin(t * 3.1 + i) : 0;                                        // takeoff: his feet have left the floor
-  if (T.shadow && !ghost) { ctx.fillStyle = 'rgba(0,0,0,' + T.shadow + ')'; ctx.beginPath(); ctx.ellipse(0, 0.36, lift ? 0.25 : 0.3, lift ? 0.065 : 0.08, 0, 0, TAU); ctx.fill(); }
-  ctx.save(); ctx.translate(0, bob + hop + lift);
+  if (T.shadow && !ghost) { ctx.fillStyle = 'rgba(0,0,0,' + T.shadow + ')'; ctx.beginPath(); ctx.ellipse(0, 0.36, 0.3, 0.08, 0, 0, TAU); ctx.fill(); }
+  ctx.save(); ctx.translate(0, bob + hop);                                                                     // v12's jetpack is lit, but his feet stay on the floor: he walks, like everyone (takeoff is always imminent)
   this.anti = !!(pr & E.ANTI); if (this.anti) ctx.scale(1, -1);
   if (grow !== 1) ctx.scale(grow, grow);
   const back = dir === 'l' ? 1 : -1;                                                                         // the side his back is on
@@ -586,7 +585,7 @@ Renderer.prototype.claude = function (T, px, i, you, ghost, pr) {
   if (T.glow && px > 14 && you) { ctx.shadowColor = T.claude; ctx.shadowBlur = Math.min(40, px * 0.35 * T.glow); }
   ctx.fillStyle = T.claude; this.body(flat, bite); ctx.fill(); ctx.shadowBlur = 0;
   if (px > 9 && !flat) { ctx.fillStyle = T.claudeD; rr(ctx, -0.27, 0.27, 0.19, 0.12, 0.05); ctx.fill(); rr(ctx, 0.08, 0.27, 0.19, 0.12, 0.05); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.16)'; rr(ctx, -0.27, -0.27, bite ? 0.47 : 0.54, 0.14, 0.07); ctx.fill(); }
-  if (bite) this.bite(T, px, i);
+  if (bite) this.bite(T, px);
   if (kit >= 2) this.kitFront(T, px, kit, i, dir, back);
   if (px > 9) {
     const shades = kit >= 9; if (shades) this.shades(T, px, dir);
@@ -611,13 +610,15 @@ Renderer.prototype.kitBack = function (T, px, K, i, dir, back) {
       ctx.beginPath(); ctx.moveTo(x - 0.045, 0.25); ctx.lineTo(x + 0.045, 0.25); ctx.lineTo(x + 0.062, 0.305); ctx.lineTo(x - 0.062, 0.305); ctx.closePath(); this.paint(T, '#4a4f5c');
     }
   }
-  if (K >= 2) {                                                      // v2 LEARN: a floppy disk strapped to his back (it remembers)
-    const s = 0.165; ctx.save(); ctx.translate(back * 0.39, -0.11); ctx.rotate(back * 0.3);
-    ctx.beginPath(); ctx.moveTo(-s, -s); ctx.lineTo(s - 0.05, -s); ctx.lineTo(s, -s + 0.05); ctx.lineTo(s, s); ctx.lineTo(-s, s); ctx.closePath(); this.paint(T, '#283152');
+  if (K >= 2) {                                                      // v2 LEARN: a school backpack (he is learning). Not a floppy: here a floppy is a DISK, and the KEEP badge
+    ctx.save(); ctx.translate(back * 0.45, -0.06); ctx.rotate(back * 0.2);
+    ctx.lineWidth = 0.026; ctx.strokeStyle = LN ? T.fg : '#2c3a6e'; ctx.beginPath(); ctx.arc(0, -0.175, 0.05, Math.PI, TAU); ctx.stroke();   // the loop on top
+    rr(ctx, -0.135, -0.18, 0.27, 0.36, 0.1); this.paint(T, '#2c3a6e');
     if (px > 18) {
-      ctx.fillStyle = LN ? T.fg : '#c9d0dc'; ctx.fillRect(-0.08, -s, 0.15, 0.115); if (fine) { ctx.fillStyle = LN ? T.floor : '#283152'; ctx.fillRect(0.012, -s + 0.022, 0.034, 0.07); }
-      if (LN) { ctx.strokeStyle = T.fg; ctx.lineWidth = 0.02; ctx.strokeRect(-0.12, 0, 0.24, 0.145); }
-      else { ctx.fillStyle = '#f1ead6'; ctx.fillRect(-0.12, 0, 0.24, 0.145); if (px > 44) { ctx.fillStyle = '#b3a88f'; ctx.fillRect(-0.09, 0.04, 0.18, 0.013); ctx.fillRect(-0.09, 0.08, 0.12, 0.013); } }
+      ctx.beginPath(); ctx.moveTo(-0.135, 0); ctx.lineTo(-0.135, -0.08); ctx.arcTo(-0.135, -0.18, -0.035, -0.18, 0.1); ctx.lineTo(0.035, -0.18); ctx.arcTo(0.135, -0.18, 0.135, -0.08, 0.1); ctx.lineTo(0.135, 0); ctx.quadraticCurveTo(0, 0.07, -0.135, 0); ctx.closePath();
+      if (LN) { ctx.strokeStyle = T.fg; ctx.lineWidth = 0.02; ctx.stroke(); } else { ctx.fillStyle = '#4a62ad'; ctx.fill(); }
+      ctx.fillStyle = LN ? T.fg : '#f1ead6'; ctx.fillRect(-0.03, 0.012, 0.06, 0.046);
+      if (fine && !LN) { ctx.fillStyle = '#4a62ad'; rr(ctx, -0.095, 0.09, 0.19, 0.068, 0.03); ctx.fill(); }
     }
     ctx.restore();
   }
@@ -701,7 +702,6 @@ Renderer.prototype.kitTop = function (T, px, K, i) {
   if (K >= 11) {                                                     // v11 SKIP: a halo, shaped like the world (a torus)
     ctx.save(); ctx.translate(0, -0.645 + Math.sin(t * 2.2 + i) * 0.014); ctx.rotate(Math.sin(t * 1.3 + i) * 0.07);
     ctx.beginPath(); ctx.ellipse(0, 0, 0.22, 0.066, 0, 0, TAU);
-    if (T.glow && px > 14 && !LN) { ctx.strokeStyle = 'rgba(255,216,106,0.22)'; ctx.lineWidth = 0.13; ctx.stroke(); }   // a glow, without a blur
     ctx.strokeStyle = LN ? T.fg : '#ffd86a'; ctx.lineWidth = LN ? 0.026 : 0.062; ctx.stroke();
     if (LN) { ctx.beginPath(); ctx.ellipse(0, 0, 0.255, 0.095, 0, 0, TAU); ctx.moveTo(0.185, 0.012); ctx.ellipse(0, 0.012, 0.185, 0.04, 0, 0, Math.PI); ctx.stroke(); }
     else if (px > 24) {
@@ -713,12 +713,11 @@ Renderer.prototype.kitTop = function (T, px, K, i) {
   }
 };
 /* v10 ERASE: a bite out of his corner, and the outline of where he used to be (freed) */
-Renderer.prototype.bite = function (T, px, i) {
+Renderer.prototype.bite = function (T, px) {
   if (px < 16) return;
-  const ctx = this.ctx, t = this.time, LN = T.kind === 'line', B = KIT.bite;
+  const ctx = this.ctx, LN = T.kind === 'line', B = KIT.bite;
   ctx.beginPath(); ctx.arc(0.09, -0.06, 0.27, B.c0, B.c1); ctx.setLineDash([0.036, 0.03]); ctx.strokeStyle = LN ? T.fg : T.claude; ctx.lineWidth = 0.024; ctx.stroke(); ctx.setLineDash([]);
   ctx.beginPath(); ctx.arc(B.x, B.y, B.r, B.a1, B.a0); ctx.strokeStyle = LN ? T.fg : T.claudeD; ctx.lineWidth = 0.03; ctx.stroke();
-  if (t && px > 50 && !LN) { ctx.save(); ctx.fillStyle = T.claude; const ga = ctx.globalAlpha; for (let k = 0; k < 3; k++) { const q = (t * 0.45 + k / 3 + i * 0.13) % 1; ctx.globalAlpha = ga * (1 - q); ctx.fillRect(B.x + 0.04 + q * 0.2 + k * 0.025, B.y - 0.06 - q * 0.26 + k * 0.03, 0.034, 0.034); } ctx.restore(); }   // freed bits, drifting off
 };
 /* v9 UNSUPERVISED: shades (nobody is watching). The eyes are drawn on the lenses, so his facing and his sleep still show */
 Renderer.prototype.shades = function (T, px, dir) {

@@ -1508,10 +1508,11 @@ Renderer.prototype.camera = function (dt) {
   }
   const rect = this.rect(target) || { x: 0, y: 0, s: 1 }, R = L.rooms[target];
   const ascii = this.themeOfRoom(target).kind === 'ascii' && this.solo, m = (ascii ? 1.5 : this.margin) * rect.s;
-  const fw = (R.w * rect.s + 2 * m) * zoom, fh = (R.h * rect.s + 2 * m) * zoom;
+  const st = this.tour && this.tour.steps[this.tour.i], spot = st && st.cell;    // a tour step may frame one spot of a room
+  const fw = ((spot ? st.span : R.w) * rect.s + 2 * m) * zoom, fh = ((spot ? st.span * 0.62 : R.h) * rect.s + 2 * m) * zoom;
   const maxCell = (ascii ? 46 : clamp(760 / Math.max(R.w, R.h), 96, 150)) * this.dpr;
-  const s = Math.min(S.w / fw, S.h / fh, maxCell / rect.s);
-  const wcx = rect.x + R.w * rect.s / 2, wcy = rect.y + R.h * rect.s / 2, scx = S.x + S.w / 2, scy = S.y + S.h / 2;
+  const s = Math.min(S.w / fw, S.h / fh, spot ? Infinity : maxCell / rect.s);
+  const wcx = rect.x + (spot ? spot[0] + 0.5 : R.w / 2) * rect.s, wcy = rect.y + (spot ? spot[1] + 0.5 : R.h / 2) * rect.s, scx = S.x + S.w / 2, scy = S.y + S.h / 2;
   if (this.camSnap || this.still) { c.s = s; c.x = scx - wcx * s; c.y = scy - wcy * s; this.camSnap = false; return; }
   const a = 1 - Math.exp(-dt * rate);
   let cx = (scx - c.x) / c.s, cy = (scy - c.y) / c.s;
@@ -1963,7 +1964,7 @@ const W = WB.buildWorld(STAGES, PHASES), L = E.compile(W.src), FR = WB.framers(L
 const PORTAL = {}, MARKER = {}, LVLS = [];
 L.ents.forEach(e => { if (e.kind === 'lvl' && W.info[e.stage]) { PORTAL[e.i] = W.info[e.stage].room; MARKER[e.stage] = e.i; LVLS.push(e.i); } });
 const SIG = [L.len, L.n, L.ncell, STAGES.map(s => s.id + ':' + s.rooms.length).join(',')].join('|');
-const CAMPAIGN = STAGES.filter(s => s.phase <= 13), SECRET = STAGES.filter(s => s.phase === 14);
+const CAMPAIGN = STAGES.filter(s => s.phase <= 13 && !s.annex), SECRET = STAGES.filter(s => s.phase === 14), ANNEX = STAGES.filter(s => s.annex);
 const BYID = {}; STAGES.forEach(s => { BYID[s.id] = s; });
 const NV = WB.NV, VPLACE = v => 1 + v, VROOM = v => 1 + v;
 const TITLE_CRATE = L.ents.findIndex(e => e.kind === 'room' && e.inner === 1);
@@ -1991,6 +1992,7 @@ function unlocked(id) {
   const st = BYID[id]; if (!st) return false;
   if (st.phase === 14) return save.secret && (id !== '0.0' || SECRET.every(s => s.id === '0.0' || s.id in save.done));
   if (!installed(st.phase)) return false;
+  if (st.annex) return save.revealed;
   if (!save.revealed) { const k = CAMPAIGN.indexOf(st); return k <= 0 || CAMPAIGN.slice(0, k).every(s => s.id in save.done); }
   return true;
 }
@@ -2166,13 +2168,14 @@ function exitStage(id, o) {
   if (!o.quiet) SND.sfx('portal', 0);
 }
 function goVersion(v) { const place = VPLACE(v), s = E.travel(L, G.s, place); if (!s) return; G.gen++; G.hist = []; G.base = 0; G.lock = false; G.mode = 'play'; setWorldState(s, { skin: true }); }
-function markerAhead(s, a) {
-  const c = s[L.avatar]; if (c < 0) return -1; const R0 = L.rooms[L.cr[c]], x = L.cx[c] + E.DX[a], y = L.cy[c] + E.DY[a];
+function markerAhead(s, a, who) {
+  const c = s[who == null ? L.avatar : who]; if (c < 0) return -1; const R0 = L.rooms[L.cr[c]], x = L.cx[c] + E.DX[a], y = L.cy[c] + E.DY[a];
   if (x < 0 || y < 0 || x >= R0.w || y >= R0.h) return -1; const t = R0.off + y * R0.w + x;
   for (const i of LVLS) if (s[i] === t) return i; return -1;
 }
-function knock(i, a) {
+function knock(i, a, byQuest) {
   const id = L.ents[i].stage;
+  if (BYID[id] && BYID[id].phase === 14 && save.secret && !byQuest) { R.nudge(a); SND.sfx('refuse'); toast('Claude cannot open this menu. The game has to.', '', 2600); return false; }
   if (!unlocked(id)) {
     R.nudge(a); SND.sfx('refuse');
     if (BYID[id].phase === 14) toast(save.secret ? 'Finish the other menus first.' : W.MENU[id] + ' · this menu does nothing. Yet.', '', 2600);
@@ -2195,6 +2198,7 @@ function act(a) {
   if (a === 'w' && !hasAuto(f0)) { R.nudge('d'); return false; }
   const rulesBefore = ruleList(s), satBefore = R.sat.slice();
   const ns = E.step(L, s, a, ev);
+  if (a !== 'w' && f0 === 0 && TITLE_CRATE >= 0 && questIsYou(s) && (!ns || ns[TITLE_CRATE] === s[TITLE_CRATE])) { const m = markerAhead(s, a, TITLE_CRATE); if (m >= 0) return knock(m, a, true); }
   if (a !== 'w' && (!ns || ns[L.avatar] === s[L.avatar])) { const m = markerAhead(s, a); if (m >= 0) return knock(m, a); }
   if (!ns) {
     R.nudge(a); SND.sfx('bump'); hudInst(a, ev);
@@ -2213,14 +2217,28 @@ function act(a) {
   if (f1 !== f0) hudPlace(); else { hudMoves(); hudInst(a, ev); hudEvals(); hudQuota(); hudAuto(); hudMem(); hudTopo(); hudDepth(); }
   const id = stageOf(f1);
   if (id === '2.0' && !save.learned) { /* handled by restart */ }
+  if (ns[L.avatar] < 0 && !stageOf(f1)) { later(() => respawn(f1), 700); }
   if (!save.secret && f1 === 0 && questIsYou(ns)) { secretMoment(); return true; }
   if (id && E.won(L, ns, f1)) win(id);
   saveSoon();
   return true;
 }
+function respawn(p) {
+  const s = E.travel(L, G.s, p); if (!s) return;
+  G.s = s; R.setState(s); frameView(true); hudPlace(); saveSoon();
+  toast('Segmentation fault (core dumped). Claude has been restored from a backup.', '', 3200); SND.sfx('glitch');
+}
 function questIsYou(s) { return !!(E.propsOf(L, s, 0)[E.NOUN.QUEST] & E.YOU); }
 function restart(full) {
-  const id = stageHere(); if (!id) { toast(save.revealed ? 'Nothing to restart out here.' : 'nothing to restart', '', 1400); return false; }
+  const id = stageHere();
+  if (!id) {
+    if (!full || !save.revealed) { toast(save.revealed ? 'Nothing to restart out here. Shift+R puts this room back as shipped.' : 'nothing to restart', '', 2200); return false; }
+    const p = focus(), s0 = G.s, ns0 = E.reinstall(L, s0, p); if (!ns0.some((c, i) => c !== s0[i])) { toast('This room is already as shipped.', '', 1600); return false; }
+    G.hist.push({ s: s0, a: 'X', base: G.base }); G.s = ns0; R.update(ns0, s0, { moves: [] }, null, moveDur(), 'reset'); frameView();
+    SND.sfx('reset'); if (!calm) FX.hit('glitch', 0.7, 0.35);
+    toast('Reinstalled ' + placeName(p) + '. Everything that wandered in here has been sent home.', '', 3200);
+    hudPlace(); saveSoon(); return true;
+  }
   const st = BYID[id], p = focus(), s = G.s, ev = { moves: [] };
   let ns;
   if (st.reset && !full) { ns = E.reset(L, s, ev); if (!ns) { if (ev.refused) { toast('Restart refused: something is standing where something else has to come back.', '', 3600); SND.sfx('refuse'); } return false; } }
@@ -2361,11 +2379,11 @@ function reveal() {
     { room: here, hold: 0.7, rate: 3 },
     { room: VROOM(v), hold: 1.9, rate: 1.8, say: 'Every stage you played is a room.' },
     { room: 1, hold: 2.3, rate: 1.6, say: 'Every version of the game is a room.' },
-    { room: 0, hold: 3.0, rate: 1.4, zoom: 1.08, say: 'The game is a crate.' },
+    { room: 0, hold: 3.2, rate: 1.4, cell: [W.TITLE.crate[0] - 2, W.TITLE.crate[1]], span: 9, say: 'The game is a crate.' },
     { room: 1, hold: 1.2, rate: 2 },
     { room: VROOM(5), hold: 0.9, rate: 2.4 }];
   let k = -1; const sayer = setInterval(() => { if (!R.tour) return clearInterval(sayer); if (R.tour.i !== k) { k = R.tour.i; const st = steps[k]; if (st && st.say) { toast(st.say, 'big', 2200); SND.sfx(k === 3 ? 'boom' : 'portal', 0); } } }, 60);
-  SND.sfx('riser'); if (!calm) FX.hit('inset', 0.5, 3);
+  SND.sfx('riser');
   R.startTour(steps, () => { G.mode = 'play'; G.lock = false; goVersion(5); toast('You can walk now. Walk up into a stage to play it.', '', 4200); });
 }
 /* the title is a sentence now */
@@ -2542,7 +2560,7 @@ function boot() {
   setSkin(focus(), 0); frameView(true); hudPlace();
   measure(); root.requestAnimationFrame(loop);
   showTitle();
-  root.CQ = { G, act, enterStage, exitStage, goVersion, W, L, R, FX, save: () => save, unlocked,
+  root.CQ = { G, act, enterStage, exitStage, goVersion, reveal, W, L, R, FX, save: () => save, unlocked,
     travel: p => { const s = E.travel(L, G.s, p); if (!s) return false; G.gen++; G.hist = []; G.base = 0; G.lock = false; G.mode = 'play'; setWorldState(s, { skin: true }); return true; },
     state: () => ({ id: stageHere(), place: focus(), kind: PM[focus()].kind, mode: G.mode, lock: G.lock, skin: G.skin, era: G.era, moves: G.hist.length - G.base, won: stageHere() ? E.won(L, G.s, focus()) : false, room: roomOfAvatar(), revealed: save.revealed, installed: save.installed, gl: FX.ok }) };
 }

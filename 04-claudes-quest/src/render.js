@@ -215,10 +215,11 @@ Renderer.prototype.camera = function (dt) {
   }
   const rect = this.rect(target) || { x: 0, y: 0, s: 1 }, R = L.rooms[target];
   const ascii = this.themeOfRoom(target).kind === 'ascii' && this.solo, m = (ascii ? 1.5 : this.margin) * rect.s;
-  const fw = (R.w * rect.s + 2 * m) * zoom, fh = (R.h * rect.s + 2 * m) * zoom;
+  const st = this.tour && this.tour.steps[this.tour.i], spot = st && st.cell;    // a tour step may frame one spot of a room
+  const fw = ((spot ? st.span : R.w) * rect.s + 2 * m) * zoom, fh = ((spot ? st.span * 0.62 : R.h) * rect.s + 2 * m) * zoom;
   const maxCell = (ascii ? 46 : clamp(760 / Math.max(R.w, R.h), 96, 150)) * this.dpr;
-  const s = Math.min(S.w / fw, S.h / fh, maxCell / rect.s);
-  const wcx = rect.x + R.w * rect.s / 2, wcy = rect.y + R.h * rect.s / 2, scx = S.x + S.w / 2, scy = S.y + S.h / 2;
+  const s = Math.min(S.w / fw, S.h / fh, spot ? Infinity : maxCell / rect.s);
+  const wcx = rect.x + (spot ? spot[0] + 0.5 : R.w / 2) * rect.s, wcy = rect.y + (spot ? spot[1] + 0.5 : R.h / 2) * rect.s, scx = S.x + S.w / 2, scy = S.y + S.h / 2;
   if (this.camSnap || this.still) { c.s = s; c.x = scx - wcx * s; c.y = scy - wcy * s; this.camSnap = false; return; }
   const a = 1 - Math.exp(-dt * rate);
   let cx = (scx - c.x) / c.s, cy = (scy - c.y) / c.s;

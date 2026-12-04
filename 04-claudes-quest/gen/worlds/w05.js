@@ -19,6 +19,26 @@ const stages = [
         '$  ',
         ' = '], doors: { l: 1, r: 1 }, label: 'annex' }] },
 
+  { id: '5.2', name: 'Self-hosting', note: 'The crate cannot sit where its own rule needs to be.',
+    rules: [YOU], rooms: [
+      { map: [
+        '      ',
+        '  P   ',
+        'BI.1 @',
+        '==S   ',
+        '==    '] },
+      { map: ['BI  '], doors: { r: 0 }, label: 'config' }] },
+
+  { id: '5.3', name: 'Return to sender', note: 'KEEP means it stays where it is. Where is that, exactly?',
+    rules: LEARN, reset: true, rooms: [
+      { map: [
+        ' @ ==',
+        '  1o=',
+        '*====',
+        '  &  ',
+        '     '] },
+      { map: ['   ', '   '], doors: { u: 1, r: 0 }, label: 'hold' }] },
+
   { id: '5.4', name: 'Strange loop', note: 'The small copy is this room. The doors lead out to wherever it is.',
     rules: CLASSIC, rooms: [{ map: [
       '=.=    =  ',
@@ -90,6 +110,69 @@ K['5.1'] = {
         const up = c.without((s, a, ns) => s[cr] === c.cell(2, 1, 1) && ns[cr] === c.cell(2, 0, 1));
         const alt = c.reachable(s => c.E.won(c.L, s) && cls.some(i => c.pos(s, i)[2] === 0));
         return { ok: r.solved && r.path.length === 17 && up.ok && alt.ok && alt.path.length === 18, n: r.n + up.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions: 17 is the shortest; every solution pushes the crate up from (2,1) onto its dot; and the shortest solution that ends with a Claude outside the room takes 18' }; } },
+  ],
+};
+
+/* ------------------------------------------------------------------ 5.2 */
+K['5.2'] = {
+  walk: [
+    ['uulllldr', 'Round the top to the west side of PUSH, and push it one cell east.'],
+    ['urd', 'Over it, and push it down onto the windowed crate. With no CRATE rule at all the crate is a ghost: the word simply shares its cell.'],
+    ['ldr', 'Down onto the dot, and push PUSH on east off the crate. You walk onto the ghost crate behind it.'],
+    ['ddlu', 'Round below STOP and push it up into the slot: CRATE IS STOP. The crate is solid now, and nothing can move it.'],
+    ['rrru', 'Round to the east of PUSH.'],
+    ['l', 'Push PUSH west into the crate. A shoved word that meets a door goes through it: it lands on the doorstep inside, one cell short of the sentence.'],
+    ['l', 'Walk in after it. The crate is STOP, so you go in through the door, and shove PUSH one cell further: CRATE IS PUSH reads inside the crate, and holds everywhere.'],
+    ['r', 'Out again, to the east side of the crate.'],
+    ['ulld', 'Over the top and push STOP down out of the slot. CRATE IS STOP is gone; CRATE IS PUSH, inside, stays.'],
+    ['urrdl', 'Back round to the east side and push the crate west onto its dot.'],
+  ],
+  steps: [
+    { h: 'The dot is the empty slot at the end of CRATE IS, and those two words never move.', p: 'CRATE and IS sit on bedrock with the edge of the room behind them: there is nowhere to stand to push either one. So any word that finishes CRATE IS on the floor is standing on the dot.',
+      check: c => { const Bo = c.thing(0, 2), Io = c.thing(1, 2); return c.always((s, a, ns) => !c.moved(s, ns, Bo) && !c.moved(s, ns, Io)); } },
+    { h: 'So the rule that moves the crate cannot be written on the floor. It has to be written inside the crate.', p: 'CRATE IS PUSH on the floor puts PUSH on the dot, where the crate has to go, and a pushed crate cannot shove a word out of the way. Through the window there is a second CRATE IS with two empty cells after it — and a sentence inside a room holds everywhere, for the room\'s own crate as much as any other.',
+      check: c => { const R = c.kind('room')[0]; const inner = s => c.E.sentences(c.L, s).some(z => z.noun === 'CRATE' && z.prop === 'PUSH' && c.room(s, z.ids[0]) === 1);
+        const home = c.always((s, a, ns) => !(c.moved(s, ns, R) && ns[R] === c.cell(2, 2)) || inner(s)), need = c.without((s, a, ns) => inner(ns));
+        return { ok: home.ok && need.ok, n: need.n, say: 'on every one of the ' + c.fmt(home.edges) + ' possible moves, the crate is pushed onto its dot only while CRATE IS PUSH reads inside it; and forbidding that sentence inside leaves no solution (' + c.fmt(need.n) + ' positions searched)' }; } },
+    { h: 'To post a word into the crate it must be solid and immovable: write CRATE IS STOP.', p: 'With no CRATE rule the crate is a ghost: you and the words walk across it, never in through its door. CRATE IS PUSH would make it solid, but PUSH is the word that has to go inside. STOP, pushed up into the slot, turns the crate into a building: a word shoved at its door goes in.',
+      check: c => { const P = c.word('PUSH')[0]; return c.without((s, a, ns) => c.room(s, P) === 0 && c.room(ns, P) === 1 && c.has(s, 'CRATE', 'STOP')); } },
+    { h: 'PUSH lands on the doorstep: walk in after it.', p: 'A shoved word stops on the first cell inside, one short of the sentence, and a shoved word never shoves another. You can go in yourself, because the crate is STOP: walking into its door takes you inside and shoves PUSH the last cell.',
+      check: c => { const cl = c.kind('claude')[0]; return c.without((s, a, ns) => c.room(s, cl) === 0 && c.room(ns, cl) === 1); } },
+    { h: 'Then take STOP out of the slot and push the crate home. 34 key presses is the least possible.', p: 'Leave by the door you came in, push STOP back down, and push the crate west from its east side.',
+      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 34, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
+  ],
+};
+
+/* ------------------------------------------------------------------ 5.3 */
+K['5.3'] = {
+  walk: [
+    ['dldd', 'Push the crate in the left column down off its dot, into the corner. Nothing can ever bring it back up. A restart will.'],
+    ['uuurrd', 'Back up, along the top, and walk down into the room-crate. It has bedrock under it and cannot move, so you go in through its top door.'],
+    ['rr', 'Across the hold and out of its east door, into the sealed pocket beside it, onto the disk\'s dot.'],
+    ['ll', 'From the pocket, push the room-crate west out of its alcove, against the edge.'],
+    ['uldd', 'Round its top and push it down the left column until it sits on the crate.'],
+    ['drr', 'It cannot go further, so walking down into it takes you in again; leave by the east door, into the bottom corridor.'],
+    ['drru', 'Round under the disk to its east side.'],
+    ['ll', 'Push the disk west into the hold. It goes in through the east door and stops on the doorstep.'],
+    ['x', 'Restart. Everything that is not KEEP goes home: the crate onto its dot, the room-crate into its alcove. The disk stays exactly where it is — on the doorstep of the hold, which is now back beside the pocket.'],
+    ['rdr', 'In through the top door once more, and push the disk out of the east door onto its dot.'],
+  ],
+  steps: [
+    { h: 'The disk\'s dot is sealed in a pocket, and the only way in is out of the hold\'s east door.', p: 'Bedrock on three sides of the pocket, the room-crate on the fourth. Nothing pushed across the floor can get in. Something that leaves the hold by its east door, while the room-crate is at home, steps out onto the dot.',
+      check: c => { const D = c.kind('disk')[0]; return c.always((s, a, ns) => !(ns[D] === c.cell(3, 1) && s[D] !== ns[D]) || c.room(s, D) === 1); } },
+    { h: 'Pushing can get the disk into the hold, but never the hold home with the disk in it.', p: 'The disk can only move along its own row: with bedrock right above it, it can be pushed neither up nor down. The room-crate can only reach that row down the left-hand column, and once it is down there nothing can push it back up.',
+      check: c => { const D = c.kind('disk')[0], R = c.kind('room')[0]; const r = c.unreachable(s => c.room(s, D) === 1 && s[R] === c.L.init[R], { forbid: (s, a) => a === 'x' }); r.say = 'with the restart key unused, ' + r.say.replace('no such position occurs anywhere among', 'none of') + ' has the disk in the hold with the hold at home'; return r; } },
+    { h: 'A restart takes the hold home — with the disk inside it, because the disk is KEEP.', p: 'Restart puts back everything that is not KEEP, so the room-crate goes back to its alcove. The disk stays exactly where it is: on its cell inside the hold. And the hold is wherever its crate is.',
+      check: c => { const D = c.kind('disk')[0]; const r = c.without((s, a) => a === 'x' && c.room(s, D) === 1), f = c.fewest((s, a) => a === 'x', 1);
+        return { ok: r.ok && f.ok, n: r.n + f.n, say: 'forbidding a restart with the disk in the hold leaves no solution (' + c.fmt(r.n) + ' positions searched); and one restart is enough' }; } },
+    { h: 'The room-crate leaves its alcove only pushed west from the pocket, and you get into the pocket by walking through it.', p: 'Bedrock under it, the pocket beside it: walking down into it does not move it, it takes you in through the top door, and the east door lets you out into the pocket. Pushing it east from the alcove would bury it in the pocket, and only a restart could dig it out.',
+      check: c => { const cl = c.kind('claude')[0], R = c.kind('room')[0]; const a = c.without((s, a, ns) => c.room(s, cl) === 1 && ns[cl] === c.cell(3, 1)), b = c.dead(s => s[R] === c.cell(3, 1), true);
+        return { ok: a.ok && b.ok, n: a.n, say: 'forbidding Claude to leave the hold into the pocket leaves no solution (' + c.fmt(a.n) + ' positions searched); and ' + b.say + ' (the property being: the room-crate is in the pocket)' }; } },
+    { h: 'The crate in the left column has to be sacrificed to the corner, and then the hold stops on top of it: go through the hold to reach the disk.', p: 'The left column is the only way down and the crate can only go down it. With the crate in the corner the room-crate stops a row short, blocking the corridor\'s only entrance — but it cannot move, so walking into it takes you in, and its east door lets you out into the corridor. The restart puts the crate back on its dot.',
+      check: c => { const cl = c.kind('claude')[0], C = c.kind('crate')[0]; const a = c.without((s, a, ns) => a !== 'x' && c.moved(s, ns, C)), b = c.without((s, a, ns) => c.room(s, cl) === 1 && c.room(ns, cl) === 0 && c.pos(ns, cl)[1] === 3);
+        return { ok: a.ok && b.ok, n: a.n + b.n, say: 'forbidding any push of the crate leaves no solution (' + c.fmt(a.n) + ' positions searched); the same for leaving the hold into the corridor (' + c.fmt(b.n) + ')' }; } },
+    { h: '31 key presses is the least possible.', p: 'Crate into the corner, through the hold into the pocket, hold down the column, through it again, disk in, restart, disk out.',
+      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 31, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
   ],
 };
 

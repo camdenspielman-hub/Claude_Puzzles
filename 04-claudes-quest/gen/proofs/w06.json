@@ -1,0 +1,217 @@
+{
+ "6.0": {
+  "steps": {
+   "a0a84e1309b331b5": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 1,582 positions finds no solution",
+    "n": 1582
+   },
+   "8fb7eea4334f1d89": {
+    "ok": true,
+    "v": "on every one of the 4,758 possible moves, whenever a crate or Claude steps into the gate, a crate is standing on the plate",
+    "n": 1701
+   },
+   "f7e1c2c95b5f4cad": {
+    "ok": true,
+    "v": "the top crate stays on the top row on every possible move; and of the 1,701 positions reachable, 90 have this property and none of them can still be won (the property being: the lower crate is on the plate)",
+    "n": 1701
+   },
+   "443a7b35bf27dca1": {
+    "ok": true,
+    "v": "breadth-first search over 1,230 positions",
+    "n": 1230
+   }
+  },
+  "walk": {
+   "sig": "0fd9b34c7141fef2",
+   "sol": "urdrrurdlllurrddrr",
+   "shortest": 18,
+   "positions": 1230
+  }
+ },
+ "6.1": {
+  "steps": {
+   "8ad1399da616547c": {
+    "ok": true,
+    "v": "with the second Claude removed, an exhaustive search of 802 positions finds no solution",
+    "n": 802
+   },
+   "c125facd6aacbcc9": {
+    "ok": true,
+    "v": "forbidding a crate to leave the gate while a Claude stands on the plate leaves no solution (9,234 positions searched); and on every one of the 28,918 possible moves, a crate leaves the gate with the other crate already past it only while a Claude stands on the plate",
+    "n": 18470
+   },
+   "a0e4a38949b22fde": {
+    "ok": true,
+    "v": "with every hand-over of the plate forbidden the stage is still solvable, but the shortest solution takes 25 inputs (8,091 positions searched)",
+    "n": 8091
+   },
+   "8a69fec8844da2f6": {
+    "ok": true,
+    "v": "forbidding a Claude to walk back west into the gate from the vault leaves no solution (6,420 positions searched)",
+    "n": 6420
+   },
+   "331baf1a9ab4b89c": {
+    "ok": true,
+    "v": "breadth-first search over 8,398 positions",
+    "n": 8398
+   }
+  },
+  "walk": {
+   "sig": "fc248af7adb052e3",
+   "sol": "rrurrdrrrllullldrrrrurr",
+   "shortest": 23,
+   "positions": 8398
+  }
+ },
+ "6.2": {
+  "steps": {
+   "485cd35721167bba": {
+    "ok": true,
+    "v": "forbidding the crate to reach the plate until something has entered the gate leaves no solution (121 positions searched)",
+    "n": 121
+   },
+   "579bd097a75cc4c2": {
+    "ok": true,
+    "v": "on every one of the 10,992 possible moves, a crate or disk on the plate stays there unless the move is a restart",
+    "n": 3053
+   },
+   "09a33e8730c0c099": {
+    "ok": true,
+    "v": "of the 541 positions reachable without restarting, 420 have this property and none of them can still be won without a restart (the property being: the crate is on the plate); and forbidding the restart leaves no solution (541 positions searched)",
+    "n": 1082
+   },
+   "7224ff589a2f44e0": {
+    "ok": true,
+    "v": "forbidding a restart that leaves a KEEP thing away from its start leaves no solution (541 positions searched); the same if the disk may not be pushed out through the gate (1,269)",
+    "n": 1810
+   },
+   "2c25ae3be6b383bc": {
+    "ok": true,
+    "v": "breadth-first search over 2,439 positions",
+    "n": 2439
+   }
+  },
+  "walk": {
+   "sig": "2de26c103c833480",
+   "sol": "ruruldrrrrurrdllllllxurrrrrurd",
+   "shortest": 30,
+   "positions": 2439
+  }
+ },
+ "6.3": {
+  "steps": {
+   "6e66942b5eb5b715": {
+    "ok": true,
+    "v": "on every one of the 21,526 possible moves, the crate moves only while the gate is open",
+    "n": 8448
+   },
+   "60b785630bea7848": {
+    "ok": true,
+    "v": "on every one of the 21,526 possible moves, the crate moves only while CRATE IS PUSH reads and one of its words is on the plate",
+    "n": 8448
+   },
+   "41a9e5e7bc327872": {
+    "ok": true,
+    "v": "on every one of the 21,526 possible moves, the crate moves only with CRATE, IS, PUSH on the three cells ending at the plate",
+    "n": 8448
+   },
+   "fdd4f15d53241786": {
+    "ok": true,
+    "v": "forbidding PUSH to be pushed up onto the plate leaves no solution (8,164 positions searched); the same if Claude may not step into the cell the crate is in (2,162); with PUSH forbidden to go up after CRATE and IS, the stage is still solvable in 26 inputs",
+    "n": 16042
+   },
+   "63b5659277d6f2cf": {
+    "ok": true,
+    "v": "breadth-first search over 4,280 positions",
+    "n": 4280
+   }
+  },
+  "walk": {
+   "sig": "5e3ee3650d349620",
+   "sol": "rrrudllururlddrurdruldrr",
+   "shortest": 24,
+   "positions": 4280
+  }
+ },
+ "6.4": {
+  "steps": {
+   "60b8d62b1d3a009f": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (2,222 positions searched)",
+    "n": 2222
+   },
+   "dbaae72e40792a04": {
+    "ok": true,
+    "v": "forbidding the crate to go into the warehouse leaves no solution (2,050 positions searched)",
+    "n": 2050
+   },
+   "1a6ed03c99aaf3f2": {
+    "ok": true,
+    "v": "on every possible move, the warehouse enters the gate only with the crate on its plate; and forbidding it to enter the gate leaves no solution (2,207 positions searched)",
+    "n": 2207
+   },
+   "9a470b94b9fc9d37": {
+    "ok": true,
+    "v": "forbidding Claude to walk into the warehouse while it stands against the gate leaves no solution (2,169 positions searched)",
+    "n": 2169
+   },
+   "c1e90f257466e09b": {
+    "ok": true,
+    "v": "breadth-first search over 2,048 positions",
+    "n": 2048
+   }
+  },
+  "walk": {
+   "sig": "7d4d3498668a2975",
+   "sol": "uurdldrrluurdldrrlrr",
+   "shortest": 20,
+   "positions": 2048
+  }
+ },
+ "6.5": {
+  "steps": {
+   "2cf7536604a72f66": {
+    "ok": true,
+    "v": "on every one of the 3,022 possible moves, a crate steps into x only while a crate stands on a",
+    "n": 1331
+   },
+   "a5fbca0a89200105": {
+    "ok": true,
+    "v": "the upper crate stays on the top row on every possible move; and of the 1,331 positions reachable, 75 have this property and none of them can still be won (the property being: the lower crate is in gate y)",
+    "n": 1331
+   },
+   "77fac443fc76573b": {
+    "ok": true,
+    "v": "forbidding the lower crate to reach b until the upper one has entered y leaves no solution (160 positions searched)",
+    "n": 160
+   },
+   "ca0a2cc50794a658": {
+    "ok": true,
+    "v": "on every possible move, the lower crate enters x only while the upper one is on a; and of the 1,331 positions reachable, 238 have this property and none of them can still be won (the property being: the upper crate is in x and the lower one is not on its dot)",
+    "n": 1331
+   },
+   "fbff42dea05eb38f": {
+    "ok": true,
+    "v": "on every one of the 3,022 possible moves, the upper crate leaves x only while you stand on a",
+    "n": 1331
+   },
+   "d4571b5779b26516": {
+    "ok": true,
+    "v": "every solution steps from b into y at least twice: allowing only 1 leaves no solution (1,863 positions searched); allowing 2 is enough",
+    "n": 1863
+   },
+   "f73b35ce205fc7c8": {
+    "ok": true,
+    "v": "breadth-first search over 1,114 positions",
+    "n": 1114
+   }
+  },
+  "walk": {
+   "sig": "dedaf502e9d7581f",
+   "sol": "dddrrulluurrdullddrrrdruuuddlluurr",
+   "shortest": 34,
+   "positions": 1114
+  }
+ }
+}

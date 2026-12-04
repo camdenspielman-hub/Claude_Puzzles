@@ -35,6 +35,13 @@ const stages = [
       '@  =====$=',
       ' . $      ',
       '======== ='], goals: [[8, 1, 'CRATE']] }] },
+  { id: '4.4', name: 'Push order', note: 'Last in, first out.',
+    rules: [YOU], rooms: [{ map: [
+      '  ======',
+      '.B $    ',
+      ' I =====',
+      '@P =====',
+      '=  ====='] }] },
 ];
 
 const K = {};
@@ -143,6 +150,42 @@ K['4.3'] = {
         return { ok: onStart && refused && g.ok, n: g.n, say: 'walk one step further west in the solution, onto the lower crate\'s starting cell (3,4), and the engine refuses the restart; and across all ' + c.fmt(g.n) + ' reachable positions no restart ever leaves Claude sharing a cell with a crate' }; } },
     { h: 'One restart is enough, and 34 key presses is the least possible.', p: 'The word KEEP goes home with everything else, so the rule lasts for exactly one restart. That is all it needs to.',
       check: c => { const f = c.fewest((s, a) => a === 'x', 1), r = c.shortest(); return { ok: f.ok && r.solved && r.path.length === 34, n: r.n + f.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
+  ],
+};
+
+/* ------------------------------------------------------------------ 4.4 */
+K['4.4'] = {
+  walk: [
+    ['r', 'Push PUSH east, out of the column. CRATE IS PUSH no longer reads: the crate has no property at all, and is a ghost.'],
+    ['druu', 'Round underneath and push PUSH up twice, into the crate\'s row, between CRATE and the crate.'],
+    ['dllur', 'Back round to the west and push IS one cell east, clearing the cell under CRATE.'],
+    ['luurd', 'Up across the dot to the top row, and push CRATE down out of the row.'],
+    ['rrrrr', 'Now push PUSH east, through the ghost crate and on to the very back of the shaft. You walk through the crate behind it.'],
+    ['llllll', 'Walk back out through the crate, to the dot.'],
+    ['ddrru', 'Down the left side, round under IS, and push it up into the row.'],
+    ['dlluurrrrr', 'Back round to the dot, and push IS in after PUSH.'],
+    ['lllddlu', 'Back out, down the far side, and push CRATE up into the row from below.'],
+    ['lurrrr', 'From the dot, push CRATE in last. CRATE IS PUSH reads again, at the back of the shaft, and you are standing between it and the crate.'],
+    ['lll', 'Three pushes west and the crate is on its dot.'],
+  ],
+  steps: [
+    { h: 'The crate can only go home pushed west, from inside the shaft behind it.', p: 'Its dot is three cells west in its own row, and the only cells east of it are the shaft. Pushing it the other way, deeper into the shaft, loses the stage: the shaft would be too short for what has to go into it (step 3).',
+      check: c => { const cl = c.kind('claude')[0], cr = c.kind('crate')[0]; const a = c.without((s, a, ns) => c.pos(ns, cl)[0] >= 4), b = c.dead(s => c.pos(s, cr)[0] >= 4);
+        return { ok: a.ok && b.ok, n: a.n, say: 'keeping Claude out of the shaft leaves no solution (' + c.fmt(a.n) + ' positions searched); and ' + b.say + ' (the property being: the crate has been pushed into the shaft)' }; } },
+    { h: 'To get behind it you have to walk through it: break CRATE IS PUSH.', p: 'The crate fills the mouth of the shaft. While CRATE IS PUSH reads, it is solid and walking into it only shoves it deeper. Take one word out of the sentence and the crate has no property left: it is a ghost, and you, and any word you push, pass straight through it.',
+      check: c => { const cl = c.kind('claude')[0], cr = c.kind('crate')[0]; return c.without((s, a, ns) => ns[cl] === ns[cr]); } },
+    { h: 'The rule has to be rebuilt in the shaft, behind you.', p: 'In the shaft you can reach nothing outside it, and the only way you can push is deeper. So all three words must already be in there, and CRATE IS PUSH must read from your side of them: the shaft is exactly four cells long, three words at the back and you in front of them.',
+      check: c => { const [B] = c.word('CRATE'), [I] = c.word('IS'), [P] = c.word('PUSH'); return c.neverEnds(s => !(c.is(s, B, 5, 1) && c.is(s, I, 6, 1) && c.is(s, P, 7, 1))); } },
+    { h: 'Last in, first out: PUSH goes in first, then IS, then CRATE.', p: 'The shaft is one cell wide and a shoved word never shoves another, so every word in the shaft blocks the ones that come after it. The sentence reads CRATE IS PUSH from the mouth: PUSH has to be deepest.',
+      check: c => { const [B] = c.word('CRATE'), [I] = c.word('IS'), [P] = c.word('PUSH'); const inn = i => (s, a, ns) => c.pos(ns, i)[0] >= 4;
+        const r1 = c.before(inn(I), inn(P)), r2 = c.before(inn(B), inn(I)); return { ok: r1.ok && r2.ok, n: r1.n + r2.n, say: 'forbidding PUSH to enter the shaft before IS, or IS before CRATE, leaves no solution (' + c.fmt(r1.n) + ' and ' + c.fmt(r2.n) + ' positions searched)' }; } },
+    { h: 'But CRATE starts in the shaft\'s row and PUSH at the bottom: CRATE has to step down out of the way, and come back last.', p: 'To push PUSH east along the row you have to stand west of it, and CRATE is in the way. CRATE cannot go west or up: a word in the left column, the top row or the bottom row can never be brought back to the shaft. So it goes down, and later up again.',
+      check: c => { const [B] = c.word('CRATE'), [I] = c.word('IS'), [P] = c.word('PUSH');
+        const down = c.without((s, a, ns) => c.pos(s, B)[1] === 1 && c.pos(ns, B)[1] === 2);
+        const edge = c.dead(s => [B, I, P].some(i => { const [x, y] = c.pos(s, i); return x === 0 || y === 0 || y === 4; }));
+        return { ok: down.ok && edge.ok, n: down.n, say: 'forbidding CRATE to be pushed down out of the shaft\'s row leaves no solution (' + c.fmt(down.n) + ' positions searched); and ' + edge.say + ' (the property being: a word in the left column, top row or bottom row)' }; } },
+    { h: '57 key presses is the least possible.', p: 'Two rule changes: one break, one rebuild.',
+      check: c => { const r = c.shortest(), f = c.fewest(c.on('rule'), 2); return { ok: r.solved && r.path.length === 57 && f.ok, n: r.n + f.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions; and ' + f.say }; } },
   ],
 };
 

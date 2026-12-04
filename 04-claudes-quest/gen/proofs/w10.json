@@ -1,0 +1,182 @@
+{
+ "10.0": {
+  "steps": {
+   "bfaeaf63f6671871": {
+    "ok": true,
+    "v": "of the 277 positions reachable, 6 have this property and none of them can still be won",
+    "n": 277
+   },
+   "ea4b00799e9277f6": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 80 positions finds no solution",
+    "n": 80
+   },
+   "b20bf2c945d97157": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 196 positions finds no solution",
+    "n": 196
+   },
+   "fa99a4cd141fff6b": {
+    "ok": true,
+    "v": "breadth-first search over 221 positions: the shortest solution is 21 inputs",
+    "n": 221
+   }
+  },
+  "walk": {
+   "sig": "db76199baf7a253f",
+   "sol": "llurdrudrruldluuurull",
+   "shortest": 21,
+   "positions": 221
+  }
+ },
+ "10.1": {
+  "steps": {
+   "1d98025c880c6a47": {
+    "ok": true,
+    "v": "of the 4,177 positions reachable, 167 have this property and none of them can still be won",
+    "n": 4177
+   },
+   "fb5278c94d1f5862": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (4,177 positions searched)",
+    "n": 4177
+   },
+   "d036f09c86dc6ea4": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (4,177 positions searched)",
+    "n": 4177
+   },
+   "90f0737616a4a254": {
+    "ok": true,
+    "v": "breadth-first search over 2,356 positions: the shortest solution is 15 inputs",
+    "n": 2356
+   }
+  },
+  "walk": {
+   "sig": "29d2fcff58d72732",
+   "sol": "rurddllluurdldr",
+   "shortest": 15,
+   "positions": 2356
+  }
+ },
+ "10.2": {
+  "steps": {
+   "749e225011b7d3dc": {
+    "ok": true,
+    "v": "of the 1,196 positions reachable, 345 have this property and none of them can still be won",
+    "n": 1196
+   },
+   "cdc1e9857e37b2c6": {
+    "ok": true,
+    "v": "forbidding the restart leaves no solution; so does forbidding Claude to be erased",
+    "n": 696
+   },
+   "09019dcda0317d97": {
+    "ok": true,
+    "v": "forbidding the first disk to be pushed west from where it starts leaves no solution; the same for the second; and every position with the west disk on Claude's start is lost",
+    "n": 2464
+   },
+   "7c26207d0ede21e7": {
+    "ok": true,
+    "v": "the shortest solution is 29 inputs (1,111 positions); allowing only 1 leaves no solution (1,259 positions searched); allowing 2 is enough restarts",
+    "n": 2370
+   }
+  },
+  "walk": {
+   "sig": "b1869023f9d08196",
+   "sol": "rurrdldxrurdurrrdldxrrdururdd",
+   "shortest": 29,
+   "positions": 1111
+  }
+ },
+ "10.3": {
+  "steps": {
+   "3c1eb0d34543047b": {
+    "ok": true,
+    "v": "no such position occurs anywhere among the 9,648 reachable positions",
+    "n": 9648
+   },
+   "5874b656d99498f9": {
+    "ok": true,
+    "v": "of the 9,648 positions reachable, 59 have this property and none of them can still be won",
+    "n": 9648
+   },
+   "c21a7bcd1370f0a4": {
+    "ok": true,
+    "v": "forbidding VOID IS PUSH leaves no solution; so does forbidding the spare crate to be erased",
+    "n": 337
+   },
+   "141f5e907802f6e5": {
+    "ok": true,
+    "v": "no win is reachable without CRATE IS PUSH (9,648 positions); the shortest solution is 22 inputs",
+    "n": 10411
+   }
+  },
+  "walk": {
+   "sig": "326ac2687e24758f",
+   "sol": "rdrrddlluddllurrrdruuu",
+   "shortest": 22,
+   "positions": 763
+  }
+ },
+ "10.4": {
+  "steps": {
+   "08ee98a4eba5aead": {
+    "ok": true,
+    "v": "of the 516 positions reachable, 130 have this property and none of them can still be won",
+    "n": 516
+   },
+   "f98d1cbe754cf899": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 427 positions finds no solution",
+    "n": 427
+   },
+   "9a97d3a430d53b0e": {
+    "ok": true,
+    "v": "with the bot starting one cell west (arriving on turn 12), exhaustive search of 380 positions finds no solution",
+    "n": 380
+   },
+   "eff5813fd7626b2c": {
+    "ok": true,
+    "v": "breadth-first search over 459 positions: the shortest solution is 20 inputs",
+    "n": 459
+   }
+  },
+  "walk": {
+   "sig": "c8f994c1aadd0855",
+   "sol": "dllllurrrdruuururddd",
+   "shortest": 20,
+   "positions": 459
+  }
+ },
+ "10.5": {
+  "steps": {
+   "30cd9b591cb7e9cf": {
+    "ok": true,
+    "v": "of the 925 positions reachable, 42 have this property and none of them can still be won",
+    "n": 925
+   },
+   "48371ddf25e74355": {
+    "ok": true,
+    "v": "no such position occurs anywhere among the 925 reachable positions",
+    "n": 925
+   },
+   "3e3a87da3386653c": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (925 positions searched)",
+    "n": 925
+   },
+   "fea5072f9f8fb244": {
+    "ok": true,
+    "v": "the shortest solution is 72 inputs (891 positions); allowing only 2 leaves no solution (874 positions searched); allowing 3 is enough restarts",
+    "n": 1765
+   }
+  },
+  "walk": {
+   "sig": "396f6f9f4570521f",
+   "sol": "lllxrrurrdlulddurrddlluullxrrurrdlulddurrddllllluurxrrurrdlulddulllddrrr",
+   "shortest": 72,
+   "positions": 891
+  }
+ }
+}

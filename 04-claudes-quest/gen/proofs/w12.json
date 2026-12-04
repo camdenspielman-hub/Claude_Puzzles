@@ -98,5 +98,50 @@
    "shortest": 16,
    "positions": 2303
   }
+ },
+ "12.3": {
+  "steps": {
+   "92c88be0b3843c37": {
+    "ok": true,
+    "v": "no such position occurs anywhere among the 99,253 reachable positions",
+    "n": 99253
+   },
+   "2907e3c2e29878b2": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 1,819 positions finds no solution",
+    "n": 1819
+   },
+   "432bcae21cdb6ff5": {
+    "ok": true,
+    "v": "of the 99,253 positions reachable, 1,074 have this property and none of them can still be won",
+    "n": 99253
+   },
+   "dae297a2ffdee7a1": {
+    "ok": true,
+    "v": "with the quota lifted, an exhaustive search of 481,334 positions finds no solution",
+    "n": 481334
+   },
+   "61c7d44af31f6312": {
+    "ok": true,
+    "v": "on every possible move, the crate enters the upper gate only while you are inside the house (99,253 positions); and with no change of rules, an exhaustive search of 47,884 positions finds no solution",
+    "n": 147137
+   },
+   "43e67dc60593a25b": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 70,045 positions finds no solution",
+    "n": 70045
+   },
+   "21794b7032258162": {
+    "ok": true,
+    "v": "breadth-first search over 55,976 positions: 62 is the shortest",
+    "n": 55976
+   }
+  },
+  "walk": {
+   "sig": "ad97c21cef921fe6",
+   "sol": "drllxlldluxluurrrlllddrrrudllluurrdrdlulldlulurrruldrrurulluuu",
+   "shortest": 62,
+   "positions": 55976
+  }
  }
 }

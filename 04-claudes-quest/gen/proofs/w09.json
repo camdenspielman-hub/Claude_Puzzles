@@ -26,67 +26,67 @@
  },
  "9.1": {
   "steps": {
-   "b5d2ff08ab4b4d49": {
+   "2db62b737b0aebd4": {
     "ok": true,
-    "v": "checked on every one of the 21,050 possible moves between the 4,226 reachable positions",
-    "n": 4226
+    "v": "checked on every one of the 7,035 possible moves between the 1,418 reachable positions",
+    "n": 1418
    },
-   "9e18ac69331109c1": {
+   "9bb719a45c76d402": {
     "ok": true,
-    "v": "with that removed, an exhaustive search of 3,150 positions finds no solution",
-    "n": 3150
+    "v": "with that removed, an exhaustive search of 1,009 positions finds no solution",
+    "n": 1009
    },
-   "c66d9a1f25059d53": {
+   "1988f4828ed40ab8": {
     "ok": true,
-    "v": "of the 4,226 positions reachable, 1,256 have this property and none of them can still be won",
-    "n": 4226
+    "v": "of the 1,418 positions reachable, 498 have this property and none of them can still be won",
+    "n": 1418
    },
-   "26eb8a9130fe361e": {
+   "ad02dac8dece092c": {
     "ok": true,
-    "v": "breadth-first search over 1,515 positions",
-    "n": 1515
+    "v": "breadth-first search over 599 positions",
+    "n": 599
    }
   },
   "walk": {
-   "sig": "fd10c14560c7a022",
+   "sig": "0e7272545ebde773",
    "sol": "uuddrruldluuu",
    "shortest": 13,
-   "positions": 1515
+   "positions": 599
   }
  },
  "9.2": {
   "steps": {
-   "f29ba75233322665": {
+   "0170133a1cc1452c": {
     "ok": true,
-    "v": "checked on every one of the 1,895 possible moves between the 381 reachable positions",
-    "n": 381
+    "v": "checked on every one of the 1,425 possible moves between the 287 reachable positions",
+    "n": 287
    },
-   "956d260e9b0dfad4": {
+   "ededf3c05fd9baf3": {
     "ok": true,
-    "v": "checked on every one of the 1,895 possible moves between the 381 reachable positions",
-    "n": 381
+    "v": "checked on every one of the 1,425 possible moves between the 287 reachable positions",
+    "n": 287
    },
-   "92dc23cddc4ce2a5": {
+   "78747e28fd453023": {
     "ok": true,
-    "v": "no winning position of that kind is reachable (381 positions searched)",
-    "n": 381
+    "v": "no winning position of that kind is reachable (287 positions searched)",
+    "n": 287
    },
-   "4c66393acf3d8a21": {
+   "4417f91fba3556e6": {
     "ok": true,
-    "v": "checked on every one of the 1,895 possible moves between the 381 reachable positions",
-    "n": 381
+    "v": "checked on every one of the 1,425 possible moves between the 287 reachable positions",
+    "n": 287
    },
-   "91a91d841251ac9b": {
+   "895e0439b2a4867a": {
     "ok": true,
-    "v": "breadth-first search over 311 positions",
-    "n": 311
+    "v": "breadth-first search over 225 positions",
+    "n": 225
    }
   },
   "walk": {
-   "sig": "b71ecbecd3b38e65",
+   "sig": "aff5b69b3c348b91",
    "sol": "wwrrrwwrrrddlurulduwll",
    "shortest": 22,
-   "positions": 311
+   "positions": 225
   }
  },
  "9.3": {
@@ -106,10 +106,10 @@
     "v": "with that removed, an exhaustive search of 303 positions finds no solution",
     "n": 303
    },
-   "ed9635f1b4b5a602": {
+   "0be399e6937ac3c0": {
     "ok": true,
-    "v": "with every shove by a walking thing removed, the stage is still solvable, in 25 inputs at best (362 positions searched)",
-    "n": 362
+    "v": "no winning position of that kind is reachable (416 positions searched); with every shove by a walking thing removed, the best is 25 inputs, against 15 with it (362 positions searched)",
+    "n": 778
    },
    "8e3daab25621c190": {
     "ok": true,
@@ -118,8 +118,8 @@
    }
   },
   "walk": {
-   "sig": "f062afb6bb676360",
-   "sol": "ldullddlrrrrluu",
+   "sig": "ce407c8f53088030",
+   "sol": "ldullddlrrrrlww",
    "shortest": 15,
    "positions": 171
   }

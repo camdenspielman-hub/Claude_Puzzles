@@ -17,7 +17,7 @@ const stages = [
       '  $   ',
       '  $ @ '] }] },
 
-  { id: '7.2', name: 'Open, then shut', note: 'A sliding crate does not stop on a plate. It does stop at a shut gate.',
+  { id: '7.2', name: 'Open, then shut', note: 'A sliding crate does not stop on a plate.',
     rules: plus(CLASSIC, ICE), rooms: [{ map: [
       '===.=',
       ' $ax.',
@@ -75,10 +75,11 @@ K['7.0'] = {
   steps: [
     { h: 'A pushed crate slides until something stops it.', p: 'A crate stops against a wall, the edge, or another crate. The lower dot has the wall beside it; the upper dot has nothing.',
       check: c => c.always((s, a, ns, ev) => !D[a] || c.pushed(s, a, ns, ev).every(i => stopped(c, ns, i, a))) },
-    { h: 'The top crate straight down is a trap.', p: 'It slides to the bottom of the column and lands on the lower dot — and then nothing can ever stop a crate on the upper one.',
+    { h: 'The top crate straight down is a trap.', p: 'It slides to the bottom of the column and lands on the lower dot. The other crate can never leave the bottom row, so nothing can ever reach the upper dot.',
       check: c => { const top = c.thing(1, 1); return c.dead(s => s[top] === c.cell(1, 4)); } },
-    { h: 'Build the stopper first.', p: 'The bottom crate goes on the lower dot, slid west into the wall. Then it is the thing the top crate stops against.',
-      check: c => { const top = c.thing(1, 1), bot = c.thing(4, 4); return c.neverEnds(s => !(s[bot] === c.cell(1, 4) && s[top] === c.cell(1, 3))); } },
+    { h: 'Build the stopper first.', p: 'Every solution slides the bottom crate west into the wall, onto the lower dot, before the top crate comes down. Then it is the thing the top crate stops against.',
+      check: c => { const top = c.thing(1, 1), bot = c.thing(4, 4), on = (i, x, y) => (s, a, ns) => ns[i] === c.cell(x, y) && s[i] !== ns[i];
+        return c.all([c.neverEnds(s => !(s[bot] === c.cell(1, 4) && s[top] === c.cell(1, 3))), c.before(on(top, 1, 3), on(bot, 1, 4))]); } },
     { h: '15 key presses is the least possible.', p: 'Round to the bottom crate, one push, round to the top crate, one push.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 15, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
   ],
@@ -96,10 +97,11 @@ K['7.1'] = {
   steps: [
     { h: 'Claude slides too.', p: 'Every move carries him on until a wall, the edge or a crate stops him. He can no more stop in open floor than a crate can.',
       check: c => { const cl = c.kind('claude')[0]; return c.always((s, a, ns) => !D[a] || !c.moved(s, ns, cl) || stopped(c, ns, cl, a)); } },
-    { h: 'The dot is a corner: either crate slid up the west edge or along the top row lands on it.', p: 'The upper crate is the one to use. To shove it west Claude has to stop east of it in its row, and nothing there can stop him — so far.',
-      check: c => { const up = c.thing(2, 2); return c.neverEnds(s => s[up] !== c.cell(0, 0)); } },
+    { h: 'The upper crate is the one for the dot: west along its own row, then up the west edge.', p: 'The lower crate is in the bottom row and can never leave it. The upper crate slid west stops at the west edge, below the dot, and one shove up puts it in the corner. To shove it west Claude has to stop east of it in its row, and nothing there can stop him — so far.',
+      check: c => { const up = c.thing(2, 2), lo = c.thing(2, 3), mv = (dir, row, col) => (s, a, ns) => a === dir && s[up] !== ns[up] && (row < 0 || c.pos(s, up)[1] === row) && (col < 0 || c.pos(s, up)[0] === col);
+        return c.all([c.unreachable(s => c.pos(s, lo)[1] !== 3), c.neverEnds(s => s[up] !== c.cell(0, 0)), c.without(mv('l', 2, -1)), c.without(mv('u', -1, 0))]); } },
     { h: 'The lower crate is a stopper for Claude.', p: 'Shoved east, it parks in the bottom-right corner. Coming down the east column, Claude stops on top of it, at (5,2), in the upper crate\'s row.',
-      check: c => c.without(lands(c, 5, 3)) },
+      check: c => { const cl = c.kind('claude')[0]; return c.all([c.without(lands(c, 5, 3)), c.without((s, a, ns) => ns[cl] === c.cell(5, 2) && s[cl] !== ns[cl] && c.kindAt(ns, 'crate', 5, 3))]); } },
     { h: '11 key presses is the least possible.', p: 'Four slides to park the lower crate, three to stand on it, one shove west, three to shove the crate up.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 11, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
   ],
@@ -113,17 +115,17 @@ K['7.2'] = {
     ['dddrr', 'Down the second column and east, under the middle crate.'],
     ['u', 'Push it north. It slides up the column, through the open gate, and stops against the bedrock on the top dot.'],
     ['ullu', 'Up into the gap, west, and up beside the crate on the plate.'],
-    ['r', 'Push it off the plate. Gates are judged as a move begins, so the gate is still open: the crate slides through it to the east dot. The gate shuts behind it.'],
-    ['dddddru', 'Down to the bottom row and round under the last crate. Push it north: it slides up the column and stops against the shut gate — on the middle dot.'],
+    ['r', 'Push it off the plate. Gates are judged as a move begins, so the gate is still open: the crate slides through it to the east dot. Claude steps onto the plate behind it, so the gate stays open until he walks off.'],
+    ['dddddru', 'Off the plate, which shuts the gate, down to the bottom row and round under the last crate. Push it north: it slides up the column and stops against the shut gate — on the middle dot.'],
   ],
   steps: [
     { h: 'A crate slid onto the plate does not stay there — unless the shut gate stops it.', p: 'Every solution parks a crate on the plate by sliding it east into the gate while the gate is still shut.',
       check: c => c.without((s, a, ns) => a === 'r' && !c.open(s, 'x') && lands(c, 2, 1)(s, a, ns)) },
     { h: 'An open gate stops nothing.', p: 'The top dot and the east dot are both beyond the gate. Two crates have to slide through it while it is open.',
-      check: c => c.fewest(c.on('gate'), 2) },
+      check: c => c.fewest((s, a, ns, ev) => ev.moves.some(m => c.L.ents[m.i].kind === 'crate' && c.L.gate[m.to]), 2) },
     { h: 'The middle dot needs the gate shut.', p: 'Below the gate the column is open: a crate slid up it stops on the middle dot only against the shut gate. So the plate crate, which holds the gate open, leaves before the last crate goes up.',
       check: c => c.without((s, a, ns) => a === 'u' && !c.open(s, 'x') && lands(c, 3, 2)(s, a, ns)) },
-    { h: '26 key presses is the least possible.', p: 'Open the gate with the first crate, send the second through, send the first through (which shuts it), then the third up against it.',
+    { h: '26 key presses is the least possible.', p: 'Open the gate with the first crate, send the second through, send the first through after it, walk off the plate to shut the gate, then send the third up against it.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 26, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
   ],
 };
@@ -139,13 +141,15 @@ K['7.3'] = {
     ['uld', 'Round over it and push it down: it stops against the word — on the upper dot.'],
   ],
   steps: [
-    { h: 'Both dots need the same stopper, at (2,3).', p: 'A crate slid west along the bottom row runs past the lower dot to (2,3), where the bedrock stops it; a crate slid down the third column runs past the upper dot to (2,3), where the edge stops it. One thing standing on (2,3) stops both.',
-      check: c => c.always((s, a, ns, ev) => !D[a] || c.pushed(s, a, ns, ev).every(i => stopped(c, ns, i, a))) },
-    { h: 'A crate on (2,3) is a trap.', p: 'The crate beside Claude at the start slides there if pushed. It is then a stopper for one dot, but no crate can ever reach the other.',
+    { h: 'The bottom crate can only fill the lower dot, and only against something standing on (2,3).', p: 'It is in the bottom row and can only slide along it. Slid west it runs past the dot to (2,3), where the bedrock stops it, unless something is already there.',
+      check: c => { const b = c.thing(4, 3), d = c.cell(3, 3); return c.all([c.neverEnds(s => s[b] !== d), c.without((s, a, ns) => ns[b] === d && s[b] !== d && c.at(ns, 2, 3).length > 0)]); } },
+    { h: 'A crate on (2,3) is a trap.', p: 'The crate beside Claude at the start slides there if pushed. A crate on (2,3) can never move again (bedrock to its west, the edge below), and there are only two crates for two dots.',
       check: c => c.dead(s => c.kindAt(s, 'crate', 2, 3)) },
-    { h: 'The stopper is the word SLIP.', p: 'It sits at the top of the third column. Claude, sliding, shoves it down to (2,3) in one move. Moving it breaks CLAUDE IS SLIP, so from then on he walks.',
+    { h: 'The stopper is the word SLIP.', p: 'CLAUDE and IS are boxed in by bedrock, but SLIP sits at the top of the third column: Claude, sliding, shoves it down to (2,3) in one move.',
       check: c => { const z = c.word('SLIP')[0]; return c.neverEnds(s => s[z] !== c.cell(2, 3)); } },
-    { h: '14 key presses is the least possible.', p: 'Three slides to put the word in place, then two short pushes and a third against it.',
+    { h: 'Breaking CLAUDE IS SLIP is part of the plan.', p: 'Moving the word breaks the sentence, and from then on Claude walks. A Claude who still slid could not stop where he has to stand to push the crates home.',
+      check: c => { const r = c.variant(t => { t.rules = t.rules.concat([['CLAUDE', 'SLIP']]); }).shortest(); return { ok: !r.solved && !r.capped, n: r.n, say: 'with CLAUDE IS SLIP made a fixed rule, an exhaustive search of ' + c.fmt(r.n) + ' positions finds no solution' }; } },
+    { h: '14 key presses is the least possible.', p: 'Three slides put the word in place; then three pushes, two of them against the word.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 14, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
   ],
 };
@@ -167,7 +171,7 @@ K['7.4'] = {
       check: c => c.without((s, a, ns, ev) => { const inn = new Set(); for (const m of ev.moves) { if (c.L.ents[m.i].kind !== 'crate') continue; if (c.L.cr[m.to] === 1) inn.add(m.i); if (c.L.cr[m.from] === 1 && c.L.cr[m.to] === 0 && inn.has(m.i)) return true; } return false; }) },
     { h: 'The pipe\'s dot needs its far door shut.', p: 'A crate stops inside only if it cannot get out: the pipe has to be against the east edge.',
       check: c => { const rm = c.kind('room')[0]; return c.neverEnds(s => c.pos(s, rm)[0] !== 5); } },
-    { h: 'Through first, then move the pipe.', p: 'Once the pipe is against the east edge it can never come back west, and nothing can reach the outer dot.',
+    { h: 'Through first, then move the pipe.', p: 'Once the pipe is against the east edge it can never come back west, and no crate can pass through it any more: its far door opens onto the edge. Every such position with the outer dot still empty is lost.',
       check: c => { const rm = c.kind('room')[0]; return c.dead(s => c.pos(s, rm)[0] === 5 && !c.kindAt(s, 'crate', 0, 2)); } },
     { h: '25 key presses is the least possible.', p: 'One crate through the pipe, the other parked in the bottom row, the pipe slid to the corner, the parked crate slid in.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 25, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
@@ -177,9 +181,9 @@ K['7.4'] = {
 /* ------------------------------------------------------------------ 7.5 */
 K['7.5'] = {
   walk: [
-    ['urululd', 'Call them East (starting at the end of row 1) and South (in the bottom row). Up, east, up, west, up, west, down: walls hold one of them, or stop one sooner, and the gap between them changes. They end in the bottom row, East in the west corner and South at (4,5).'],
+    ['urululd', 'Call them East (starting at the end of row 1) and South (in the bottom row). Up, east, up, west, up, west, down: walls hold one of them, or stop one sooner, and the gap between them changes. They end in the bottom row on either side of the bottom crate: East in the west corner, South at (4,5).'],
     ['r', 'Both slide east. East shoves the bottom crate; South reaches the corner first, and the crate stops against him at (5,5) — kept off the corner, so it can be pushed back west later.'],
-    ['uldl', 'Round the top again. They end in the bottom row, South in the west corner and East beside him.'],
+    ['uldl', 'Round the top again. They end in the bottom row, South in the west corner and East beside him, under the west crate.'],
     ['u', 'Up: East shoves the west crate one cell, under the wall at (1,1); South goes to the top-left corner.'],
     ['rdrurdru', 'Over to the east column. South stops against the wall at (6,0), East stops against South: one directly above the other.'],
     ['l', 'Both slide west. East, in row 2, shoves the crate to the west edge at (0,2); South stops against the wall at (1,1).'],
@@ -195,10 +199,12 @@ K['7.5'] = {
       check: c => c.without((s, a, ns) => lands(c, 0, 1)(s, a, ns) && c.kindAt(ns, 'claude', 0, 0)) },
     { h: 'Fill that dot first; the bottom corner last.', p: 'Shoving the bottom crate west (the move that looks obvious) fills the corner dot at once — and then the other dot can never be filled.',
       check: c => c.dead(s => c.kindAt(s, 'crate', 0, 5) && !c.kindAt(s, 'crate', 0, 1)) },
-    { h: 'The gap between you changes only when you stop against different things.', p: 'For the seat you need one Claude in the top-left corner and the other below the crate in the west column, rows apart. Every solution opens that gap the same way: a slide down with one of you held in the top row by the wall at (1,1).',
+    { h: 'Lining up for the seat needs the wall at (1,1) to hold one of you in the top row while the other slides down.', p: 'Both of you move on every key, so the gap between you changes only when one is stopped and the other is not. The seat needs one Claude in the top-left corner and the other below the crate in the west column, rows apart. Every solution opens that gap the same way.',
       check: c => { const tw = c.kind('claude'); return c.without((s, a, ns) => a === 'd' && tw.some(i => s[i] === c.cell(1, 0) && ns[i] === c.cell(1, 0)) && tw.some(i => c.moved(s, ns, i))); } },
-    { h: 'The other crate needs a Claude as a stopper too.', p: 'Slid east it would end in the bottom-right corner, where it could never be pushed again. A Claude already in that corner stops it at (5,5).',
-      check: c => c.all([c.dead(s => c.kindAt(s, 'crate', 6, 5)), c.without((s, a, ns) => lands(c, 5, 5)(s, a, ns) && c.kindAt(ns, 'claude', 6, 5))]) },
+    { h: 'The bottom crate has to go east first, and it needs a Claude as a stopper too.', p: 'Until it has been pushed east the seat cannot be filled at all, and west is the trap of step 2. Slid east it would end in the bottom-right corner, where it could never be pushed again. A Claude already in that corner stops it at (5,5).',
+      check: c => { const b = c.thing(2, 5), r = c.unreachable(s => c.kindAt(s, 'crate', 0, 1), { forbid: (s, a, ns) => c.pos(ns, b)[0] > c.pos(s, b)[0] });
+        r.say = 'with every shove of the bottom crate east removed, no crate ever reaches the seat (' + c.fmt(r.n) + ' positions searched)';
+        return c.all([r, c.dead(s => c.kindAt(s, 'crate', 6, 5)), c.without((s, a, ns) => lands(c, 5, 5)(s, a, ns) && c.kindAt(ns, 'claude', 6, 5))]); } },
     { h: '38 key presses is the least possible.', p: 'Park the bottom crate, line the crate and both Claudes up in the west column, fill the seat, then bring the bottom crate home.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 38, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
   ],

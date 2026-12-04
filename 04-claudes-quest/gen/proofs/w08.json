@@ -1,0 +1,172 @@
+{
+ "8.0": {
+  "steps": {
+   "df8f04e9823c5cd6": {
+    "ok": true,
+    "v": "of the 273 positions reachable, 204 have this property and none of them can still be won",
+    "n": 273
+   },
+   "4fafec74bdddf027": {
+    "ok": true,
+    "v": "of the 273 positions reachable, 34 have this property and none of them can still be won",
+    "n": 273
+   },
+   "31e3e6bff75704c9": {
+    "ok": true,
+    "v": "forbidding the second before the first leaves no solution (220 positions searched)",
+    "n": 220
+   },
+   "418696bacae93718": {
+    "ok": true,
+    "v": "breadth-first search over 264 positions: the shortest solution has 19 inputs; with the quota lifted the shortest is 11 inputs (192 positions)",
+    "n": 456
+   }
+  },
+  "walk": {
+   "sig": "34ecc0980c3680b9",
+   "sol": "ddllluuurrddullddrr",
+   "shortest": 19,
+   "positions": 264
+  }
+ },
+ "8.1": {
+  "steps": {
+   "bd3fdd0f352f6c77": {
+    "ok": true,
+    "v": "with the quotas lifted there is no solution at all (153 positions searched); with every move in which a quota refuses a shove forbidden, there is none either (23)",
+    "n": 176
+   },
+   "9787b313c5db27d3": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (231 positions searched)",
+    "n": 231
+   },
+   "1f90a166e4b8d7f2": {
+    "ok": true,
+    "v": "every solution shoves the 1 before the 2 has moved, and the 2 before the 3 has moved: with either shove forbidden until the other crate has gone, there is no solution (134 and 119 positions searched)",
+    "n": 253
+   },
+   "4ba760b39232a284": {
+    "ok": true,
+    "v": "breadth-first search over 219 positions: the shortest solution has 16 inputs",
+    "n": 219
+   }
+  },
+  "walk": {
+   "sig": "055b6de0aa8657c3",
+   "sol": "druldlurdrurdldr",
+   "shortest": 16,
+   "positions": 219
+  }
+ },
+ "8.2": {
+  "steps": {
+   "08cab05f72474647": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 9,065 positions finds no solution",
+    "n": 9065
+   },
+   "d335c0eab7a069a5": {
+    "ok": true,
+    "v": "no such position occurs anywhere among the 9,741 reachable positions",
+    "n": 9741
+   },
+   "c79546660f660c36": {
+    "ok": true,
+    "v": "on every one of the 30,134 possible moves, the crate comes out of the pipe only if the pipe has no shoves left; and forbidding every refused shove leaves no solution (9,525 positions searched)",
+    "n": 19266
+   },
+   "356af4c4ce64fa47": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (9,741 positions searched); and of the 9,741 positions reachable, 7,272 have this property and none of them can still be won",
+    "n": 19482
+   },
+   "fc282f23589d6e3f": {
+    "ok": true,
+    "v": "breadth-first search over 5,585 positions: the shortest solution has 20 inputs",
+    "n": 5585
+   }
+  },
+  "walk": {
+   "sig": "a576d0940d0a4009",
+   "sol": "urrrrdrdllluldrrdlll",
+   "shortest": 20,
+   "positions": 5585
+  }
+ },
+ "8.3": {
+  "steps": {
+   "d13086e6c6cd2fbf": {
+    "ok": true,
+    "v": "checked on every one of the 694 possible moves between the 211 reachable positions",
+    "n": 211
+   },
+   "ba6bbbd0569673ee": {
+    "ok": true,
+    "v": "forbidding the shove that moves the disk west leaves no solution (79 positions searched); and of the 211 positions reachable, 40 have this property and none of them can still be won",
+    "n": 290
+   },
+   "81bf61e50a3735f9": {
+    "ok": true,
+    "v": "forbidding the second before the first leaves no solution (21 positions searched)",
+    "n": 21
+   },
+   "9c5c00624aaa1573": {
+    "ok": true,
+    "v": "allowing only 0 leaves no solution (108 positions searched); allowing 1 is enough",
+    "n": 108
+   },
+   "7ca06e481adaf97c": {
+    "ok": true,
+    "v": "breadth-first search over 143 positions: the shortest solution has 21 inputs",
+    "n": 143
+   }
+  },
+  "walk": {
+   "sig": "d8926fd887244058",
+   "sol": "urrddlxlddrrururduull",
+   "shortest": 21,
+   "positions": 143
+  }
+ },
+ "8.4": {
+  "steps": {
+   "a260bd921d207777": {
+    "ok": true,
+    "v": "forbidding every move that changes who is YOU leaves no solution (33 positions searched); with the quotas lifted the shortest is 27 inputs",
+    "n": 87586
+   },
+   "46580003ce580c8f": {
+    "ok": true,
+    "v": "of the 14,814 positions reachable, 283 have this property and none of them can still be won",
+    "n": 14814
+   },
+   "da9f41a34a84e06a": {
+    "ok": true,
+    "v": "checked on every one of the 45,982 possible moves between the 14,814 reachable positions",
+    "n": 14814
+   },
+   "f13a4e5f6bd922a0": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (14,814 positions searched)",
+    "n": 14814
+   },
+   "32ef9bcedad8e672": {
+    "ok": true,
+    "v": "with every refused shove forbidden an exhaustive search of 13,201 positions finds no solution; without the wall there is none at all (11,479 positions searched)",
+    "n": 24680
+   },
+   "8184cff0919be529": {
+    "ok": true,
+    "v": "breadth-first search over 14,287 positions: the shortest solution has 36 inputs",
+    "n": 14287
+   }
+  },
+  "walk": {
+   "sig": "af2a02451a9de3a5",
+   "sol": "uullllduurrulllllldddrruuuuulldddrdd",
+   "shortest": 36,
+   "positions": 14287
+  }
+ }
+}

@@ -108,5 +108,80 @@
    "shortest": 48,
    "positions": 67339
   }
+ },
+ "5.2": {
+  "steps": {
+   "4fe7b17b524df5d1": {
+    "ok": true,
+    "v": "checked on every one of the 880,696 possible moves between the 294,895 reachable positions",
+    "n": 294895
+   },
+   "e0a1d51906e05307": {
+    "ok": true,
+    "v": "on every one of the 880,696 possible moves, the crate is pushed onto its dot only while CRATE IS PUSH reads inside it; and forbidding that sentence inside leaves no solution (282,588 positions searched)",
+    "n": 282588
+   },
+   "699821ad7a6bd4dc": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 276,319 positions finds no solution",
+    "n": 276319
+   },
+   "1a79e0c0c6dd9073": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 271,964 positions finds no solution",
+    "n": 271964
+   },
+   "5ae768ef8b4c65df": {
+    "ok": true,
+    "v": "breadth-first search over 14,391 positions",
+    "n": 14391
+   }
+  },
+  "walk": {
+   "sig": "269094b1e50646bb",
+   "sol": "uulllldrurdldrddlurrrullrulldurrdl",
+   "shortest": 34,
+   "positions": 14391
+  }
+ },
+ "5.3": {
+  "steps": {
+   "3e0e47650954eaeb": {
+    "ok": true,
+    "v": "checked on every one of the 6,901 possible moves between the 2,018 reachable positions",
+    "n": 2018
+   },
+   "91899f55cb436066": {
+    "ok": true,
+    "v": "with the restart key unused, none of the 562 reachable positions has the disk in the hold with the hold at home",
+    "n": 562
+   },
+   "25432ec3058d372f": {
+    "ok": true,
+    "v": "forbidding a restart with the disk in the hold leaves no solution (1,119 positions searched); and one restart is enough",
+    "n": 1681
+   },
+   "d15dd97a2ae404b1": {
+    "ok": true,
+    "v": "forbidding Claude to leave the hold into the pocket leaves no solution (317 positions searched); and of the 562 positions reachable without restarting, 73 have this property and none of them can still be won without a restart (the property being: the room-crate is in the pocket)",
+    "n": 317
+   },
+   "8ffe1b634d0c9237": {
+    "ok": true,
+    "v": "forbidding any push of the crate leaves no solution (42 positions searched); the same for leaving the hold into the corridor (826)",
+    "n": 868
+   },
+   "1bb3b129c6c46669": {
+    "ok": true,
+    "v": "breadth-first search over 891 positions",
+    "n": 891
+   }
+  },
+  "walk": {
+   "sig": "64e054d1cd6eeb2e",
+   "sol": "dldduuurrdrrlluldddrrdrrullxrdr",
+   "shortest": 31,
+   "positions": 891
+  }
  }
 }

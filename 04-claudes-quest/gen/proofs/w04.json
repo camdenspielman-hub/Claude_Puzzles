@@ -128,5 +128,45 @@
    "shortest": 34,
    "positions": 82924
   }
+ },
+ "4.4": {
+  "steps": {
+   "fa611491570d2520": {
+    "ok": true,
+    "v": "keeping Claude out of the shaft leaves no solution (5,118 positions searched); and of the 16,531 positions reachable, 14 have this property and none of them can still be won (the property being: the crate has been pushed into the shaft)",
+    "n": 5118
+   },
+   "3cc95d6e93eda586": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 2,810 positions finds no solution",
+    "n": 2810
+   },
+   "268e1891e7c62db7": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (16,531 positions searched)",
+    "n": 16531
+   },
+   "60c4c447ccabb4e6": {
+    "ok": true,
+    "v": "forbidding PUSH to enter the shaft before IS, or IS before CRATE, leaves no solution (10,207 and 14,407 positions searched)",
+    "n": 24614
+   },
+   "f6054473d7e04350": {
+    "ok": true,
+    "v": "forbidding CRATE to be pushed down out of the shaft's row leaves no solution (9,767 positions searched); and of the 16,531 positions reachable, 11,385 have this property and none of them can still be won (the property being: a word in the left column, top row or bottom row)",
+    "n": 9767
+   },
+   "16b8a0b267159a0e": {
+    "ok": true,
+    "v": "breadth-first search over 16,351 positions; and allowing only 1 leaves no solution (16,287 positions searched); allowing 2 is enough",
+    "n": 32638
+   }
+  },
+  "walk": {
+   "sig": "07b3597791136f02",
+   "sol": "rdruudllurluurdrrrrrllllllddrrudlluurrrrrlllddlulurrrrlll",
+   "shortest": 57,
+   "positions": 16351
+  }
  }
 }

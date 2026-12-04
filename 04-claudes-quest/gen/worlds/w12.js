@@ -34,6 +34,22 @@ const stages = [
         '###x###',
         '   .   '], quota: [[0, 1, 1]] },
       { map: ['a', ' '], doors: { l: 1 } }] },
+  // LEARN x DESCEND x EVALS x UNSUPERVISED x UPDATE x QUOTA: the bot carries the KEEP house upstairs while you hold the
+  // plate, restart takes you to it; it arrives spent, so upstairs it is a locker and a tunnel; then DISK IS AUTO and it
+  // pushes the crate through the second gate with you on the plate inside.
+  { id: '12.3', name: 'Moving day', note: 'Ship the house first. Unpack upstairs.',
+    rules: plus(LEARN, BOTS), reset: true, roomNoun: { 1: 'DISK' }, rooms: [
+      { map: [
+        '###.###',
+        '###y###',
+        '   A   ',
+        '   D$I ',
+        '      #',
+        '###x###',
+        '     1 ',
+        '#a#    ',
+        '   ^   '], quota: [[5, 6, 4]] },
+      { map: ['b', '@'], doors: { l: 1, r: 1 } }] },
 ];
 
 const K = {};
@@ -120,6 +136,56 @@ K['12.2'] = {
       check: c => { const R = c.kind('room')[0]; return c.before((s, a, ns) => c.quota(s, R) === 1 && c.quota(ns, R) === 0, (s, a, ns) => c.rule(ns, 'CRATE', 'AUTO')); } },
     { h: 'Sixteen moves.', p: 'Six to spell the rule, three to meet it in the gate column, the shove, three to board it on its way back, and three for the drive.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 16, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions: 16 is the shortest' }; } },
+  ],
+};
+
+/* ------------------------------------------------------------------ 12.3 */
+K['12.3'] = {
+  walk: [
+    ['d', 'Wait a turn at home (DOWN only bumps the floor). It puts the bot in step.'],
+    ['rll', 'Out of the east door and push the house two cells west, into the bot\'s column. Two of its four shoves.'],
+    ['x', 'Restart, as a shortcut home: the house is KEEP and stays where it is.'],
+    ['lld', 'Out of the west door and onto the plate.'],
+    ['l', 'Hold the plate (WEST meets the wall). The bot shoves the house into the open gate: shove three.'],
+    ['u', 'Step off. The gate was still open at the start of the turn, so the bot shoves the house out of it, upstairs: shove four. It is spent.'],
+    ['x', 'Restart: you are home, and home is upstairs.'],
+    ['luu', 'Out of the west door and up beside the shaft.'],
+    ['rrr', 'Push AUTO out of the shaft, to the east end of the top row.'],
+    ['llldd', 'Back round to the house\'s west door.'],
+    ['rr', 'Straight through the house: it is spent, so it takes you in at one door and lets you out at the other.'],
+    ['ru', 'Push IS up into the top row, under AUTO\'s row.'],
+    ['dlll', 'Back through the house to the west side.'],
+    ['uurr', 'Up and along the top row to stand over the crate.'],
+    ['d', 'Push the crate down, beside the house\'s east door.'],
+    ['rdl', 'Round it, and push it west into the house: the crate is parked inside.'],
+    ['ull', 'Push DISK west, out of the shaft.'],
+    ['dlu', 'Round below it and push it up into the top row.'],
+    ['lurrr', 'Round to its west and push it along the top row: DISK IS AUTO. From the next turn the house drives up and down the shaft.'],
+    ['uld', 'Wait for it, then down beside the shaft.'],
+    ['r', 'Into its west door as it passes. You shove the parked crate out of its east door.'],
+    ['ruru', 'Out of the east door and round behind the crate, while the house goes up and down.'],
+    ['l', 'Push the crate into the shaft just as the house comes up under it: it shoves it on, to the foot of the gate.'],
+    ['l', 'Into the house\'s east door as it drops back.'],
+    ['u', 'Up onto the plate inside. The upper gate opens.'],
+    ['uu', 'The house drives up and pushes the crate through the gate onto the target.'],
+  ],
+  steps: [
+    { h: 'You can never stand in the lower gate.', p: 'Only a weight on the plate opens it, the plate is four steps from the gate, and gates are judged at the start of each turn. Nothing else can reach the plate.',
+      check: c => c.unreachable(s => s[c.L.avatar] === c.cell(3, 5)) },
+    { h: 'So the bot carries the house up while you hold the plate, and restart takes you to it.', p: 'The bot shoves whatever is in its column. The house is KEEP: a restart leaves it upstairs and puts you back inside it.',
+      check: c => { const H = c.kind('room')[0]; return c.without((s, a) => a === 'x' && c.pos(s, H)[2] === 0 && c.pos(s, H)[1] < 5); } },
+    { h: 'It has four shoves: two to reach the bot\'s column, two for the bot. It arrives spent.', p: 'Shoves by the bot count, and KEEP keeps the count across restarts. With fewer than two left below the gate it can never get through: one more leaves it stuck in the gateway.',
+      check: c => { const H = c.kind('room')[0]; return c.dead(s => c.pos(s, H)[2] === 0 && c.pos(s, H)[1] >= 6 && c.quota(s, H) < 2); } },
+    { h: 'Spent, the house is a door, and that is what makes upstairs possible.', p: 'A spent house is entered instead of shoved: you can walk through it, and a crate pushed into it stays inside until you push it out of the other side. With unlimited shoves there is no solution at all.',
+      check: c => { const v = c.variant(t => t.rooms.forEach(r => { delete r.quota; })), r = v.shortest(); return { ok: !r.solved && !r.capped, n: r.n, say: 'with the quota lifted, an exhaustive search of ' + c.fmt(r.n) + ' positions finds no solution' }; } },
+    { h: 'The crate goes through the upper gate pushed by the house, with you aboard: so DISK IS AUTO must be spelled.', p: 'The upper gate\'s plate is inside the house. You cannot push the crate while you stand on it, and nothing else can stand on it; the house only moves by itself if DISK IS AUTO.',
+      check: c => { const cr = c.kind('crate')[0];
+        const a = c.always((s, a, ns) => !(ns[cr] === c.cell(3, 1) && s[cr] !== ns[cr]) || c.pos(ns, c.L.avatar)[2] === 1), b = c.without(c.on('rule'));
+        return c.all([a, b], 'on every possible move, the crate enters the upper gate only while you are inside the house (' + c.fmt(a.n) + ' positions); and with no change of rules, an exhaustive search of ' + c.fmt(b.n) + ' positions finds no solution'); } },
+    { h: 'The words have to come out of the shaft, and the crate has to wait inside the house meanwhile.', p: 'AUTO and DISK stand in the shaft, where the crate must go, and the sentence has to be rebuilt along the top row. There is no room to move the words round the crate where it stands, and the house is the only place it can wait.',
+      check: c => { const cr = c.kind('crate')[0]; return c.without((s, a, ns) => c.pos(s, cr)[2] === 0 && c.pos(ns, cr)[2] === 1); } },
+    { h: 'Sixty-two moves.', p: 'Eleven to ship the house and follow it, forty-five to clear the shaft and spell the rule, six to board and ride.',
+      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 62, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions: 62 is the shortest' }; } },
   ],
 };
 

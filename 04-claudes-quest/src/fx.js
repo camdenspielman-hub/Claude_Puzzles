@@ -48,7 +48,7 @@ const BASE = {                                        // keyed by board theme (r
   4: { bloom: 0.8, vig: 0.8, ca: 0.0010, scan: 0.06 },
   5: { bloom: 0.7, vig: 1.0, ca: 0.0014 },
   6: { bloom: 0.55, vig: 0.7, scan: 0.05 },
-  7: { bloom: 0.9, vig: 0.55 },
+  7: { bloom: 0.5, vig: 0.75 },
   8: { bloom: 0.6, vig: 1.0, ca: 0.0018, scan: 0.08 },
   9: { bloom: 0.95, vig: 1.35, scan: 0.12 },
   10: { bloom: 0.7, vig: 1.0, ca: 0.0022 },

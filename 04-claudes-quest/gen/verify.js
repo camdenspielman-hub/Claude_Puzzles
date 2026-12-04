@@ -114,10 +114,10 @@ function documents(proofs) {
   D += '10. *v7 SLIP.* A **SLIP** thing that starts moving keeps going until something stops it.\n';
   D += '11. *v8 QUOTA.* A number on a thing is how many more times it can be shoved. A spent thing cannot be shoved at all — the game answers 429.\n';
   D += '12. *v9 UNSUPERVISED.* **AUTO** things (bots) step forward by themselves every turn, after you, the way they face; blocked, they turn round. **Space waits** a turn. Things face the way they last moved or were shoved.\n';
-  D += '13. *v10 ERASE.* At the end of a turn, a cell holding an **ERASE** thing (a void) and anything else is emptied. Erased things come back on a restart unless they are KEEP.\n';
+  D += '13. *v10 ERASE.* At the end of a turn, a cell holding an **ERASE** thing (a void) and anything else is emptied. What is ERASE is read from the rules as they stand at that moment, after everything has moved. Erased things come back on a restart unless they are KEEP.\n';
   D += '14. *v11 SKIP.* Some rooms **wrap**: leaving by one edge you come in at the opposite edge. Shoves, slides and sentences carry across the seam.\n';
   D += '15. *v12 TAKEOFF.* All of the above at once. *ANTI* (a YOU thing that moves the opposite way) appears in the title-screen stages.\n';
-  D += '16. A stage is won when every dot holds a crate, every ring holds a disk, and every labelled outline holds the thing it names. Every rule and gate state is read once, at the start of a turn.\n\n';
+  D += '16. A stage is won when every dot holds a crate, every ring holds a disk, and every labelled outline holds the thing it names. Every rule and gate state is read once, at the start of a turn (the erase sweep of rule 13 is the one exception).\n\n';
   D += 'Cells are written (column, row), counted from 0 at the top-left of a room. Maps use the legend in `src/levels.js`: `@` Claude, `$` crate, `.` dot, `*` crate on a dot, `&` disk, `o` ring, `#` wall, `=` bedrock, a digit for a crate with that room inside, `a b c` plates and `x y z` their gates, `> v < ^` bots, `~` voids, capital letters for words.\n\n';
 
   S += '# Claude’s Quest — solutions\n\n';

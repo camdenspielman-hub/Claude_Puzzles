@@ -82,7 +82,20 @@ function setSkin(p, wipe) {
   R.still = calm;
 }
 function moveDur() { return calm || G.skin === 1 ? 0 : G.skin === 2 ? 90 : 125; }
-function frameView(snap) { const r = roomOfAvatar(); if (r >= 0) R.setView(r, !save.revealed, snap); }
+// The camera looks at the player's Claude, unless Claude is not YOU here (cargo, a bot, gone): then at whatever is YOU,
+// the outermost one. The title-screen stages are framed on their own, on the other side of the screen.
+function viewRoom(s) {
+  s = s || G.s; const c = s[L.avatar], p = focus(), pr = E.propsAll(L, s);
+  if (c >= 0 && (pr[L.avatar] & E.YOU)) return L.cr[c];
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < L.n; i++) {
+    if (s[i] < 0 || !(pr[i] & E.YOU) || L.rplace[L.cr[s[i]]] !== p) continue;
+    let q = L.cr[s[i]], d = 0; while (d < 12) { const e = FR[q]; if (e < 0 || s[e] < 0 || L.rplace[L.cr[s[e]]] !== p) break; q = L.cr[s[e]]; d++; }
+    if (d < bd) { bd = d; best = L.cr[s[i]]; }
+  }
+  return best >= 0 ? best : (c >= 0 ? L.cr[c] : -1);
+}
+function frameView(snap) { const r = viewRoom(); if (r >= 0) R.setView(r, !save.revealed || PM[focus()].kind === 'secret', snap); }
 
 /* ---------- messages ---------- */
 function toast(text, cls, ms) {

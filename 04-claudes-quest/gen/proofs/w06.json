@@ -171,29 +171,29 @@
  },
  "6.5": {
   "steps": {
-   "db0ea16067cf9348": {
+   "7132344627ecd0b3": {
     "ok": true,
-    "v": "neither crate from the right stands on a in any of the 7,151 reachable positions; and on every one of the 16,974 possible moves, one of them steps into x only while the west crate is on a",
+    "v": "on every one of the 16,974 possible moves, you or a crate step into x from a side other than a only while a crate stands on a; and on every one of them, no crate from outside the left room (a and the five cells west and north of it) gets into it",
     "n": 14302
    },
-   "2b515405cf587204": {
+   "41926961a3535bce": {
     "ok": true,
-    "v": "of the 7,151 reachable positions, the 3,024 with the west crate in x or past it while another crate is still there are all lost; no solution ends with the west crate anywhere but the dot beside b; and on every one of the 16,974 possible moves, it steps into x only from a, and out of x only while you stand on a",
-    "n": 21453
+    "v": "of the 7,151 reachable positions, the 3,024 with no crate left in the left room and two still in x or the right room are all lost; forbidding a crate to be pushed from a into x leaves no solution (3,888 positions searched), and so does forbidding you to step from a into x (2,856); and every move that wins the stage pushes a crate from b onto the dot beside it",
+    "n": 21046
    },
-   "331890e33fc28bea": {
+   "478ce3e02394cb21": {
     "ok": true,
-    "v": "on every one of the 16,974 possible moves, a crate from the right that leaves x goes onto the middle dot or back to the right; and forbidding either of them to step into y while the other stands on b leaves no solution (5,508 positions searched)",
-    "n": 12659
+    "v": "on every one of the 16,974 possible moves, a crate that leaves x goes onto the middle dot or back into the right room, and one that leaves the middle dot goes up into y or back down into x; and forbidding a crate to step into y while another stands on b leaves no solution (4,510 positions searched)",
+    "n": 18812
    },
-   "e6f161f60034e461": {
+   "fd13c395d20bff7f": {
     "ok": true,
-    "v": "of the 7,151 positions reachable, 186 have this property and none of them can still be won (the property being: the lower crate has moved while the crate on b is on b); and every solution ends with the crate from b on the top dot, the lower crate on the middle dot and the west crate on the dot beside b",
-    "n": 14302
+    "v": "forbidding a crate to be pushed from b onto the dot until the lower crate has moved leaves no solution (797 positions searched), and so does forbidding a crate to be pushed from the lower crate's cell up onto b (3,410); with no crate allowed into x from b before the top dot is filled the stage is still solvable in 53 inputs, and with none allowed into x from below before then, in 63",
+    "n": 16307
    },
-   "bb74de64e12983a2": {
+   "ceca232b200c7c91": {
     "ok": true,
-    "v": "forbidding the west crate to be pushed west off a leaves no solution (4,085 positions searched)",
+    "v": "forbidding a crate to be pushed west off a leaves no solution (4,085 positions searched)",
     "n": 4085
    },
    "3a84ecc2247fec99": {

@@ -22,7 +22,8 @@ are the reference. In prose:
 3. **Properties.** YOU, PUSH, STOP, KEEP, SLIP, AUTO, ERASE.
 4. **Rules** are `NOUN IS PROPERTY`. A stage has fixed rules (its `rules` list) plus whatever sentences are spelled by
    three adjacent word tiles, read left-to-right or top-to-bottom. Words are always PUSH. All rules are read once, at
-   the start of each turn, and hold for the whole turn.
+   the start of each turn, and hold for the whole turn, with one exception: the ERASE sweep at the end of the turn
+   (step 3 of rule 6) uses the rules as they stand after everything has moved.
 5. **Solid** means YOU, PUSH or STOP. A thing with none of those is a **ghost**: anything can share its cell and it
    weighs nothing.
 6. **A turn** is one input (an arrow, or wait `w` in stages where something can be AUTO, or restart `x` where the stage
@@ -50,6 +51,8 @@ are the reference. In prose:
 12. **Quota.** A thing with a quota can be shoved only that many times. A glide is part of the shove that started it.
     A spent thing behaves as if it were not PUSH — so a spent room-crate with a door is *entered* instead.
 13. **ERASE.** At the end of the turn, on every cell that holds an ERASE thing and anything else, everything is erased.
+    What is ERASE is decided by the rules as they stand at that moment (a sentence broken or completed during the turn
+    already counts).
 14. **Restart** puts back every thing that is not KEEP: position, facing, quota — including things that were erased.
     KEEP things stay exactly as they are (an erased KEEP thing stays erased). A restart is refused if a returning
     thing would land on another solid thing.
@@ -64,7 +67,8 @@ Consequences worth knowing (all follow from the above; all are tested):
 - A thing that is YOU *and* AUTO moves in both parts of the turn.
 - An AUTO thing that walks into a PUSH thing shoves it (and a shoved bot faces the way it was shoved).
 - Erased things are simply gone until a restart. A room-crate can be erased; what was inside can no longer get out.
-- A word tile falling into a void is erased, and its sentence with it.
+- A word tile falling into a void is erased, and its sentence with it — unless the word was part of the sentence that
+  makes the void ERASE: then that sentence is already broken when the sweep comes, and nothing is erased.
 
 ## 2. Stage format
 

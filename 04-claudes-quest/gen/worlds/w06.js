@@ -34,7 +34,7 @@ const stages = [
         '@   x.'] },
       { map: [' a'], doors: { l: 0 }, label: 'warehouse' }] },
 
-  { id: '6.5', name: 'Two-phase commit', note: 'Each crate holds a door for another. Who goes first?',
+  { id: '6.5', name: 'Two-phase commit', note: 'Each crate holds a door for another. Who goes last?',
     rules: CLASSIC, rooms: [{ map: [
       '==@.===',
       '===y===',
@@ -213,31 +213,47 @@ K['6.5'] = {
     ['lulld', 'You are in x, with a crate above you and y shut. Push the crate on a west, off its plate, and walk round behind it.'],
     ['rrrr', 'Push it east four times: onto a; into x, which it holds open itself, having been on a as the move began; out onto b, while you hold x open from a; and onto the dot beside b.'],
   ],
+  // The three crates are interchangeable and the solver's state key does not tell them apart, so every check here is
+  // about cells and "a crate", never about one particular crate (that would be checked on only one labelling of each
+  // position). Read "the west crate" in a claim as "the crate on a": only the west crate can ever get there (step 1).
   steps: [
-    { h: 'Nothing comes out of x unless the west crate is standing on a.', p: 'You are behind whatever you push out of x, so the weight on a has to be a crate. The two crates on the right are behind x already, and nothing can be pushed out of a gate onto its own plate: as that push begins the plate is empty, so the gate is shut and the crate inside cannot be shoved.',
-      check: c => { const S = c.thing(4, 3), C = c.thing(1, 3), D = c.thing(4, 4), A = c.cell(2, 3), X = c.cell(3, 3);
-        const u = c.unreachable(s => s[S] === A || s[D] === A), w = c.always((s, a, ns) => ![S, D].some(i => ns[i] === X && s[i] !== X) || s[C] === A);
-        return c.all([u, w], 'neither crate from the right stands on a in any of the ' + c.fmt(u.n) + ' reachable positions; and on every one of the ' + c.fmt(w.edges) + ' possible moves, one of them steps into x only while the west crate is on a'); } },
-    { h: 'So the west crate holds a until both of the others are out, and then goes through x itself, to the dot beside b.', p: 'Once it has left a for x, nothing can come out again. But it can still get in: pushed from a into x, it was on a when the move began, so x was open; pushed on out of x, you are standing on a behind it.',
-      check: c => { const S = c.thing(4, 3), C = c.thing(1, 3), D = c.thing(4, 4), cl = c.kind('claude')[0], A = c.cell(2, 3), X = c.cell(3, 3);
-        const R = new Set([[3, 3], [4, 3], [5, 3], [5, 2], [6, 2], [6, 3], [3, 4], [4, 4], [5, 4], [6, 4], [3, 5], [4, 5]].map(([x, y]) => c.cell(x, y)));
-        const d = c.dead(s => R.has(s[C]) && [S, D].some(i => R.has(s[i]))), e = c.neverEnds(s => s[C] !== c.cell(5, 3));
-        const v = c.always((s, a, ns) => (!(ns[C] === X && s[C] !== X) || s[C] === A) && (!(s[C] === X && ns[C] !== X) || s[cl] === A));
-        return c.all([d, e, v], 'of the ' + c.fmt(d.n) + ' reachable positions, the ' + c.fmt(d.hits) + ' with the west crate in x or past it while another crate is still there are all lost; no solution ends with the west crate anywhere but the dot beside b; and on every one of the ' + c.fmt(v.edges) + ' possible moves, it steps into x only from a, and out of x only while you stand on a'); } },
-    { h: 'Out of x a crate can only go up, onto the middle dot and on through y. So the first one out goes all the way to the top dot while the second holds b.', p: 'a is taken, and from the middle dot a crate can only be pushed up or back down: with bedrock to its east you can neither push it east nor stand there to push it west. While it goes through y the gate needs a weight on b; you are behind it and the west crate is on a, so the weight is the other crate from the right.',
-      check: c => { const S = c.thing(4, 3), D = c.thing(4, 4), X = c.cell(3, 3), Y = c.cell(3, 1), B = c.cell(4, 3), M = c.cell(3, 2);
-        const R = new Set([[4, 3], [5, 3], [5, 2], [6, 2], [6, 3], [3, 4], [4, 4], [5, 4], [6, 4], [3, 5], [4, 5]].map(([x, y]) => c.cell(x, y)));
-        const o = c.always((s, a, ns) => ![S, D].some(i => s[i] === X && ns[i] !== X && ns[i] !== M && !R.has(ns[i])));
-        const w = c.without((s, a, ns) => [S, D].some(i => ns[i] === Y && s[i] !== Y && [S, D].some(j => j !== i && s[j] === B)));
-        return c.all([o, w], 'on every one of the ' + c.fmt(o.edges) + ' possible moves, a crate from the right that leaves x goes onto the middle dot or back to the right; and forbidding either of them to step into y while the other stands on b leaves no solution (' + c.fmt(w.n) + ' positions searched)'); } },
-    { h: 'The crate on b goes first, and the lower crate takes its place.', p: 'While the crate on b is still there, the lower crate has one push, east from the foot of x, and it loses the stage. So the crate on b comes off first and is the one for the top dot; the lower crate goes up onto b to hold y for it, and comes out to the middle dot afterwards.',
-      check: c => { const S = c.thing(4, 3), C = c.thing(1, 3), D = c.thing(4, 4), B = c.cell(4, 3);
-        const d = c.dead(s => s[D] !== c.cell(4, 4) && s[S] === B), e = c.neverEnds(s => !(s[S] === c.cell(3, 0) && s[D] === c.cell(3, 2) && s[C] === c.cell(5, 3)));
-        return c.all([d, e], d.say + ' (the property being: the lower crate has moved while the crate on b is on b); and every solution ends with the crate from b on the top dot, the lower crate on the middle dot and the west crate on the dot beside b'); } },
-    { h: 'With both of them out, the only way back to the west crate is to push it off a, from inside x.', p: 'You end up in x under the crate on the middle dot, with y shut now that b is empty, so the right room is a dead end. Push the west crate one cell west and you are in the left room, behind it.',
-      check: c => { const C = c.thing(1, 3), A = c.cell(2, 3);
-        const r = c.without((s, a, ns) => s[C] === A && ns[C] === c.cell(1, 3)); r.say = 'forbidding the west crate to be pushed west off a leaves no solution (' + c.fmt(r.n) + ' positions searched)'; return r; } },
-    { h: '53 key presses is the least possible.', p: 'West crate onto a; crate on b off it and lower crate onto b; the first crate round to the foot of x and out through both gates; the lower crate out to the middle dot; the west crate off a, back on, and through.',
+    { h: 'Nothing gets into x from b, from below or from the middle dot unless a crate is standing on a, and the west crate is the only one that can ever get there.',
+      p: 'Coming in from any of those sides, neither you nor what you push is on a, so the weight has to be a crate. The other two can never reach a: nothing can be pushed out of a gate onto its own plate (as that push begins the plate is empty, so the gate is shut and the crate inside cannot be shoved), and a crate on the middle dot cannot be pushed west, because you would have to stand in the bedrock east of it.',
+      check: c => { const cr = c.kind('crate'), cl = c.kind('claude')[0], A = c.cell(2, 3), X = c.cell(3, 3);
+        const left = new Set([[0, 2], [1, 2], [2, 2], [0, 3], [1, 3], [2, 3]].map(([x, y]) => c.cell(x, y)));
+        const w = c.always((s, a, ns) => !cr.concat([cl]).some(i => ns[i] === X && s[i] !== X && s[i] !== A) || cr.some(i => s[i] === A));
+        const u = c.always((s, a, ns) => !cr.some(i => !left.has(s[i]) && left.has(ns[i])));
+        return c.all([w, u], 'on every one of the ' + c.fmt(w.edges) + ' possible moves, you or a crate step into x from a side other than a only while a crate stands on a; and on every one of them, no crate from outside the left room (a and the five cells west and north of it) gets into it'); } },
+    { h: 'So the west crate holds a until both of the others are out, and then goes through x itself, to the dot beside b.',
+      p: 'Once it has left a, nothing else can get out. But it can still get in: pushed from a into x, it was on a when the move began, so x was open; pushed on out of x, you are standing on a behind it. That push is east, the only way it can leave x, and the dot beside b is the only one on that side.',
+      check: c => { const cr = c.kind('crate'), cl = c.kind('claude')[0], A = c.cell(2, 3), X = c.cell(3, 3), B = c.cell(4, 3), Dot = c.cell(5, 3);
+        const left = new Set([[0, 2], [1, 2], [2, 2], [0, 3], [1, 3], [2, 3]].map(([x, y]) => c.cell(x, y)));
+        const right = new Set([[4, 3], [5, 3], [6, 3], [5, 2], [6, 2], [3, 4], [4, 4], [5, 4], [6, 4], [3, 5], [4, 5]].map(([x, y]) => c.cell(x, y)));
+        const d = c.dead(s => !cr.some(i => left.has(s[i])) && cr.filter(i => s[i] === X || right.has(s[i])).length >= 2);
+        const e = c.without((s, a, ns) => cr.some(i => s[i] === A && ns[i] === X)), f = c.without((s, a, ns) => s[cl] === A && ns[cl] === X);
+        const g = c.always((s, a, ns) => !c.E.won(c.L, ns) || cr.some(i => s[i] === B && ns[i] === Dot));
+        return c.all([d, e, f, g], 'of the ' + c.fmt(d.n) + ' reachable positions, the ' + c.fmt(d.hits) + ' with no crate left in the left room and two still in x or the right room are all lost; forbidding a crate to be pushed from a into x leaves no solution (' + c.fmt(e.n) + ' positions searched), and so does forbidding you to step from a into x (' + c.fmt(f.n) + '); and every move that wins the stage pushes a crate from b onto the dot beside it'); } },
+    { h: 'Out of x a crate can only go up, onto the middle dot and on through y. So the first one out goes all the way to the top dot while the second holds b.',
+      p: 'a is taken, and from the middle dot a crate can only be pushed up or back down: with bedrock to its east you can neither push it east nor stand there to push it west. While it goes through y the gate needs a weight on b; you are behind it and the west crate is on a, so the weight is the other crate from the right.',
+      check: c => { const cr = c.kind('crate'), X = c.cell(3, 3), Y = c.cell(3, 1), B = c.cell(4, 3), M = c.cell(3, 2);
+        const right = new Set([[4, 3], [5, 3], [6, 3], [5, 2], [6, 2], [3, 4], [4, 4], [5, 4], [6, 4], [3, 5], [4, 5]].map(([x, y]) => c.cell(x, y)));
+        const o = c.always((s, a, ns) => !cr.some(i => s[i] === X && ns[i] !== X && ns[i] !== M && !right.has(ns[i])));
+        const m = c.always((s, a, ns) => !cr.some(i => s[i] === M && ns[i] !== M && ns[i] !== Y && ns[i] !== X));
+        const w = c.without((s, a, ns) => cr.some(i => ns[i] === Y && s[i] !== Y && cr.some(j => j !== i && s[j] === B)));
+        return c.all([o, m, w], 'on every one of the ' + c.fmt(o.edges) + ' possible moves, a crate that leaves x goes onto the middle dot or back into the right room, and one that leaves the middle dot goes up into y or back down into x; and forbidding a crate to step into y while another stands on b leaves no solution (' + c.fmt(w.n) + ' positions searched)'); } },
+    { h: 'Behind x the crate on b moves first, east onto the dot, and the lower crate takes its place on b; after that either of them can be the first one up.',
+      p: 'While the crate on b is there, the lower crate has one push, east from the foot of x, and it loses the stage. Once the crate on b is on the dot, pushing the lower crate up onto b is the only way into the east side. Then either take the crate on the dot round to the foot of x while the lower crate holds y, or push the lower crate into x first and bring the other round onto b to hold y for it, which takes longer.',
+      check: c => { const cr = c.kind('crate'), B = c.cell(4, 3), Dot = c.cell(5, 3), Low = c.cell(4, 4), Foot = c.cell(3, 4), X = c.cell(3, 3), T = c.cell(3, 0);
+        const mv = (from, to) => (s, a, ns) => cr.some(i => s[i] === from && ns[i] === to), topEmpty = s => !cr.some(i => s[i] === T);
+        const f = c.before((s, a, ns) => cr.some(i => s[i] === Low && ns[i] !== Low), mv(B, Dot)), u = c.without(mv(Low, B));
+        const p1 = c.still((s, a, ns) => topEmpty(s) && mv(B, X)(s, a, ns)), p2 = c.still((s, a, ns) => topEmpty(s) && mv(Foot, X)(s, a, ns));
+        return { ok: f.ok && u.ok && p1.ok && p1.path.length === 53 && p2.ok && p2.path.length === 63, n: f.n + u.n + p1.n + p2.n,
+          say: 'forbidding a crate to be pushed from b onto the dot until the lower crate has moved leaves no solution (' + c.fmt(f.n) + ' positions searched), and so does forbidding a crate to be pushed from the lower crate\'s cell up onto b (' + c.fmt(u.n) + '); with no crate allowed into x from b before the top dot is filled the stage is still solvable in ' + (p1.path || '').length + ' inputs, and with none allowed into x from below before then, in ' + (p2.path || '').length }; } },
+    { h: 'With both of them out, the only way back to the west crate is to push it off a, from inside x.',
+      p: 'You end up in x under the crate on the middle dot, with y shut now that b is empty, so the right room is a dead end. Push the west crate one cell west and you are in the left room, behind it.',
+      check: c => { const cr = c.kind('crate'), A = c.cell(2, 3), W = c.cell(1, 3);
+        const r = c.without((s, a, ns) => cr.some(i => s[i] === A && ns[i] === W)); r.say = 'forbidding a crate to be pushed west off a leaves no solution (' + c.fmt(r.n) + ' positions searched)'; return r; } },
+    { h: '53 key presses is the least possible.', p: 'West crate onto a; crate on b east onto the dot and lower crate up onto b; the crate from the dot round to the foot of x and out through both gates; the lower crate out to the middle dot; the west crate off a, back on, and through.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 53, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
   ],
 };

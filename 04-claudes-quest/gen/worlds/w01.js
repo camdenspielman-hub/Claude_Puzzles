@@ -5,7 +5,7 @@ const stages = [
   { id: '1.0', name: 'Hello, warehouse', note: 'Push the box onto the dot.',
     rules: CLASSIC, rooms: [{ map: ['@ $ .'] }] },
 
-  { id: '1.1', name: 'Doorstop', note: 'Two boxes, two dots, one doorway.',
+  { id: '1.1', name: 'Back to front', note: 'Two boxes, two dots, one doorway.',
     rules: CLASSIC, rooms: [{ map: [
       '   #  ',
       '@$ .$.',

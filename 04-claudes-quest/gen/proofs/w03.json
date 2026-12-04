@@ -58,5 +58,80 @@
    "shortest": 25,
    "positions": 87593
   }
+ },
+ "3.2": {
+  "steps": {
+   "c4154eaccbd33099": {
+    "ok": true,
+    "v": "checked on every one of the 2,531,793 possible moves between the 601,940 reachable positions (the property being: everything in the lower room is exactly four rows below its twin in the upper room)",
+    "n": 601940
+   },
+   "afb8269a8f035c39": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 88,682 positions finds no solution; allowing only 0 leaves no solution (88,682 positions searched); allowing 1 is enough",
+    "n": 177364
+   },
+   "8acb00ba20c08e75": {
+    "ok": true,
+    "v": "of the 88,682 positions reachable without restarting, 58,844 have this property and none of them can still be won without a restart (the property being: some crate is in the top row of its room)",
+    "n": 88682
+   },
+   "76b147a8569d3566": {
+    "ok": true,
+    "v": "no such position occurs anywhere among the 691,297 reachable positions",
+    "n": 691297
+   },
+   "f9a2a48ae3cfceab": {
+    "ok": true,
+    "v": "breadth-first search over 78,099 positions",
+    "n": 78099
+   }
+  },
+  "walk": {
+   "sig": "27f59392b7aa2d2e",
+   "sol": "ulxluulldrurdurrdllluld",
+   "shortest": 23,
+   "positions": 78099
+  }
+ },
+ "3.3": {
+  "steps": {
+   "b3aaca1bd28cc8cf": {
+    "ok": true,
+    "v": "checked on every one of the 52,518 possible moves between the 16,100 reachable positions",
+    "n": 16100
+   },
+   "72b29b940e7c48d9": {
+    "ok": true,
+    "v": "checked on every one of the 52,518 possible moves between the 16,100 reachable positions",
+    "n": 16100
+   },
+   "9a75e2f5dab95bd5": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 16,050 positions finds no solution",
+    "n": 16050
+   },
+   "6720400284fe6286": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 11,408 positions finds no solution",
+    "n": 11408
+   },
+   "80a6b8732a48d7ed": {
+    "ok": true,
+    "v": "allowing only 1 leaves no solution (25,156 positions searched); allowing 2 is enough",
+    "n": 25156
+   },
+   "a79c61f5981c8768": {
+    "ok": true,
+    "v": "breadth-first search over 16,035 positions",
+    "n": 16035
+   }
+  },
+  "walk": {
+   "sig": "34b0323eb9933461",
+   "sol": "drrurrddlllldrrrrdluruuuldlluuudddllurruuullllrrdddd",
+   "shortest": 52,
+   "positions": 16035
+  }
  }
 }

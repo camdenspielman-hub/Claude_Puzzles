@@ -63,5 +63,75 @@
    "shortest": 48,
    "positions": 40881
   }
+ },
+ "1.1": {
+  "steps": {
+   "7e723c652be999e3": {
+    "ok": true,
+    "v": "of the 516 positions reachable, 444 have this property and none of them can still be won (the property being: some crate is in the top or bottom row)",
+    "n": 516
+   },
+   "f5cf76c771376e71": {
+    "ok": true,
+    "v": "of the 516 positions reachable, 27 have this property and none of them can still be won (the property being: a crate in the doorway, none on the far dot)",
+    "n": 516
+   },
+   "e0494ba29b357006": {
+    "ok": true,
+    "v": "forbidding the second before the first leaves no solution (89 positions searched)",
+    "n": 89
+   },
+   "eeb86ee20c357368": {
+    "ok": true,
+    "v": "breadth-first search over 338 positions",
+    "n": 338
+   }
+  },
+  "walk": {
+   "sig": "378ce90c7506dce2",
+   "sol": "urrdrrllulldrr",
+   "shortest": 14,
+   "positions": 338
+  }
+ },
+ "1.3": {
+  "steps": {
+   "ae21b03f17cf962f": {
+    "ok": true,
+    "v": "checked on every one of the 15,109 possible moves between the 6,411 reachable positions",
+    "n": 6411
+   },
+   "d24655ca1a5e9e45": {
+    "ok": true,
+    "v": "checked on every one of the 15,109 possible moves between the 6,411 reachable positions",
+    "n": 6411
+   },
+   "83a099087044e983": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (6,411 positions searched)",
+    "n": 6411
+   },
+   "cffc64cdd65c6c30": {
+    "ok": true,
+    "v": "forbidding the second before the first leaves no solution (156 positions searched)",
+    "n": 156
+   },
+   "828ce4b3939be43f": {
+    "ok": true,
+    "v": "of the 6,411 positions reachable, 2,878 have this property and none of them can still be won (the property being: the top crate is anywhere but (2,1), (3,1), (4,1) or the middle column)",
+    "n": 6411
+   },
+   "2082a32a4e227f3c": {
+    "ok": true,
+    "v": "breadth-first search over 6,242 positions",
+    "n": 6242
+   }
+  },
+  "walk": {
+   "sig": "da6b8a5f582d3190",
+   "sol": "ldldldrrluururrdlddduuurrdrdllruullddlluururd",
+   "shortest": 45,
+   "positions": 6242
+  }
  }
 }

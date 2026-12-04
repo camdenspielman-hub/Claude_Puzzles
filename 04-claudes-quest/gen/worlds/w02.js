@@ -8,6 +8,13 @@ const stages = [
       '@$& .o',
       '  #   '] }] },
 
+  { id: '2.1', name: 'One-way ticket', note: 'The way back is not on the map.',
+    rules: LEARN, reset: true, rooms: [{ map: [
+      '   ####',
+      '@$ .###',
+      '###o & ',
+      '####   '] }] },
+
   { id: '2.2', name: 'Leave it as you found it', note: 'The crate is already home. It will not stay there.',
     rules: LEARN, reset: true, rooms: [{ map: [
       '@     ##',
@@ -15,6 +22,15 @@ const stages = [
       ' &### ##',
       '     * o',
       '#####o##'] }] },
+
+  { id: '2.3', name: 'Cold storage', note: 'Every trip east is one way.',
+    rules: LEARN, reset: true, rooms: [{ map: [
+      '##  ####',
+      '##  #   ',
+      '@   # & ',
+      ' ##   & ',
+      ' ##o####',
+      ' $ o.###'] }] },
 ];
 
 const K = {};
@@ -40,6 +56,28 @@ K['2.0'] = {
       check: c => c.fewest((s, a) => a === 'x', 1) },
     { h: 'Ten key presses is the least possible.', p: 'Three to wreck the crate, three for the disk, the restart, three for the crate.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 10, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
+  ],
+};
+
+/* ------------------------------------------------------------------ 2.1 */
+K['2.1'] = {
+  walk: [
+    ['urrdr', 'Leave the crate. Go over it and down onto its dot, the one cell that leads below.'],
+    ['drdrr', 'Down past the ring and round under the disk.'],
+    ['u', 'Up behind it.'],
+    ['ll', 'Push it west twice, onto its ring. The ring was the only way back up: you are shut in.'],
+    ['x', 'Restart. You and the crate go home; the disk stays on its ring.'],
+    ['rr', 'Push the crate onto its dot.'],
+  ],
+  steps: [
+    { h: 'Fill the crate\'s dot first and, short of a restart, the disk is out of reach.', p: 'The crate\'s dot (3,1) is the only cell joining the top of the map to the bottom, and a crate on it can never be pushed off again.',
+      check: c => { const cr = c.kind('crate')[0], dk = c.kind('disk')[0]; const d = c.dead(s => c.is(s, cr, 3, 1) && !c.is(s, dk, 3, 2), true); d.say += ' (the property being: the crate is on its dot and the disk is not on its ring)'; return d; } },
+    { h: 'Pushing the disk onto its ring shuts you in the bottom room.', p: 'The ring is the only way back up, and the disk can only be pushed onto it from the east. With the disk home, no move gets you back to the crate.',
+      check: c => { const cr = c.kind('crate')[0], dk = c.kind('disk')[0]; const d = c.dead(s => c.is(s, dk, 3, 2) && !c.is(s, cr, 3, 1), true); d.say += ' (the property being: the disk is on its ring and the crate is not on its dot)'; return d; } },
+    { h: 'So the restart is the way back.', p: 'It brings you and the crate home and leaves the disk where you put it. Without it the stage cannot be solved; one is enough.',
+      check: c => c.all([c.without((s, a) => a === 'x'), c.fewest((s, a) => a === 'x', 1)]) },
+    { h: '16 key presses is the least possible.', p: 'Ten keys round to the disk and two pushes, the restart, two pushes.',
+      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 16, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
   ],
 };
 
@@ -70,6 +108,36 @@ K['2.2'] = {
       check: c => { const d = c.dead(s => c.kindAt(s, 'disk', 5, 4) && !c.kindAt(s, 'disk', 7, 3)); d.say += ' (the property being: the south ring is filled and the east ring is not)'; return d; } },
     { h: '49 key presses, ending on a restart, is the least possible.', p: 'Two deliveries and two restarts.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 49 && r.path.endsWith('x'), n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
+  ],
+};
+
+/* ------------------------------------------------------------------ 2.3 */
+// Claude is east of the junction (the east side, above the bottom row).
+const east23 = (c, s) => { const [x, y] = c.pos(s, c.kind('claude')[0]); return x >= 4 && y <= 3; };
+K['2.3'] = {
+  walk: [
+    ['rrrdrruurrdd', 'Through the junction (3,3) into the east and round behind the lower disk.'],
+    ['lll', 'Push it west, into the junction. It is the only door, and you are on the wrong side of it.'],
+    ['x', 'Restart. You and the crate go home; the disk stays in the junction.'],
+    ['dddrrr', 'Down the west side and push the crate east along the bottom row, all the way onto its dot. That is the only way past it.'],
+    ['uuu', 'Up under the junction and push the disk north, past the corridor, into the attic.'],
+    ['drruurdrdlll', 'Back east for the other disk: down one, then west into the junction. Shut in again.'],
+    ['x', 'Restart. The crate is back where it started; both disks stay put.'],
+    ['dddrrr', 'The crate goes home again. It has to be home before anything fills the ring on its road.'],
+    ['llluuurrrdd', 'Round to the corridor above the junction and push the second disk down onto the bottom ring.'],
+    ['uuluurddd', 'Up into the attic, over the first disk, and push it down three cells onto the top ring.'],
+  ],
+  steps: [
+    { h: 'A disk pushed into the junction (3,3) shuts you in the east.', p: 'The junction is the only door between east and west, and a disk can only be pushed into it from the east side. Only a restart gets you out.',
+      check: c => { const d = c.dead(s => c.kind('disk').some(i => c.is(s, i, 3, 3)) && east23(c, s), true); d.say += ' (the property being: a disk is in the junction and you are east of it)'; return d; } },
+    { h: 'Both disks have to come through that door, so the stage needs at least two restarts.', p: 'Each disk costs a life; the second restart is followed by a third life that finishes the job.',
+      check: c => c.fewest((s, a) => a === 'x', 2) },
+    { h: 'The bottom ring is on the crate\'s road home: fill it while the crate is away and the stage is lost for good.', p: 'The crate comes back to (1,5) on every restart and can only travel east along the bottom row, through (3,5). A disk is KEEP: once it sits on (3,5), nothing ever moves it out of the crate\'s way.',
+      check: c => { const cr = c.kind('crate')[0]; const d = c.dead(s => c.kind('disk').some(i => c.is(s, i, 3, 5)) && !c.is(s, cr, 4, 5)); d.say += ' (the property being: a disk on the bottom ring, the crate not on its dot; restarts allowed)'; return d; } },
+    { h: 'So the first disk out of the junction goes up, into the attic, and waits.', p: 'It has to clear the junction for the second disk, in the same life. Down, it would block the bottom ring (or sit on the top ring and block the way to the bottom one). Every solution parks a disk at (3,1).',
+      check: c => c.without((s, a, ns) => c.kind('disk').some(i => !c.is(s, i, 3, 1) && c.is(ns, i, 3, 1))) },
+    { h: '64 key presses, with two restarts, is the least possible.', p: 'One life brings the first disk in; the second takes it to the attic and brings the second disk in; the third takes the crate home again, then the second disk to the bottom ring and the first to the top.',
+      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 64 && (r.path.match(/x/g) || []).length === 2, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
   ],
 };
 

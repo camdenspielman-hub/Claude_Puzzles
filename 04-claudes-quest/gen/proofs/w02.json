@@ -73,5 +73,70 @@
    "shortest": 49,
    "positions": 19713
   }
+ },
+ "2.1": {
+  "steps": {
+   "8b515bbfbda4e12a": {
+    "ok": true,
+    "v": "of the 92 positions reachable without restarting, 12 have this property and none of them can still be won without a restart (the property being: the crate is on its dot and the disk is not on its ring)",
+    "n": 92
+   },
+   "59f455692b40bfe3": {
+    "ok": true,
+    "v": "of the 92 positions reachable without restarting, 12 have this property and none of them can still be won without a restart (the property being: the disk is on its ring and the crate is not on its dot)",
+    "n": 92
+   },
+   "1d916993eb3ae06f": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 92 positions finds no solution; allowing only 0 leaves no solution (92 positions searched); allowing 1 is enough",
+    "n": 184
+   },
+   "be14203f3a472b99": {
+    "ok": true,
+    "v": "breadth-first search over 103 positions",
+    "n": 103
+   }
+  },
+  "walk": {
+   "sig": "375827e4a5ad7037",
+   "sol": "urrdrdrdrrullxrr",
+   "shortest": 16,
+   "positions": 103
+  }
+ },
+ "2.3": {
+  "steps": {
+   "7877e5ce06139bec": {
+    "ok": true,
+    "v": "of the 2,181 positions reachable without restarting, 445 have this property and none of them can still be won without a restart (the property being: a disk is in the junction and you are east of it)",
+    "n": 2181
+   },
+   "d41b78e8b715900d": {
+    "ok": true,
+    "v": "allowing only 1 leaves no solution (9,111 positions searched); allowing 2 is enough",
+    "n": 9111
+   },
+   "4b57f04df60b426c": {
+    "ok": true,
+    "v": "of the 10,757 positions reachable, 869 have this property and none of them can still be won (the property being: a disk on the bottom ring, the crate not on its dot; restarts allowed)",
+    "n": 10757
+   },
+   "598df68489c71cf0": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 6,925 positions finds no solution",
+    "n": 6925
+   },
+   "4c59326a8e4523bf": {
+    "ok": true,
+    "v": "breadth-first search over 10,698 positions",
+    "n": 10698
+   }
+  },
+  "walk": {
+   "sig": "6e6ded07e25d9a8e",
+   "sol": "rrrdrruurrddlllxdddrrruuudrruurdrdlllxdddrrrllluuurrrdduuluurddd",
+   "shortest": 64,
+   "positions": 10698
+  }
  }
 }

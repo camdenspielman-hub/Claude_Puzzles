@@ -17,6 +17,25 @@ const stages = [
       '@ .=. @',
       ' $#=#$ ',
       '   =   '] }] },
+
+  { id: '3.2', name: 'Merge conflict', note: 'Two copies of one room, and a one-line diff.',
+    rules: LEARN, reset: true, rooms: [{ map: [
+      '     ',
+      ' & $ ',
+      '.#o@#',
+      '=====',
+      '     ',
+      '  &$ ',
+      '.#o@#'] }] },
+
+  { id: '3.3', name: 'Assigned seating', note: 'Getting one of them to stay seated is the hard part.',
+    rules: CLASSIC, rooms: [{ map: [
+      '# ##@# ',
+      '@.     ',
+      '#### # ',
+      '     # ',
+      ' $     ',
+      ' ### # '], goals: [[1, 0, 'CLAUDE'], [4, 5, 'CLAUDE']] }] },
 ];
 
 const K = {};
@@ -69,6 +88,66 @@ K['3.1'] = {
         return { ok: one.ok && three.ok, n: one.n + three.n, say: 'forbidding keys that move exactly one Claude leaves no solution (' + c.fmt(one.n) + ' positions searched); the same for exactly three (' + c.fmt(three.n) + ')' }; } },
     { h: 'No solution has fewer than eight pushes or 25 key presses.', p: 'Two pushes per crate, and each push has to be set up without undoing the others.',
       check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 25, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
+  ],
+};
+
+/* ------------------------------------------------------------------ 3.2 */
+// The two rooms are the same room, except that the lower disk starts one cell east of the upper one.
+const twins32 = c => [[c.thing(1, 1), c.thing(2, 5)], [c.thing(3, 1), c.thing(3, 5)], [c.thing(3, 2), c.thing(3, 6)]];
+const same32 = (c, s) => twins32(c).every(([a, b]) => { const p = c.pos(s, a), q = c.pos(s, b); return p[0] === q[0] && q[1] === p[1] + 4; });
+K['3.2'] = {
+  walk: [
+    ['ul', 'Up: both Claudes push their crates into the top row of their rooms. Left: the upper Claude walks onto empty floor; the lower one pushes his disk one cell west, into line with the upper disk.'],
+    ['x', 'Restart. Crates and Claudes go home; the disks stay where they are. The two rooms are now identical.'],
+    ['luulldr', 'From here every key does the same thing in both rooms. Round the top to the west of the disk, and push it east, above its ring.'],
+    ['urd', 'Over the top and push it down onto the ring.'],
+    ['urrdlll', 'Round to the east of the crate and push it west, three cells, to the edge.'],
+    ['uld', 'Over the top and push it down onto the dot. Both rooms finish on the same key.'],
+  ],
+  steps: [
+    { h: 'Identical rooms stay identical.', p: 'One keyboard drives both Claudes. If the two rooms match cell for cell, every key does the same thing in both, and afterwards they still match.',
+      check: c => { const r = c.always((s, a, ns) => !same32(c, s) || same32(c, ns)); r.say += ' (the property being: everything in the lower room is exactly four rows below its twin in the upper room)'; return r; } },
+    { h: 'You need to restart, but only once.', p: 'Restart sends the crates and Claudes back to where they started. The disks stay where they are.',
+      check: c => c.all([c.without((s, a) => a === 'x'), c.fewest((s, a) => a === 'x', 1)]) },
+    { h: 'A crate pushed into the top row of its room is lost until you restart.', p: 'Its dot is in a bottom corner, and the only way onto it is a push down from the cell above. Nothing can push a crate down out of the top row.',
+      check: c => { const d = c.dead(s => c.kind('crate').some(i => { const y = c.pos(s, i)[1]; return y === 0 || y === 4; }), true); d.say += ' (the property being: some crate is in the top row of its room)'; return d; } },
+    { h: 'Your last restart has to leave the two rooms identical.', p: 'Before it, push the lower disk one cell west, into line with the upper one. The restart sends everything else home and keeps the disks: the rooms then match, and whatever solves one room solves both.',
+      check: c => c.unreachable((s, f) => c.E.won(c.L, s) && f !== 1, { flags0: 0, flag: (f, s, a, ns) => a === 'x' ? (same32(c, ns) ? 1 : 2) : f }) },
+    { h: '23 key presses is the least possible.', p: 'Two keys to line up the disks, one restart, and twenty to solve one room, which solves both.',
+      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 23, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
+  ],
+};
+
+/* ------------------------------------------------------------------ 3.3 */
+// "Top Claude" starts at the top and ends in the top seat; "left Claude" starts on the left and ends in the bottom seat.
+const seat33 = (c, s, ns, x, y) => c.kind('claude').some(i => !c.is(s, i, x, y) && c.is(ns, i, x, y));
+K['3.3'] = {
+  walk: [
+    ['drrurrdd', 'Both into the corridor. The top Claude reaches the east column first and the board edge holds him while the left one catches up and goes down the shaft into the hall. (The top Claude will end in the top seat, the left one in the bottom seat.)'],
+    ['lllld', 'The left Claude crosses the hall to the west wall and steps down beside the crate. The top Claude bumps a wall, then comes one step down the east column.'],
+    ['rrrr', 'Push the crate east along the bottom of the hall, to the cell beside the east column. The top Claude is at the edge and ignores RIGHT.'],
+    ['dlu', 'Down: the left Claude sits in the bottom seat. Left: the top Claude pushes the crate back one cell, into the shaft above him; the seated one ignores it. Up: he stands and pushes the crate up the shaft, while the other walks into a wall.'],
+    ['ruuu', 'Both right; then the top Claude climbs the east column to the corridor while the other stands under a wall.'],
+    ['ldll', 'The top Claude goes west along the corridor, past the top of the shaft. On the way the left Claude steps back into the bottom seat.'],
+    ['uuuddd', 'The left Claude pushes the crate up the shaft into the corridor, then goes back down into the seat. The top Claude is between two walls and does not move.'],
+    ['llu', 'The top Claude walks onto the dot and up into the top seat; the left one stands up. From now until the crate is on the dot, no DOWN: it would walk the top Claude out.'],
+    ['rruuu', 'The left Claude goes round by the east column to the corridor, east of the crate. The seated Claude ignores all of it.'],
+    ['llll', 'Push the crate west along the corridor and onto the dot, under the seated Claude. The lid is on.'],
+    ['rrdddd', 'Back to the shaft and down it into the bottom seat. On the last DOWN the top Claude pushes against the lid and stays where he is.'],
+  ],
+  steps: [
+    { h: 'The top seat lets go only on DOWN, and the bottom seat can only be entered by DOWN.', p: 'Each seat is walled in on three sides. A Claude in the top seat ignores every other key; a Claude gets into the bottom seat only by stepping down into it. So the key that seats one Claude below normally unseats the one above.',
+      check: c => { const cls = c.kind('claude'); return c.always((s, a, ns) => a === 'd' || cls.every(i => !(c.is(s, i, 1, 0) && !c.is(ns, i, 1, 0)) && !(!c.is(s, i, 4, 5) && c.is(ns, i, 4, 5)))); } },
+    { h: 'The winning key is DOWN, and the crate is already on its dot when it is pressed.', p: 'The dot is right under the top seat, with a wall under the dot. A crate there is a lid: the seated Claude pushes against it, it cannot move, and he stays put while the other steps down into the bottom seat.',
+      check: c => c.always((s, a, ns) => !c.E.won(c.L, ns) || (a === 'd' && c.kindAt(s, 'crate', 1, 1))) },
+    { h: 'The crate goes onto its dot while a Claude is already in the top seat.', p: 'The dot is the only way into the top seat, so once the lid is on nobody gets in. One Claude sits first; the other pushes the crate west along the corridor and under him.',
+      check: c => c.without((s, a, ns) => a === 'l' && c.pushed(s, a, ns).some(i => c.is(ns, i, 1, 1)) && c.kind('claude').some(i => c.is(s, i, 1, 0))) },
+    { h: 'The crate gets up to the corridor by the shaft above the bottom seat.', p: 'Only a push west along the corridor can put it on its dot. The east column also reaches the corridor, but a crate in the east column can never be pushed west: there is no room east of it to push from.',
+      check: c => c.without((s, a, ns) => a === 'u' && c.pushed(s, a, ns).some(i => c.is(ns, i, 4, 1))) },
+    { h: 'The bottom seat is used at least twice.', p: 'Seated there, a Claude ignores LEFT, RIGHT and DOWN: it is the place to hold one Claude still while the other walks. One visit is the last key, and at least one more comes before it. In the shortest solution the first holds one Claude while the other pushes the crate into the shaft above him.',
+      check: c => c.fewest((s, a, ns) => seat33(c, s, ns, 4, 5), 2) },
+    { h: '52 key presses is the least possible.', p: 'Eleven of them push the crate. The rest go on steering two Claudes with one keyboard.',
+      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 52, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions' }; } },
   ],
 };
 

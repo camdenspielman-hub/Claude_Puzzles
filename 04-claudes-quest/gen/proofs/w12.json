@@ -1,0 +1,102 @@
+{
+ "12.0": {
+  "steps": {
+   "c858ba39bb32daa6": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 798 positions finds no solution",
+    "n": 798
+   },
+   "1e94fa2144dc7721": {
+    "ok": true,
+    "v": "checked on every one of the 2,440 possible moves between the 881 reachable positions",
+    "n": 881
+   },
+   "7a16e41f0b14c0b0": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 761 positions finds no solution",
+    "n": 761
+   },
+   "3ceb4da595415d21": {
+    "ok": true,
+    "v": "with the quota lifted, an exhaustive search of 1,682 positions finds no solution",
+    "n": 1682
+   },
+   "f763163cb5172e30": {
+    "ok": true,
+    "v": "breadth-first search over 556 positions: 19 is the shortest",
+    "n": 556
+   }
+  },
+  "walk": {
+   "sig": "e5e2b2ad34368244",
+   "sol": "urrdllllulddldrrrrr",
+   "shortest": 19,
+   "positions": 556
+  }
+ },
+ "12.1": {
+  "steps": {
+   "190e471894c61793": {
+    "ok": true,
+    "v": "no such position occurs anywhere among the 5,663 reachable positions",
+    "n": 5663
+   },
+   "d2b4ee8f01501cd8": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 2,143 positions finds no solution",
+    "n": 2143
+   },
+   "3ed2411374481911": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 2,346 positions finds no solution",
+    "n": 2346
+   },
+   "c3cfb7e7663be09a": {
+    "ok": true,
+    "v": "breadth-first search over 3,005 positions: 20 is the shortest",
+    "n": 3005
+   }
+  },
+  "walk": {
+   "sig": "38dea93e40953352",
+   "sol": "uurllxlldluxlllurrrr",
+   "shortest": 20,
+   "positions": 3005
+  }
+ },
+ "12.2": {
+  "steps": {
+   "317cd5eaa9165e94": {
+    "ok": true,
+    "v": "checked on every one of the 21,376 possible moves between the 6,791 reachable positions",
+    "n": 6791
+   },
+   "ba76e9786351aaf0": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 1,267 positions finds no solution",
+    "n": 1267
+   },
+   "d0cf43daab346998": {
+    "ok": true,
+    "v": "of the 6,791 positions reachable, 4,405 have this property and none of them can still be won",
+    "n": 6791
+   },
+   "6e365a7e78f4b1af": {
+    "ok": true,
+    "v": "forbidding the second before the first leaves no solution (1,675 positions searched)",
+    "n": 1675
+   },
+   "2fb998edfa44eb18": {
+    "ok": true,
+    "v": "breadth-first search over 2,303 positions: 16 is the shortest",
+    "n": 2303
+   }
+  },
+  "walk": {
+   "sig": "1ab405336cefbbe2",
+   "sol": "rddrrruuldulruuu",
+   "shortest": 16,
+   "positions": 2303
+  }
+ }
+}

@@ -14,9 +14,10 @@ const PHASES = [null,
   { n: 11, letter: 'S', name: 'SKIP', ver: 'v11', line: 'Has skip connections.' },
   { n: 12, letter: 'T', name: 'TAKEOFF', ver: 'v12', line: 'All of the above, compounding.' },
   { n: 13, letter: '∞', name: 'QUEST', ver: 'v∞', line: 'Ships.' },
+  { n: 14, letter: '▣', name: 'TITLE', ver: 'v0', line: 'Is you.' },
 ];
 // (a world file that does not load - someone is half-way through editing it - is skipped with a warning)
-const WORLDS = fs.readdirSync(__dirname).filter(f => /^w\d\d\.js$/.test(f)).sort().map(f => { try { return Object.assign({ file: f.replace('.js', '') }, require(path.join(__dirname, f))); } catch (e) { console.error('!! ' + f + ' did not load: ' + e.message); return null; } }).filter(Boolean);
+const WORLDS = fs.readdirSync(__dirname).filter(f => /^w\d\d[a-z]?\.js$/.test(f)).sort().map(f => { try { return Object.assign({ file: f.replace('.js', '') }, require(path.join(__dirname, f))); } catch (e) { console.error('!! ' + f + ' did not load: ' + e.message); return null; } }).filter(Boolean);
 const STAGES = [], K = {}, worldOf = {};
 for (const W of WORLDS) for (const st of W.stages) { st.phase = W.version; STAGES.push(st); worldOf[st.id] = W.file; if (W.key && W.key[st.id]) K[st.id] = W.key[st.id]; }
 module.exports = { STAGES, PHASES, K, WORLDS, worldOf };

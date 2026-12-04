@@ -1,0 +1,57 @@
+{
+ "∞": {
+  "steps": {
+   "8135c97fe955cce0": {
+    "ok": true,
+    "v": "at the start CLAUDE IS YOU is spelled twice and no sentence mentions QUEST",
+    "n": 1
+   },
+   "de333271ec4c654f": {
+    "ok": true,
+    "v": "the three title words never move on any of the 14,319,876 possible moves; and with QUEST IS YOU and QUEST IS PUSH both forbidden there is no solution (3,537,292 positions searched)",
+    "n": 7565208
+   },
+   "4b5ac7295cff6044": {
+    "ok": true,
+    "v": "QUEST IS PUSH can be spelled (in 25 inputs), but with QUEST IS YOU forbidden an exhaustive search of 3,571,686 positions finds no solution",
+    "n": 3571686
+   },
+   "a7bc4e9945a368a9": {
+    "ok": true,
+    "v": "on every one of the 14,319,876 possible moves between the 4,027,916 reachable positions, the three words inside the little room stay where they are and Claude is YOU afterwards",
+    "n": 4027916
+   },
+   "b194a0c7a8fae1ce": {
+    "ok": true,
+    "v": "on every one of the 14,319,876 possible moves: YOU leaves column 6 sideways only from row 1, and while it sits at (6,1) Claude steps onto (7,1) only from (8,1)",
+    "n": 4027916
+   },
+   "f0f33d75dc8d80b6": {
+    "ok": true,
+    "v": "allowing only 0 leaves no solution (590,901 positions searched); allowing 1 is enough",
+    "n": 590901
+   },
+   "a6b386e789a430e1": {
+    "ok": true,
+    "v": "with a single restart allowed the shortest solution is 63 inputs (2,597,777 positions searched)",
+    "n": 2597777
+   },
+   "4e7a7a9c6b552030": {
+    "ok": true,
+    "v": "replayed on the engine: after the second restart, DOWN DOWN without the step west drops Claude out of the bottom of the room and into the corridor beneath it; and forbidding keys that move the room while a wall holds Claude still inside it leaves no solution (3,957,896 positions searched)",
+    "n": 3957896
+   },
+   "e6e6303b752aaaca": {
+    "ok": true,
+    "v": "breadth-first search over 1,356,679 positions",
+    "n": 1356679
+   }
+  },
+  "walk": {
+   "sig": "0d2f26ff2d899220",
+   "sol": "dduullldllddrrudruulldluudrrulxdduullldluxdldddrru",
+   "shortest": 50,
+   "positions": 1356679
+  }
+ }
+}

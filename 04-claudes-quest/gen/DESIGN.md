@@ -281,3 +281,74 @@ starting points: replace one with a better idea freely, as long as the stage is 
 - Report back, per stage: the one-sentence catch, the map, shortest length, positions searched, which events are
   NEEDED, and anything you are unsure about (an alternative solution of a different shape, a weak step in the key, a
   suspected engine bug).
+
+## 8. World 12 — TAKEOFF (files `w12.js`: 12.0–12.3, `w12b.js`: 12.4)
+
+“All of the above, compounding.” No new rule. Every stage here must turn on a consequence that needs **at least
+three rule sets at once** and that no earlier stage could have had. The eleven rule sets are:
+
+1 CLASSIC (shoving crates) · 2 LEARN (restart + KEEP) · 3 AGENTS (several Claudes) · 4 UPDATE (rules as words) ·
+5 DESCEND (rooms in crates) · 6 EVALS (plates and gates) · 7 SLIP · 8 QUOTA · 9 UNSUPERVISED (AUTO, bots, wait) ·
+10 ERASE (voids) · 11 SKIP (wrap)
+
+- **12.0** three at once, readable in a minute. e.g. a bot shoves a gliding crate across a wrapped edge.
+- **12.1** four. e.g. a KEEP room-crate with a quota: restart brings back everything but where the room is — and
+  the shoves it has left.
+- **12.2** five, with words: the rule you edit changes what a bot, a void or a plate does.
+- **12.3** hard, six or more. 60–110 inputs with a structure you can state.
+- **12.4** (own file, `w12b.js`) the finale: **all eleven rule sets, each one load-bearing.** Its key must end with
+  a step “Every rule set is load-bearing” whose check is `c.all([...])` of eleven results, one per rule set:
+  1 `c.without(c.on('push'))` · 2 `c.fewest((s, a) => a === 'x', 1)` and `c.without(c.on('kept'))` ·
+  3 a `c.variant` with every Claude but the first removed is unsolvable (`!v.shortest().solved`) ·
+  4 `c.without(c.on('rule'))` · 5 `c.without(c.on('door'))` · 6 `c.without(c.on('toggle'))` ·
+  7 `c.without(c.on('slide'))` · 8 `c.without(c.on('denied'))`, or else a `c.variant` with the quotas lifted is
+  solvable in strictly fewer inputs *and* the shortest real solution leaves some quota at 0 ·
+  9 `c.without(c.on('bot', 'botpush'))` · 10 `c.without(c.on('erase'))` · 11 `c.without(c.on('seam'))`.
+  It should feel like a finale — the biggest room in the game is fine (up to 13×9 outside, inner rooms ≤ 5×5) — but
+  it must still be a puzzle with a statable plan, not a gauntlet of eleven separate locks in a row. Aim for 80–160
+  inputs and at most ~3,000,000 positions (run the big searches with `node --max-old-space-size=6000`).
+  The earlier, smaller TAKEOFF stages are the place to try pairs and triples; reuse what worked.
+
+## 9. The title screen — version 14 (files `w14.js`: 0.1–0.3, `w15.js`: 0.4–0.5)
+
+These are the secret stages, reached only by finishing the hidden layer of the game. They are the hardest and
+strangest stages in it. **In all of them you are not Claude. You are the game**: a room-crate with the noun QUEST.
+
+Common to every one:
+- `rules` contains `['QUEST', 'YOU']`, and the stage has `roomNoun: { 1: 'QUEST' }`: the crate drawn as `1` on the
+  map is you, and room 1 (≤ 5×5, doors as you like, `label: 'CLAUDE’S QUEST'`) is your inside.
+- You are solid and you shove PUSH things like any mover — but you are also a room. Things *shoved at* your door
+  by something else go inside you; things that walk (YOU or AUTO) into your door when you cannot get out of the way
+  go inside you; whatever is inside you travels with you and can leave by your doors. A plate inside you is a plate.
+- The first `@` on the map is Claude. He is whatever the rules make him: with no CLAUDE rule he is a ghost;
+  CLAUDE IS PUSH makes him cargo; CLAUDE IS AUTO makes him walk by himself; CLAUDE IS YOU makes him move with you.
+  Typed targets are useful: `goals: [[x, y, 'CLAUDE']]` (a seat for Claude), `'QUEST'` (a place for you), `'BOX'`.
+- Everything from versions 1–11 is available, plus one more property: **ANTI** (word tile `N`). A YOU thing that is
+  also ANTI moves the opposite way to the input. And the nouns TEXT (`T`: every word tile) and QUEST (`Q`: you).
+- Limits and tools as before. These should be hard: deep catches, 40–120 inputs, never tedium. Every one needs a
+  full key. Version 14 stages may use `reset`, quotas, wrap — anything.
+
+Each stage is a menu entry of the title screen and should live up to its name:
+
+- **0.1 CONTINUE** — the inversion, introduced. You are the box; Claude is the thing to be delivered to a seat.
+  Suggested: CLAUDE IS AUTO — he walks back and forth by himself; catch him in your doorway, carry him, and let him
+  walk out where you want him; he only stays put if you wall him in. Or CLAUDE IS PUSH with a quota, so he has to
+  ride inside you. One clean catch about being a container.
+- **0.2 LOAD GAME** — restarts as save-scumming. `reset: true`. You, or what is inside you, are KEEP (by a fixed
+  rule or by a sentence you edit between restarts), so a restart reloads the world around a game that remembers.
+  Needs several restarts, each for a reason (prove the count with `c.fewest`).
+- **0.3 OPTIONS** — the level is a settings screen: its rules are all on the floor as a table of sentences, and the
+  way through is to change settings in the right order (walls as things — include a `W` — are a good setting to
+  have). INVERT CONTROLS is a setting: QUEST IS ANTI, or CLAUDE IS YOU together with CLAUDE IS ANTI so that Claude
+  mirrors you.
+- **0.4 CREDITS** — the credits roll: TEXT IS AUTO. Every word tile walks by itself (give each a start direction
+  with `face: [[x, y, 'u']]`); sentences assemble and fall apart on a timetable; a blocked word turns round. You can
+  wait (`w`), get in a word’s way, or shove one out of step. The rule you need exists only while its three words
+  are passing each other.
+- **0.5 QUIT** — to finish, stop being there. The stage cannot be won while you are in it: erase yourself (a void,
+  or a rule you write) at the right moment and the AUTO things left behind complete it while you press wait.
+  Arrange that everything they need has been set up first — and prove that no solution ends with you still on the
+  board (`c.neverEnds`).
+
+In the game the sentence QUEST IS YOU is inherited from the title screen itself, so do not rely on breaking it:
+keep it as a fixed rule.

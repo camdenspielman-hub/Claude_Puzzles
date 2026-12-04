@@ -1,25 +1,28 @@
 // Proves the deduction key and writes it out.
 //   node gen/verify.js              prove every stage, then write src/key.js, DEDUCTION_KEY.md, SOLUTION.md
-//   node gen/verify.js 2.1 6.0      prove only those stages (results are remembered in gen/proofs.json)
+//   node gen/verify.js 2.1 w06      prove only those stages / worlds (results are remembered in gen/proofs/<world>.json); writes no documents
 //   node gen/verify.js --trace 5.1  also print what each leg of the walkthrough actually does
 //   node gen/verify.js --write      write the documents from remembered proofs (refuses if any is stale or failed)
 // A step is "proved" when its machine check — an exhaustive search of the stage's state graph on the game's
 // own engine — comes back true. If any check fails, nothing is written.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const E = require('../src/engine.js'); const { STAGES, PHASES } = require('../src/levels.js');
-const { ctx, fmt } = require('./prove.js'); const K = require('./deductions.js');
+const E = require('../src/engine.js'); const { STAGES, PHASES, K, worldOf } = require('./worlds/index.js');
+const { ctx, fmt } = require('./prove.js');
 
 const args = process.argv.slice(2), TRACE = args.includes('--trace'), WRITE_ONLY = args.includes('--write');
 const ids = args.filter(a => !a.startsWith('--'));
-const CACHE = path.join(__dirname, 'proofs.json');
-const cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, 'utf8')) : {};
-// a proof is remembered per step, keyed by the stage definition and the source of the check itself
+const want = st => !ids.length || ids.includes(st.id) || ids.includes(worldOf[st.id]);
+// A proof is remembered per step, keyed by the engine's source, the stage definition and the source of the check itself.
+// One cache file per world, so several worlds can be proved at the same time.
 const sha = t => crypto.createHash('sha1').update(t).digest('hex').slice(0, 16);
-const stepSig = (st, step) => sha(JSON.stringify(st) + '|' + step.check);
-const walkSig = st => sha(JSON.stringify(st) + '|' + JSON.stringify(K[st.id].walk.map(w => w[0])));
-for (const st of STAGES) {            // old layout (a list per stage) -> new layout (a table per stage)
-  const e = cache[st.id]; if (e && Array.isArray(e.steps)) { const t = {}; if (e.steps.length === K[st.id].steps.length) e.steps.forEach((r, i) => { t[stepSig(st, K[st.id].steps[i])] = r; }); cache[st.id] = { steps: t, walk: e.walkOk ? { sig: walkSig(st), sol: e.sol, shortest: e.shortest, positions: e.positions } : null }; }
-}
+const ENGINE = sha(fs.readFileSync(path.join(__dirname, '../src/engine.js'), 'utf8'));
+const cacheFile = w => path.join(__dirname, 'proofs', w + '.json');
+const caches = {};
+const cacheOf = st => { const w = worldOf[st.id]; if (!caches[w]) caches[w] = fs.existsSync(cacheFile(w)) ? JSON.parse(fs.readFileSync(cacheFile(w), 'utf8')) : {}; return caches[w]; };
+const save = st => { const w = worldOf[st.id]; fs.writeFileSync(cacheFile(w), JSON.stringify(caches[w], null, 1)); };
+const bare = st => { const t = Object.assign({}, st); delete t.name; delete t.note; delete t.phase; return JSON.stringify(t); };
+const stepSig = (st, step) => sha(ENGINE + bare(st) + '|' + step.check);
+const walkSig = st => sha(ENGINE + bare(st) + '|' + JSON.stringify(K[st.id].walk.map(w => w[0])));
 const FORCE = args.includes('--force');
 
 function legs(st, c) {
@@ -43,7 +46,7 @@ function legs(st, c) {
 
 function prove(st) {
   const k = K[st.id]; if (!k) throw new Error('no key for ' + st.id);
-  const entry = cache[st.id] && cache[st.id].steps && !Array.isArray(cache[st.id].steps) ? cache[st.id] : (cache[st.id] = { steps: {}, walk: null });
+  const cache = cacheOf(st), entry = cache[st.id] || (cache[st.id] = { steps: {}, walk: null });
   const c = ctx(st), t0 = Date.now(); let ok = true;
   const sol = k.walk.map(w => w[0]).join('');
   console.log('\n== ' + st.id + '  ' + st.name + '   ' + sol.toUpperCase() + '  (' + sol.length + ')');
@@ -64,14 +67,14 @@ function prove(st) {
     if (!good) ok = false;
     console.log('   ' + (good ? 'ok  ' : 'FAIL') + ' ' + (i + 1) + '. ' + step.h + '\n        ' + (r && r.say) + '  [' + ((Date.now() - t) / 1000).toFixed(1) + 's]' + (good ? '' : '\n        ' + JSON.stringify(Object.assign({}, r, { firstBad: undefined, parts: r && r.parts && r.parts.map(p => p.ok + ':' + p.say), path: r && r.path }))));
     if (!good && r && r.firstBad) { const b = r.firstBad; console.log('        counter-example: ' + b.a + '  ' + Array.from(b.s).map(x => c.xy(x).join(',')).join(' | ') + '  ->  ' + Array.from(b.ns).map(x => c.xy(x).join(',')).join(' | ')); }
-    entry.steps = Object.assign({}, entry.steps, keep); fs.writeFileSync(CACHE, JSON.stringify(cache, null, 1));
+    entry.steps = Object.assign({}, entry.steps, keep); save(st);
   });
   entry.steps = keep;
   console.log('   ' + (ok ? 'PROVED' : 'NOT PROVED') + ' in ' + ((Date.now() - t0) / 1000).toFixed(1) + 's');
 }
 // the remembered proof of a stage, or null if any part is missing, failed, or out of date
 function proofOf(st) {
-  const e = cache[st.id], k = K[st.id]; if (!e || !e.walk || e.walk.sig !== walkSig(st) || Array.isArray(e.steps)) return null;
+  const e = cacheOf(st)[st.id], k = K[st.id]; if (!k || !e || !e.walk || e.walk.sig !== walkSig(st)) return null;
   const steps = k.steps.map(s => e.steps[stepSig(st, s)]); if (steps.some(r => !r || !r.ok)) return null;
   return { sol: e.walk.sol, positions: e.walk.positions, steps };
 }
@@ -139,10 +142,12 @@ function documents(proofs) {
 }
 
 /* ---------------------------------------------------------------- main */
-if (!WRITE_ONLY) {
-  for (const st of STAGES) { if (ids.length && !ids.includes(st.id)) continue; prove(st); fs.writeFileSync(CACHE, JSON.stringify(cache, null, 1)); }
-} else fs.writeFileSync(CACHE, JSON.stringify(cache, null, 1));
-const proofs = {}, bad = [];
-for (const st of STAGES) { const p = proofOf(st); if (p) proofs[st.id] = p; else bad.push(st.id); }
-if (bad.length) { console.log('\nNOT WRITTEN — unproved, failed or out of date: ' + bad.join(', ')); process.exitCode = 1; }
-else documents(proofs);
+let failed = false;
+if (!WRITE_ONLY) for (const st of STAGES) { if (!want(st)) continue; if (!K[st.id]) { console.log('\n== ' + st.id + '  ' + st.name + '   NO KEY YET'); failed = true; continue; } prove(st); save(st); if (!proofOf(st)) failed = true; }
+if (ids.length && !WRITE_ONLY) { console.log(failed ? '\nNOT ALL PROVED' : '\nall proved'); process.exitCode = failed ? 1 : 0; }
+else {
+  const proofs = {}, bad = [];
+  for (const st of STAGES) { const p = proofOf(st); if (p) proofs[st.id] = p; else bad.push(st.id); }
+  if (bad.length) { console.log('\nNOT WRITTEN — unproved, failed or out of date: ' + bad.join(', ')); process.exitCode = 1; }
+  else documents(proofs);
+}

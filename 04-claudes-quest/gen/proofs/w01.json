@@ -1,0 +1,67 @@
+{
+ "1.0": {
+  "steps": {
+   "e7212440604d8aed": {
+    "ok": true,
+    "v": "checked on every one of the 8 possible moves between the 6 reachable positions",
+    "n": 6
+   },
+   "aa4c0744bd850397": {
+    "ok": true,
+    "v": "breadth-first search: the shortest solution is RRR and nothing shorter exists",
+    "n": 5
+   }
+  },
+  "walk": {
+   "sig": "0ca014e55e082772",
+   "sol": "rrr",
+   "shortest": 3,
+   "positions": 5
+  }
+ },
+ "1.2": {
+  "steps": {
+   "94d5149ef9a9167a": {
+    "ok": true,
+    "v": "checked on every one of the 131,064 possible moves between the 52,252 reachable positions",
+    "n": 52252
+   },
+   "0d6f9a766e71df88": {
+    "ok": true,
+    "v": "of the 52,252 positions reachable, 49,752 have this property and none of them can still be won (the property being: some crate is anywhere except row 1 between columns 1 and 5, the shaft, (5,2) or (5,3))",
+    "n": 52252
+   },
+   "07b1aa1346c9cb79": {
+    "ok": true,
+    "v": "from the start, walking without pushing reaches 10 positions, and the only pushes any of them offers are that crate down or that crate up",
+    "n": 10
+   },
+   "57df73f2b34c04c1": {
+    "ok": true,
+    "v": "no such position occurs anywhere among the 52,631 reachable positions",
+    "n": 52631
+   },
+   "b693d31daca49261": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 11,560 positions finds no solution",
+    "n": 11560
+   },
+   "5bf28e8feb20fd7a": {
+    "ok": true,
+    "v": "allowing only 2 leaves no solution (86,261 positions searched); allowing 3 is enough",
+    "n": 86261
+   },
+   "6d726016ae84088e": {
+    "ok": true,
+    "v": "breadth-first search over 40,881 positions: no solution shorter than 48 inputs",
+    "n": 40881
+   }
+  },
+  "walk": {
+   "sig": "74f357d0189dfe9b",
+   "sol": "rdlllulldrdduurrrurrdllllulddurrrrrddlurulllluld",
+   "shortest": 48,
+   "positions": 40881
+  }
+ }
+}

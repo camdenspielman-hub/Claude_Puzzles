@@ -1,0 +1,112 @@
+{
+ "5.0": {
+  "steps": {
+   "ca6ab47a7a7da66b": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 30,744 positions finds no solution",
+    "n": 30744
+   },
+   "3d591c096682216a": {
+    "ok": true,
+    "v": "checked on every one of the 300,176 possible moves between the 94,262 reachable positions",
+    "n": 94262
+   },
+   "768a1146a5cd2edf": {
+    "ok": true,
+    "v": "of the 94,262 positions reachable, 13,390 have this property and none of them can still be won",
+    "n": 94262
+   },
+   "dac7a2b241068d50": {
+    "ok": true,
+    "v": "breadth-first search over 44,675 positions",
+    "n": 44675
+   }
+  },
+  "walk": {
+   "sig": "ae0b5a140911b241",
+   "sol": "rrrrrrrllllurddururddldl",
+   "shortest": 24,
+   "positions": 44675
+  }
+ },
+ "5.1": {
+  "steps": {
+   "7cc489b717382549": {
+    "ok": true,
+    "v": "of the 4,641 positions reachable, 1,342 have this property and none of them can still be won",
+    "n": 4641
+   },
+   "cfd91e6b3661c878": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 1,465 positions finds no solution",
+    "n": 1465
+   },
+   "2b188df64e26bcc7": {
+    "ok": true,
+    "v": "with the outside Claude kept off the two westmost cells of the corridor, an exhaustive search of 1,313 positions finds no solution",
+    "n": 1313
+   },
+   "ce0caeb70b72f931": {
+    "ok": true,
+    "v": "forbidding a Claude from entering the west door while the other stands in the pocket leaves no solution (1,642 positions searched); the same if the entry may not shove the crate off the doorstep (1,029)",
+    "n": 2671
+   },
+   "bc8a83c6a0991a9c": {
+    "ok": true,
+    "v": "forbidding the first westward push of the room while the other Claude is inside it leaves no solution (1,668 positions searched); and on every possible move, a Claude on the west doorstep when the room is pushed west ends up outside it (unless the cell he would step onto is taken, or is the end of the corridor)",
+    "n": 1668
+   },
+   "de11a60010964005": {
+    "ok": true,
+    "v": "breadth-first search over 1,839 positions: 17 is the shortest; every solution pushes the crate up from (2,1) onto its dot; and the shortest solution that ends with a Claude outside the room takes 18",
+    "n": 6156
+   }
+  },
+  "walk": {
+   "sig": "3baf7c3832a7c761",
+   "sol": "lllrdrrrullllldru",
+   "shortest": 17,
+   "positions": 1839
+  }
+ },
+ "5.4": {
+  "steps": {
+   "8ac6d56601838a9b": {
+    "ok": true,
+    "v": "checked on every one of the 213,520 possible moves between the 76,933 reachable positions",
+    "n": 76933
+   },
+   "41e8e1057eb92f0d": {
+    "ok": true,
+    "v": "keeping Claude out of either pocket leaves no solution (49,504 and 49,504 positions searched)",
+    "n": 99008
+   },
+   "66196b2dd94471a1": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (76,933 positions searched)",
+    "n": 76933
+   },
+   "4794d375e7fcceee": {
+    "ok": true,
+    "v": "on every one of the 213,520 possible moves, Claude goes in only when the room has bedrock or a crate behind it; none of the 22,512 reachable positions with the room against the west bedrock can still be won; and forbidding the east entry with a crate as the pin leaves no solution (61,046 positions searched)",
+    "n": 137979
+   },
+   "89c1c637dcc0316a": {
+    "ok": true,
+    "v": "on every possible move a room that is on its dot stays there; and of the 76,933 positions reachable, 5,211 have this property and none of them can still be won (the property being: the room is on its dot and the east dot is still empty)",
+    "n": 76933
+   },
+   "4cc3d60e2c9e2281": {
+    "ok": true,
+    "v": "breadth-first search over 67,339 positions",
+    "n": 67339
+   }
+  },
+  "walk": {
+   "sig": "ee0fd8b454fc1f11",
+   "sol": "dllurluurdduurrdluldrrdlulldrurdrdlrullldrrrdruu",
+   "shortest": 48,
+   "positions": 67339
+  }
+ }
+}

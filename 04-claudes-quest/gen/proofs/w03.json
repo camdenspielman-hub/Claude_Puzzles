@@ -1,0 +1,62 @@
+{
+ "3.0": {
+  "steps": {
+   "bfe5b66a2fdad389": {
+    "ok": true,
+    "v": "checked on every one of the 5,362 possible moves between the 1,757 reachable positions",
+    "n": 1757
+   },
+   "8119c4e88af13557": {
+    "ok": true,
+    "v": "the shortest solution contains exactly four pushes: up and left in one room, up and right in the other",
+    "n": 521
+   },
+   "7da002aee2eb97ac": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 3 positions finds no solution",
+    "n": 3
+   },
+   "af63111d42664116": {
+    "ok": true,
+    "v": "breadth-first search over 521 positions",
+    "n": 521
+   }
+  },
+  "walk": {
+   "sig": "04db5174cc8585c4",
+   "sol": "lurdruul",
+   "shortest": 8,
+   "positions": 521
+  }
+ },
+ "3.1": {
+  "steps": {
+   "cc62923a55e20fe5": {
+    "ok": true,
+    "v": "for each crate, forbidding that first push leaves no solution (246,784 positions searched in four runs)",
+    "n": 246784
+   },
+   "ef1de11599a6224b": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 1 positions finds no solution",
+    "n": 1
+   },
+   "e7bef314ccf0d06e": {
+    "ok": true,
+    "v": "forbidding keys that move exactly one Claude leaves no solution (63,874 positions searched); the same for exactly three (7,361)",
+    "n": 71235
+   },
+   "27615c6f321fd31a": {
+    "ok": true,
+    "v": "breadth-first search over 87,593 positions",
+    "n": 87593
+   }
+  },
+  "walk": {
+   "sig": "cd26ef2e65c23848",
+   "sol": "llurrurdululddrurddluurul",
+   "shortest": 25,
+   "positions": 87593
+  }
+ }
+}

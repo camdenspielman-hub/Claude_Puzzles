@@ -1,0 +1,132 @@
+{
+ "4.0": {
+  "steps": {
+   "e912769beb5a859e": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 20 positions finds no solution",
+    "n": 20
+   },
+   "2836c99152bc4094": {
+    "ok": true,
+    "v": "the stage is solvable moving only WALL, only IS, or only STOP (three searches)",
+    "n": 756
+   },
+   "c13355d864f7bfd2": {
+    "ok": true,
+    "v": "breadth-first search over 4,913 positions",
+    "n": 4913
+   }
+  },
+  "walk": {
+   "sig": "f5eb71f21ba09dcd",
+   "sol": "ddrrduuurrrrurdd",
+   "shortest": 16,
+   "positions": 4913
+  }
+ },
+ "4.1": {
+  "steps": {
+   "eac08fb20c8497ff": {
+    "ok": true,
+    "v": "checked on every one of the 474 possible moves between the 136 reachable positions",
+    "n": 136
+   },
+   "957e90232692adfe": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 1 positions finds no solution",
+    "n": 1
+   },
+   "35c012026c8ff4c1": {
+    "ok": true,
+    "v": "checked on every one of the 474 possible moves between the 136 reachable positions",
+    "n": 136
+   },
+   "900c66c9eeb2e284": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 14 positions finds no solution",
+    "n": 14
+   },
+   "b190aabbecd5a320": {
+    "ok": true,
+    "v": "breadth-first search over 134 positions",
+    "n": 134
+   }
+  },
+  "walk": {
+   "sig": "65ec6de0f2c88419",
+   "sol": "durrdrllddruuu",
+   "shortest": 14,
+   "positions": 134
+  }
+ },
+ "4.2": {
+  "steps": {
+   "0985697904d3c22f": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 33 positions finds no solution",
+    "n": 33
+   },
+   "cf556cc9ba7d7f4e": {
+    "ok": true,
+    "v": "no winning position of that kind is reachable (17,367 positions searched)",
+    "n": 17367
+   },
+   "c16f56f54ae63782": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 590 positions finds no solution",
+    "n": 590
+   },
+   "df15220c10b9323a": {
+    "ok": true,
+    "v": "forbidding a wake-up with a crate on the hook dot (7,4) or the cell beside it (8,4) leaves no solution (15,615 positions searched); and on every possible move, nothing Claude pushes arrives on (8,4)",
+    "n": 15615
+   },
+   "34d48900cbe10e4a": {
+    "ok": true,
+    "v": "breadth-first search over 10,094 positions",
+    "n": 10094
+   }
+  },
+  "walk": {
+   "sig": "429b23e60c72b5b9",
+   "sol": "durrruurddurrrrddddlludrddllurrr",
+   "shortest": 32,
+   "positions": 10094
+  }
+ },
+ "4.3": {
+  "steps": {
+   "9d7cdab5bef91c9f": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 298,770 positions finds no solution",
+    "n": 298770
+   },
+   "db1763ee281956c2": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 298,770 positions finds no solution",
+    "n": 298770
+   },
+   "f67e7c03253a5033": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 298,770 positions finds no solution",
+    "n": 298770
+   },
+   "46a21dd04d67ca0b": {
+    "ok": true,
+    "v": "walk one step further west in the solution, onto the lower crate's starting cell (3,4), and the engine refuses the restart; and across all 1,560,960 reachable positions no restart ever leaves Claude sharing a cell with a crate",
+    "n": 1560960
+   },
+   "1044cc65c4d8f505": {
+    "ok": true,
+    "v": "breadth-first search over 82,924 positions",
+    "n": 381694
+   }
+  },
+  "walk": {
+   "sig": "bc8dc5336f906feb",
+   "sol": "urrrrrrrudrddllllxllrrrrrruullllll",
+   "shortest": 34,
+   "positions": 82924
+  }
+ }
+}

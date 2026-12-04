@@ -1,0 +1,77 @@
+{
+ "2.0": {
+  "steps": {
+   "c67770faf2b25871": {
+    "ok": true,
+    "v": "on the engine, RIGHT from the starting position changes nothing",
+    "n": 1
+   },
+   "b28a7d34cdf0c641": {
+    "ok": true,
+    "v": "from the start the only pushes on offer are the crate up and the crate down; and of the 359 positions reachable without restarting, 354 have this property and none of them can still be won without a restart (the property being: the crate is in a corner of the left room)",
+    "n": 359
+   },
+   "163541e61fd0f12c": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 359 positions finds no solution",
+    "n": 359
+   },
+   "ee1823e1e8f82e56": {
+    "ok": true,
+    "v": "allowing only 0 leaves no solution (359 positions searched); allowing 1 is enough",
+    "n": 359
+   },
+   "d085797ed3a94406": {
+    "ok": true,
+    "v": "breadth-first search over 160 positions",
+    "n": 160
+   }
+  },
+  "walk": {
+   "sig": "0c16ddc5055bad8e",
+   "sol": "urdrrrxrrr",
+   "shortest": 10,
+   "positions": 160
+  }
+ },
+ "2.2": {
+  "steps": {
+   "a123bc1427c34df7": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 3,250 positions finds no solution",
+    "n": 3250
+   },
+   "d168a0cb78d5b9e3": {
+    "ok": true,
+    "v": "no winning position can be reached by any key other than restart (20,068 positions searched)",
+    "n": 20068
+   },
+   "15ab767792b5bd8c": {
+    "ok": true,
+    "v": "allowing only 1 leaves no solution (38,055 positions searched); allowing 2 is enough",
+    "n": 38055
+   },
+   "dd42ed95c69d010d": {
+    "ok": true,
+    "v": "checked on every one of the 67,716 possible moves between the 19,839 reachable positions",
+    "n": 19839
+   },
+   "6bdb7aed692c0b71": {
+    "ok": true,
+    "v": "of the 19,839 positions reachable, 1,274 have this property and none of them can still be won (the property being: the south ring is filled and the east ring is not)",
+    "n": 19839
+   },
+   "8194a52143d39112": {
+    "ok": true,
+    "v": "breadth-first search over 19,713 positions",
+    "n": 19713
+   }
+  },
+  "walk": {
+   "sig": "e7d5b3e38f56e50c",
+   "sol": "drrrurrddduuulldlldldrrrrrrxdddrrrrruuulldrurdddx",
+   "shortest": 49,
+   "positions": 19713
+  }
+ }
+}

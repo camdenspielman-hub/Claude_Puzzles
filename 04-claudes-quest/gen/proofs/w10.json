@@ -31,32 +31,42 @@
  },
  "10.1": {
   "steps": {
-   "1d98025c880c6a47": {
+   "4e7ae6a0e56884ad": {
     "ok": true,
-    "v": "of the 4,177 positions reachable, 167 have this property and none of them can still be won",
-    "n": 4177
+    "v": "of the 16,356 positions reachable, 14,322 have this property and none of them can still be won",
+    "n": 16356
    },
-   "fb5278c94d1f5862": {
+   "eb3080a9fe1f850e": {
     "ok": true,
-    "v": "no winning position of that kind is reachable (4,177 positions searched)",
-    "n": 4177
+    "v": "no such position occurs anywhere among the 16,356 reachable positions",
+    "n": 16356
    },
-   "d036f09c86dc6ea4": {
+   "d922f133a6c61496": {
     "ok": true,
-    "v": "no winning position of that kind is reachable (4,177 positions searched)",
-    "n": 4177
+    "v": "deleting every move that erases one of the pair leaves no solution, and so does deleting their steps into the foot of the shaft while the hole is open; every reachable position with a crate in the shaft is lost",
+    "n": 45397
    },
-   "90f0737616a4a254": {
+   "2565c37289a53a64": {
     "ok": true,
-    "v": "breadth-first search over 2,356 positions: the shortest solution is 15 inputs",
-    "n": 2356
+    "v": "with that removed, an exhaustive search of 14,380 positions finds no solution",
+    "n": 14380
+   },
+   "9d9b80a75c2d4af8": {
+    "ok": true,
+    "v": "no reachable position has the top dot filled while the hole is open; every reachable position with the bottom dot filled while the hole is open is lost; and once that has happened, the pair never again stand just west of the stub",
+    "n": 50244
+   },
+   "1381d01b86d58191": {
+    "ok": true,
+    "v": "every reachable position with the lower crate under the empty pocket is lost; breadth-first search over 10,446 positions: the shortest solution is 21 inputs",
+    "n": 26802
    }
   },
   "walk": {
-   "sig": "29d2fcff58d72732",
-   "sol": "rurddllluurdldr",
-   "shortest": 15,
-   "positions": 2356
+   "sig": "06b3ed4fbf0607f6",
+   "sol": "dldrluuulldrrddurrurd",
+   "shortest": 21,
+   "positions": 10446
   }
  },
  "10.2": {

@@ -66,32 +66,32 @@
  },
  "11.2": {
   "steps": {
-   "81b9f6076e5e91b6": {
+   "cd6266ecc60ce4a9": {
     "ok": true,
-    "v": "with that removed, an exhaustive search of 712,457 positions finds no solution",
-    "n": 712457
+    "v": "with that removed, an exhaustive search of 1,170 positions finds no solution",
+    "n": 1170
    },
-   "8a9ebeb0ee832df1": {
+   "83dd49ff43ee5290": {
     "ok": true,
-    "v": "of the 941,446 positions reachable, 239,074 have this property and none of them can still be won",
-    "n": 941446
+    "v": "checked on every one of the 56,436 possible moves between the 14,310 reachable positions",
+    "n": 14310
    },
-   "edbcb43cfa24c8db": {
+   "b41355aadf25830c": {
     "ok": true,
-    "v": "with that removed the stage is still solvable (24 inputs)",
-    "n": 5247
+    "v": "checked on every one of the 56,436 possible moves between the 14,310 reachable positions; allowing only 2 leaves no solution (9,630 positions searched); allowing 3 is enough",
+    "n": 23940
    },
-   "42d7c07985d28c3d": {
+   "b6e556f86de1f107": {
     "ok": true,
-    "v": "breadth-first search over 13,269 positions",
-    "n": 13269
+    "v": "breadth-first search over 8,410 positions",
+    "n": 8410
    }
   },
   "walk": {
-   "sig": "1fb8d3f95e8512bb",
-   "sol": "wludlludwwwwllllludrrruw",
-   "shortest": 24,
-   "positions": 13269
+   "sig": "e0dc0cb9016a08bb",
+   "sol": "urdldrdrurddrudldulru",
+   "shortest": 21,
+   "positions": 8410
   }
  },
  "11.3": {
@@ -126,32 +126,77 @@
  },
  "11.4": {
   "steps": {
-   "f3b76f6ffc21fd96": {
+   "a0ae05a56df5bd27": {
     "ok": true,
-    "v": "with that removed, an exhaustive search of 1,170 positions finds no solution",
-    "n": 1170
+    "v": "with that removed, an exhaustive search of 712,457 positions finds no solution",
+    "n": 712457
    },
-   "f21375ae5c9f0c2b": {
+   "9ba56fccf36fac68": {
     "ok": true,
-    "v": "checked on every one of the 56,436 possible moves between the 14,310 reachable positions",
-    "n": 14310
+    "v": "of the 941,446 positions reachable, 239,074 have this property and none of them can still be won",
+    "n": 941446
    },
-   "25e0901597e243aa": {
+   "f3724f0b8903c76a": {
     "ok": true,
-    "v": "checked on every one of the 56,436 possible moves between the 14,310 reachable positions; allowing only 2 leaves no solution (9,630 positions searched); allowing 3 is enough",
-    "n": 23940
+    "v": "with that removed the stage is still solvable (24 inputs)",
+    "n": 5247
    },
-   "a0106d7283816dee": {
+   "ec4dec8227b3d9e3": {
     "ok": true,
-    "v": "breadth-first search over 8,410 positions",
-    "n": 8410
+    "v": "breadth-first search over 13,269 positions",
+    "n": 13269
    }
   },
   "walk": {
-   "sig": "fb91e8e0fac9ce73",
-   "sol": "urdldrdrurddrudldulru",
-   "shortest": 21,
-   "positions": 8410
+   "sig": "d77ac662842eabba",
+   "sol": "wludlludwwwwllllludrrruw",
+   "shortest": 24,
+   "positions": 13269
+  }
+ },
+ "11.5": {
+  "steps": {
+   "2f3657322fd37254": {
+    "ok": true,
+    "v": "checked on every one of the 118,329 possible moves between the 30,249 reachable positions",
+    "n": 30249
+   },
+   "c6dcdadfea6ba839": {
+    "ok": true,
+    "v": "the big box never moves: checked on every one of the 118,329 possible moves between the 30,249 reachable positions; forbidding Claude to go in before the small box leaves no solution (7,567 positions searched); with the small box wrapping top to bottom only, the stage is solved without it ever entering the big box (32 inputs)",
+    "n": 45192
+   },
+   "6083b2cdd5dbdc3f": {
+    "ok": true,
+    "v": "forbidding the second before the first leaves no solution (27,382 positions searched); of the 30,249 positions reachable, 20,490 have this property and none of them can still be won; of the 30,249 positions reachable, 684 have this property and none of them can still be won",
+    "n": 87880
+   },
+   "0c2b7c87fe349561": {
+    "ok": true,
+    "v": "checked on every one of the 118,329 possible moves between the 30,249 reachable positions; with that removed, an exhaustive search of 27,601 positions finds no solution; of the 30,249 positions reachable, 38 have this property and none of them can still be won; of the 30,249 positions reachable, 2,777 have this property and none of them can still be won",
+    "n": 118348
+   },
+   "b4ac15a9a7804c15": {
+    "ok": true,
+    "v": "checked on every one of the 118,329 possible moves between the 30,249 reachable positions; of the 30,249 positions reachable, 2,106 have this property and none of them can still be won",
+    "n": 60498
+   },
+   "6442a7792551b845": {
+    "ok": true,
+    "v": "with that removed, an exhaustive search of 15,335 positions finds no solution",
+    "n": 15335
+   },
+   "c2b9d59675a591bb": {
+    "ok": true,
+    "v": "breadth-first search over 29,975 positions",
+    "n": 29975
+   }
+  },
+  "walk": {
+   "sig": "2a0cc901e4b92d5d",
+   "sol": "ddrruullddllurdrudrruulldllurrrrrluldlurululllldlu",
+   "shortest": 50,
+   "positions": 29975
   }
  }
 }

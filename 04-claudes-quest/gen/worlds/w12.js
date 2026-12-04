@@ -11,18 +11,17 @@ const stages = [
         '   $   ',
         '##### #',
         '  .# < '], wrap: 'x' }] },
-  // LEARN x DESCEND x EVALS x UNSUPERVISED: you live in a KEEP house; the bot carries it through the gate you hold open;
-  // restart takes you home.
-  { id: '12.1', name: 'Work from home', note: 'Restart always sends you home. Nobody said home stays put.',
+  // LEARN x DESCEND x EVALS x UNSUPERVISED: the crate lives in your KEEP house, so every restart puts it back in the house,
+  // wherever that is: it holds the bot's gate (your only way round, too) while you hold the other, and comes home upstairs.
+  { id: '12.1', name: 'Work from home', note: 'Restart sends you home, crate and all. Nobody said home stays put.',
     rules: plus(LEARN, BOTS), reset: true, roomNoun: { 1: 'DISK' }, rooms: [
       { map: [
-        ' $   . ',
-        '       ',
-        '###x###',
-        '       ',
-        '#a#  1 ',
-        '   ^   '] },
-      { map: ['@'], doors: { l: 0, r: 0 } }] },
+        ' .    ',
+        '###y##',
+        ' 1   a',
+        '# bx##',
+        '###^##'] },
+      { map: ['@$'], doors: { l: 0, r: 0 } }] },
   // UPDATE x UNSUPERVISED x DESCEND x EVALS x QUOTA: the plate rides inside the room-crate, so it must drive itself
   // (CRATE IS AUTO) with you aboard; its one shove is the steering.
   { id: '12.2', name: 'Passengers only', note: 'The plate is in the crate. The crate has one shove in it.',
@@ -77,30 +76,50 @@ K['12.0'] = {
 /* ------------------------------------------------------------------ 12.1 */
 K['12.1'] = {
   walk: [
-    ['uu', 'Wait at home (UP only bumps the ceiling) while the bot climbs to the wall and turns back.'],
-    ['r', 'Out of the east door.'],
-    ['ll', 'Push the house west into the bot\'s column. The bot, coming back up, shoves it one cell north.'],
-    ['x', 'Restart: everything goes back except the house, which is KEEP, and you, who go home - into the house. (A shortcut; walking round is longer.)'],
-    ['ll', 'Out of the west door and along to the notch.'],
-    ['d', 'Onto the plate. The gate opens at the start of the next turn.'],
-    ['l', 'Hold the plate (WEST only meets the wall). The bot shoves the house into the open gate.'],
-    ['u', 'Step off. The gate was still open at the start of this turn: the bot shoves the house out of it, to the far side of the wall.'],
-    ['x', 'Restart: you are home, and home is now on the far side.'],
-    ['lll', 'Out of the west door and to the corner.'],
-    ['u', 'Up beside the crate.'],
-    ['rrrr', 'Push it onto the target.'],
+    ['l', 'Out of the west door onto the step. The crate stays in.'],
+    ['r', 'Push the house one cell east, so that later you can come up behind it from below. You cannot get back in: walking into a door only shoves the house.'],
+    ['x', 'Restart: you are home, inside the house, and so is the crate.'],
+    ['rrr', 'Out of the east door goes the crate, and you after it, across the empty column and onto plate a, which opens gate x.'],
+    ['w', 'Wait while the bot climbs into gate x. You cannot go down through it with the bot in it.'],
+    ['l', 'Into the column, above the bot. It meets you and turns back down.'],
+    ['d', 'Down into gate x behind it: the crate is holding it open for you too. With you in it, the bot cannot come up.'],
+    ['ll', 'Over plate b and on to the corner. The bot climbs back into the gate and on into the column; you are off b before it reaches y, so it turns back.'],
+    ['u', 'Up behind the house.'],
+    ['r', 'Push it into the column, which the bot has just left.'],
+    ['d', 'Onto plate b: gate y opens. The bot comes back up into gate x.'],
+    ['ww', 'Hold. The bot shoves the house up through y and on to the top row.'],
+    ['x', 'Restart: you are home, upstairs, and the crate is home with you. The bot is back in its pen.'],
+    ['rr', 'Out goes the crate, and you after it. The dot is on the other side of the house.'],
+    ['lll', 'Push the house west, past the dot, into the corner.'],
+    ['x', 'Restart: the crate comes home to the house, now west of the dot.'],
+    ['r', 'Push it out of the east door, onto the dot.'],
   ],
   steps: [
-    { h: 'You can never stand in the gate.', p: 'Only a weight on the plate opens it, the plate is four steps from the gate, and gates are judged at the start of each turn. Nothing else can get onto the plate: the bot keeps to its column, and the house cannot be pushed into the notch.',
-      check: c => c.unreachable(s => s[c.L.avatar] === c.cell(3, 2)) },
-    { h: 'So the house goes through without you, shoved by the bot.', p: 'The bot walks up and down the middle column and shoves whatever is in front of it. Put the house in its column, stand on the plate, and the bot carries the house through.',
-      check: c => { const H = c.kind('room')[0], into = (s, ns) => ns[H] === c.cell(3, 2) && s[H] !== ns[H];
-        const a = c.without((s, m, ns) => into(s, ns)), b = c.always((s, m, ns, ev) => !into(s, ns) || (c.on('botpush')(s, m, ns, ev) && c.room(ns, c.L.avatar) === 0));
-        return c.all([a, b], 'with the house kept out of the gate, an exhaustive search of ' + c.fmt(a.n) + ' positions finds no solution; and on every one of the ' + c.fmt(b.edges) + ' possible moves, the house enters the gate only when the bot shoves it with you outside'); } },
-    { h: 'Restart takes you home, and home is wherever the house is.', p: 'The house is a DISK, and DISK IS KEEP: a restart leaves it where the bot pushed it and puts you back inside it, on the far side of the wall.',
-      check: c => { const H = c.kind('room')[0]; return c.without((s, a) => a === 'x' && c.pos(s, H)[1] < 2); } },
-    { h: 'Twenty moves.', p: 'Five to get the house into the column, a restart as a shortcut home, five to hold the plate and step off, a restart, and eight to push the crate.',
-      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 20, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions: 20 is the shortest' }; } },
+    { h: 'You can never pass gate y: the only way up is to restart into the house once it is up there.', p: 'Nothing but you can ever stand on plate b: every cell you would have to push a thing onto it from is a wall, and the bot keeps to its column. So y is open only while you are on b, three steps from the gate, and gates are judged at the start of each turn. The house is a DISK, and DISK IS KEEP: a restart leaves it where it stands and puts you back inside it.',
+      check: c => { const H = c.kind('room')[0], C = c.kind('crate')[0], me = c.L.avatar;
+        const e = c.unreachable(s => [H, C, ...c.kind('bot')].some(i => s[i] === c.cell(2, 3)) || s[me] === c.cell(3, 1));
+        const w = c.without((s, m) => m === 'x' && c.room(s, H) === 0 && c.pos(s, H)[1] === 0);
+        return c.all([e, w], 'in none of the ' + c.fmt(e.n) + ' reachable positions is anything but you on b, or you in gate y; and with no restart made while the house is on the top row, an exhaustive search of ' + c.fmt(w.n) + ' positions finds no solution'); } },
+    { h: 'The house goes up through y only when the bot shoves it, with the crate on a and you on b.', p: 'You cannot push it up yourself: you would have to be in gate x and on b at once. The bot can, but it needs gate x open to leave its pen, which takes the crate on a, since you are on b and the house is what goes up; and once there, the crate stays until a restart.',
+      check: c => { const H = c.kind('room')[0], C = c.kind('crate')[0], A = c.cell(5, 2), into = (s, ns) => ns[H] === c.cell(3, 1) && s[H] !== ns[H];
+        const a = c.always((s, m, ns, ev) => !into(s, ns) || (c.on('botpush')(s, m, ns, ev) && s[C] === A && s[c.L.avatar] === c.cell(2, 3)));
+        const b = c.always((s, m, ns) => s[C] !== A || ns[C] === A || m === 'x');
+        const d = c.without((s, m, ns) => ns[C] === A);
+        return c.all([a, b, d], 'on every one of the ' + c.fmt(a.edges) + ' possible moves, the house enters gate y only when the bot shoves it with the crate on a and you on b, and the crate leaves a only by a restart; and with the crate kept off a, an exhaustive search of ' + c.fmt(d.n) + ' positions finds no solution'); } },
+    { h: 'Without a restart, the house can never stand in the bot\'s column while the crate is on plate a.', p: 'To get into the column the house has to be shoved east, from its west side, and where it starts the only cell on that side is the step, reached only out of the west door. That leaves the crate inside, and walking into a door only shoves the house, unless it cannot move. A restart puts you and the crate back inside, wherever the house stands.',
+      check: c => { const H = c.kind('room')[0], C = c.kind('crate')[0]; return c.unreachable(s => c.room(s, H) === 0 && c.pos(s, H)[0] === 3 && s[C] === c.cell(5, 2), { forbid: (s, a) => a === 'x' }); } },
+    { h: 'With the crate on a, the way round to b is down through gate x, the gate the crate is holding open for the bot.', p: 'You push the crate onto a from the cell west of it, which has walls above and below, so that is where you stand, east of the column. For the bot to carry the house up you must be on b with the house in the column, and you cannot get round there except down through gate x, past the bot that uses the same column. Kept out of gate x, nothing works.',
+      check: c => { const C = c.kind('crate')[0], A = c.cell(5, 2), me = c.L.avatar;
+        const a = c.always((s, m, ns) => !(ns[C] === A && s[C] !== A) || ns[me] === c.cell(4, 2) || c.room(ns, me) === 1);
+        const b = c.without((s, m, ns) => ns[me] === c.cell(3, 3));
+        return c.all([a, b], 'on every one of the ' + c.fmt(a.edges) + ' possible moves, when the crate lands on a you are on the cell west of it or in the house; and with you kept out of gate x, an exhaustive search of ' + c.fmt(b.n) + ' positions finds no solution'); } },
+    { h: 'Upstairs, the crate can only reach the dot straight out of the house standing in the corner. That is the third restart.', p: 'The top row is one cell high, so up there the crate only moves east or west, and you put it out of the house\'s east door. The bot leaves the house east of the dot, so the house has to go west past the dot, into the corner, and the crate has to come home to it.',
+      check: c => { const H = c.kind('room')[0], C = c.kind('crate')[0], D = c.cell(1, 0);
+        const a = c.always((s, m, ns) => !(ns[C] === D && s[C] !== D) || (s[H] === c.cell(0, 0) && c.room(s, C) === 1));
+        const b = c.fewest((s, m) => m === 'x', 3);
+        return c.all([a, b], 'on every one of the ' + c.fmt(a.edges) + ' possible moves, the crate lands on the dot only straight out of the house in the corner; and every solution restarts at least three times (' + b.say + ')'); } },
+    { h: 'Twenty-four moves.', p: 'Three to move the house a cell and get back in, three to put the crate on a, a wait for the bot, seven to go round through the gate, push the house into the column and stand on b, two while the bot carries it up, a restart, five to put the crate out and the house in the corner, a restart, and the shot.',
+      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 24, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions: 24 is the shortest' }; } },
   ],
 };
 

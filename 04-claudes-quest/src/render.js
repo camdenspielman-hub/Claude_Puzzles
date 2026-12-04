@@ -39,6 +39,8 @@ const THEMES = {
   14: TH({ name: 'other side', bg: '#efece3', bg2: '#d6d0c0', rock: '#cfc8b6', rockHi: '#9d9684', floor: '#f8f6f0', floorB: '#f1eee5', line: '#d8d2c2', wall: '#2a2830', wallHi: '#4a4852', wallLo: '#121116', crate: '#2b2a33', crateD: '#0c0b10', crateHi: '#5a5864', ok: '#e2674a', goal: '#e2674a', disk: '#1f8f80', diskD: '#0f5a50', claude: '#e2674a', claudeD: '#a8452f', eye: '#f8f6f0', fg: '#16151a', dim: '#7a7668', bot: '#2f6fd6', botD: '#173d7a', hole: '#16151a', holeHi: '#e2674a', bgfx: 'paper', shadow: 0.12, glow: 0 }),
   15: TH({ name: 'lobby', bg: '#0f1318', bg2: '#05070a', rock: '#1b222b', rockHi: '#3c4a5c', floor: '#151b22', floorB: '#181f27', wall: '#3c4a5c', wallHi: '#6f8299', wallLo: '#262f3b', fg: '#e8edf3', bgfx: 'dots', shadow: 0.35, glow: 0.6 }),
 };
+// the version a theme belongs to (13 is v∞, 14 is v0); the title screen and the lobby have none of their own
+for (let n = 1; n <= 14; n++) THEMES[n].v = n === 14 ? 0 : n;
 
 function rr(ctx, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 // text at any scale (canvas fonts below ~1px are unreliable, so draw at 64px and scale)
@@ -53,6 +55,8 @@ function Renderer(canvas) {
   this.parts = []; this.pop = {}; this.bump = null; this.shake = 0; this.time = 0; this.last = 0; this.still = false; this.dt = 0.016;
   this.poses = []; this.byRoom = []; this.active = new Set(); this.sent = []; this.sat = []; this.winT = -1; this.stars = null;
   this.fr = null; this.portal = {}; this.placeTheme = []; this.status = () => ({}); this.labels = {}; this.zoomOut = 1; this.margin = 0.75;
+  this.installed = null;   // the newest version the game has installed (the game sets it; null: unknown). Claude's kit follows it where a room has no version of its own
+  this.selfPlay = null;    // the v12 monitor's own canvas (it shows the board, which shows the monitor...)
 }
 Renderer.THEMES = THEMES; Renderer.WORD = WORD; Renderer.GROUP = GROUP;
 
@@ -245,6 +249,49 @@ Renderer.prototype.scene = function (T) {
   const rc = this.rect(from) || { x: 0, y: 0, s: 1 };
   this.drawRoom(from, 0, { x: rc.x * c.s + c.x + sx, y: rc.y * c.s + c.y + sy, s: rc.s * c.s }, from === this.top);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (!this.tour && target >= 0 && this.themeOfRoom(target).name === 'takeoff') this.monitor(target, sx, sy);
+};
+/* v12: a little monitor beside the board, playing the board. It shows the room and itself, so it shows itself showing
+   itself, each level a frame older and a little blurrier than the last: a model trained on its own outputs. It only
+   appears where the safe area has room to spare beside the room, so it never covers the puzzle or the interface. */
+Renderer.prototype.monitor = function (target, sx, sy) {
+  const R = this.L.rooms[target], rc = this.rect(target); if (!rc) return;
+  const ctx = this.ctx, c = this.cam, d = this.dpr, S = this.safe, s = rc.s * c.s, g = 6 * d, foot = 20 * d;
+  const m = (door, wrap) => (door >= 0 || wrap ? 1.05 : 0.3) * s;                                     // a door's arrow, or a seam's glimpse, sits in the frame
+  const x0 = rc.x * c.s + c.x + sx - m(R.doors.l, R.wrapX), y0 = rc.y * c.s + c.y + sy - m(R.doors.u, R.wrapY), x1 = rc.x * c.s + c.x + sx + R.w * s + m(R.doors.r, R.wrapX), y1 = rc.y * c.s + c.y + sy + R.h * s + m(R.doors.d, R.wrapY);
+  const a = (R.w + 1.6) / (R.h + 1.6), cap = Math.min(S.w * 0.34, s * 3.6, 300 * d);
+  let best = null;
+  for (const [k, bx, by, bw, bh] of [[0, x1 + g, S.y, S.x + S.w - x1 - g, S.h], [1, S.x, S.y, x0 - g - S.x, S.h], [2, S.x, y1 + g, S.w, S.y + S.h - y1 - g], [3, S.x, S.y, S.w, y0 - g - S.y]]) {
+    const w = Math.min(cap, bw - 2 * g, (bh - 2 * g - foot) * a); if (w > 0 && (!best || w > best.w)) best = { k, w, bx, by, bw, bh };
+  }
+  const M = this.selfPlay || (this.selfPlay = { cv: null, room: -1, n: 0 });
+  if (!best || best.w < 72 * d) { M.room = -1; return; }
+  const w = best.w, h = w / a, B = best;
+  const mx = B.k < 2 ? B.bx + (B.k ? B.bw - g - w : g) : clamp(x1 - 0.5 * s - w, B.bx + g, B.bx + B.bw - g - w);
+  const my = B.k < 2 ? clamp(y0 + 0.5 * s, B.by + g, B.by + B.bh - g - foot - h) : B.k === 2 ? B.by + g : B.by + B.bh - g - foot - h;
+  // what it films: the room and the monitor together, widened to the monitor's shape
+  let fx0 = Math.min(x0, mx) - g, fy0 = Math.min(y0, my) - g, fx1 = Math.max(x1, mx + w) + g, fy1 = Math.max(y1, my + h + foot) + g;
+  if ((fx1 - fx0) / (fy1 - fy0) > w / h) { const e = (fx1 - fx0) * h / w - (fy1 - fy0); fy0 -= e / 2; fy1 += e / 2; } else { const e = (fy1 - fy0) * w / h - (fx1 - fx0); fx0 -= e / 2; fx1 += e / 2; }
+  if (!M.cv) { M.cv = document.createElement('canvas'); M.ctx = M.cv.getContext('2d'); }
+  const ow = Math.max(8, Math.round(w * 0.6)), oh = Math.max(8, Math.round(h * 0.6));
+  if (M.room !== target || M.cv.width !== ow || M.cv.height !== oh) { M.cv.width = ow; M.cv.height = oh; M.ctx.fillStyle = '#05020a'; M.ctx.fillRect(0, 0, ow, oh); M.room = target; }
+  // the monitor: bezel, picture (last frame's), a tint that compounds with every level, a stand, a caption
+  const T = this.themeOfRoom(target), p = 4 * d;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(ctx, mx - p + 3 * d, my - p + 4 * d, w + 2 * p, h + 2 * p, 6 * d); ctx.fill();
+  ctx.fillStyle = '#12051a'; rr(ctx, mx - p, my - p, w + 2 * p, h + 2 * p, 6 * d); ctx.fill(); ctx.strokeStyle = T.wall; ctx.lineWidth = 1.5 * d; ctx.stroke();
+  ctx.fillStyle = '#12051a'; ctx.fillRect(mx + w / 2 - 5 * d, my + h + p, 10 * d, 5 * d); rr(ctx, mx + w / 2 - 18 * d, my + h + p + 5 * d, 36 * d, 3 * d, 1.5 * d); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.rect(mx, my, w, h); ctx.clip(); ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(M.cv, mx, my, w, h); ctx.fillStyle = 'rgba(255,95,168,0.1)'; ctx.fillRect(mx, my, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,0.05)'; for (let y = my; y < my + h; y += 3 * d) ctx.fillRect(mx, y, w, d);
+  ctx.restore();
+  const ep = 1 + Math.floor(this.time * 3.7) % 100000;
+  ctx.globalAlpha = 0.75; txt(ctx, 'self-play · epoch ' + ep.toLocaleString('en-US'), mx + w / 2, my + h + p + 15 * d, 10 * d, MONO, T.fg, 600); ctx.globalAlpha = 1;
+  if (this.time && Math.floor(this.time * 2) % 2) { ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(mx + 7 * d, my + 7 * d, 2.5 * d, 0, TAU); ctx.fill(); }
+  // film it, for the next frame (every other frame is plenty)
+  if ((M.n++ & 1) === 0) {
+    const cx0 = clamp(fx0, 0, this.W), cy0 = clamp(fy0, 0, this.H), cx1 = clamp(fx1, 0, this.W), cy1 = clamp(fy1, 0, this.H), kx = ow / (fx1 - fx0), ky = oh / (fy1 - fy0);
+    if (cx1 - cx0 > 2 && cy1 - cy0 > 2) { const o = M.ctx; o.fillStyle = T.bg; o.fillRect(0, 0, ow, oh); o.drawImage(this.cv, cx0, cy0, cx1 - cx0, cy1 - cy0, (cx0 - fx0) * kx, (cy0 - fy0) * ky, (cx1 - cx0) * kx, (cy1 - cy0) * ky); }
+  }
 };
 Renderer.prototype.tickShake = function () { this.shake *= 0.86; };
 
@@ -410,8 +457,8 @@ Renderer.prototype.vecRoom = function (R, depth, sr, T, isRoot) {
   for (const p of list) {
     const e = L.ents[p.i], pr = this.pr[p.i], ghost = !(pr & E.SOLID), you = !!(pr & E.YOU);
     ctx.save(); ctx.translate(p.x + 0.5, p.y + 0.5); if (p.sc !== 1) ctx.scale(p.sc, p.sc); ctx.globalAlpha *= p.al * (ghost && e.kind !== 'room' && e.kind !== 'void' && e.kind !== 'lvl' ? 0.3 : 1);
-    if (pr & E.SLIP && px > 12 && !ghost) this.sheen(T, e.kind);
-    if (e.kind === 'claude') this.claude(T, px, p.i, you, ghost, pr);
+    if (pr & E.SLIP && px > 12 && !ghost && e.kind !== 'claude') this.sheen(T, e.kind);
+    if (e.kind === 'claude') { this.claude(T, px, p.i, you, ghost, pr); if (pr & E.SLIP && px > 12 && !ghost) this.sheen(T, e.kind); }   // over his kit, so it always shows
     else if (e.kind === 'crate') this.crate(T, px, this.onGoal(p.i), you, ghost);
     else if (e.kind === 'disk') this.disk(T, px, this.onGoal(p.i));
     else if (e.kind === 'wall') { ctx.translate(-0.5, -0.5); this.wall(T, 0, 0, px, ghost ? 0 : 1); }
@@ -492,21 +539,215 @@ Renderer.prototype.eyes = function (cx, cy, sep, sz, col, closed, dir) {
   ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = sz * 0.45; ctx.lineCap = 'round';
   for (const sgn of [-1, 1]) { const x = cx + sgn * sep + ex, y = cy + ey; if (blink) { ctx.beginPath(); ctx.moveTo(x - sz * 0.8, y); ctx.lineTo(x + sz * 0.8, y); ctx.stroke(); } else { ctx.beginPath(); ctx.ellipse(x, y, sz * 0.72, sz, 0, 0, TAU); ctx.fill(); } }
 };
+/* Claude, and his kit. Every version bolts something onto him and nothing ever comes off: in a version-n room he wears
+   every upgrade from v2 to vn (the title screen and the lobby dress him by what is installed). v∞ draws the whole kit as
+   line art, like everything else there; v0 is version zero, so by the same rule he wears nothing at all: on the other
+   side of the title screen you are the game, and he is the plain drawing on the box. Fine parts appear only as the cell
+   grows; nothing in the kit covers his eyes, the 'z' of a sleeping instance, the AUTO ring or the flip of ANTI. */
+const KIT = {
+  scarf: ['#e0a33a', '#7d4fb0', '#efe3c4', '#2f9f93', '#c4532d'],                   // a scarf with a Doctor's worth of stripes
+  inst: ['#3d6fd6', '#2fbf6a', '#f2c14e', '#ff6fb1', '#c58bff', '#5ed7c5'],         // lanyard colours, by instance number
+  bite: { x: 0.34, y: -0.31, r: 0.13, a0: 3.078, a1: 1.6344, c0: -1.1092, c1: -0.4616 },   // where the bite meets the body's rounded corner
+};
+/* his body; with v10's bite taken out of its corner as part of the outline (no clipping needed) */
+Renderer.prototype.body = function (flat, bitten) {
+  const ctx = this.ctx, B = KIT.bite, r = 0.27, H = Math.PI / 2;
+  if (!bitten) { rr(ctx, -0.36, -0.33, 0.72, 0.68, flat ? 0.1 : r); return; }
+  ctx.beginPath(); ctx.moveTo(-0.09, -0.33); ctx.lineTo(0.09, -0.33);
+  ctx.arc(0.09, -0.06, r, -H, B.c0); ctx.arc(B.x, B.y, B.r, B.a0, B.a1, true); ctx.arc(0.09, -0.06, r, B.c1, 0);
+  ctx.lineTo(0.36, 0.08); ctx.arc(0.09, 0.08, r, 0, H); ctx.lineTo(-0.09, 0.35); ctx.arc(-0.09, 0.08, r, H, 2 * H); ctx.lineTo(-0.36, -0.06); ctx.arc(-0.09, -0.06, r, 2 * H, 3 * H); ctx.closePath();
+};
+Renderer.prototype.kitOf = function (T) {
+  const n = this.installed;
+  if (T.v == null) return n == null ? 1 : Math.min(12, n);
+  return n == null || !T.v ? T.v : Math.min(T.v, Math.max(1, n));
+};
+/* instance numbers, as the INSTANCES panel counts them: the player's Claude is #1 wherever he goes, a stage's own Claudes are #2, #3... */
+Renderer.prototype.instNo = function (i) {
+  const L = this.L;
+  if (this.instL !== L) { this.instL = L; this.inst = new Int16Array(L.n); const k = new Map(); L.ents.forEach((e, j) => { if (e.kind !== 'claude') return; if (j === L.avatar) { this.inst[j] = 1; return; } const n = (k.get(e.home) || 1) + 1; k.set(e.home, n); this.inst[j] = n; }); }
+  return this.inst[i] || 1;
+};
+Renderer.prototype.paint = function (T, col) { const ctx = this.ctx; if (T.kind === 'line') { ctx.fillStyle = T.floor; ctx.fill(); ctx.strokeStyle = T.fg; ctx.lineWidth = 0.026; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); } };
+Renderer.prototype.ktxt = function (s, x, y, size, col) { const ctx = this.ctx; ctx.save(); ctx.translate(x, y); if (this.anti) ctx.scale(1, -1); txt(ctx, s, 0, 0, size, UI, col, 700); ctx.restore(); };
 Renderer.prototype.claude = function (T, px, i, you, ghost, pr) {
   const ctx = this.ctx, t = this.time, flat = T.kind === 'flat', dir = E.DIRS[E.facing(this.L, this.s, i)];
+  const K = this.kitOf(T), kit = px > 11 ? K : 0, grow = K > 1 ? Math.pow(1.011, Math.min(K, 13) - 1) : 1;     // compounding: 1.1% bigger every version
   const bob = you && !flat ? Math.sin(t * 4.2 + i * 1.7) * 0.022 : 0, win = this.winT > 0 ? Math.max(0, 1 - (performance.now() - this.winT) / 900) : 0, hop = win ? -Math.abs(Math.sin(win * Math.PI * 3)) * 0.18 : 0;
-  if (T.shadow && !ghost) { ctx.fillStyle = 'rgba(0,0,0,' + T.shadow + ')'; ctx.beginPath(); ctx.ellipse(0, 0.36, 0.3, 0.08, 0, 0, TAU); ctx.fill(); }
-  ctx.translate(0, bob + hop);
-  if (pr & E.ANTI) ctx.scale(1, -1);
+  const lift = K >= 12 ? -0.035 - 0.014 * Math.sin(t * 3.1 + i) : 0;                                        // takeoff: his feet have left the floor
+  if (T.shadow && !ghost) { ctx.fillStyle = 'rgba(0,0,0,' + T.shadow + ')'; ctx.beginPath(); ctx.ellipse(0, 0.36, lift ? 0.25 : 0.3, lift ? 0.065 : 0.08, 0, 0, TAU); ctx.fill(); }
+  ctx.save(); ctx.translate(0, bob + hop + lift);
+  this.anti = !!(pr & E.ANTI); if (this.anti) ctx.scale(1, -1);
+  if (grow !== 1) ctx.scale(grow, grow);
+  const back = dir === 'l' ? 1 : -1;                                                                         // the side his back is on
+  if (kit >= 2) this.kitBack(T, px, kit, i, dir, back);
   if (px > 9 && !flat) { ctx.strokeStyle = T.claude; ctx.lineWidth = 0.07; ctx.lineCap = 'round'; ctx.beginPath(); for (const a of [-0.5, 0, 0.5]) { ctx.moveTo(Math.sin(a) * 0.3, -0.3); ctx.lineTo(Math.sin(a) * 0.46, -0.3 - Math.cos(a) * 0.16); } ctx.stroke(); }
+  const bite = kit >= 10;
   if (T.glow && px > 14 && you) { ctx.shadowColor = T.claude; ctx.shadowBlur = Math.min(40, px * 0.35 * T.glow); }
-  ctx.fillStyle = T.claude; rr(ctx, -0.36, -0.33, 0.72, 0.68, flat ? 0.1 : 0.27); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.fillStyle = T.claude; this.body(flat, bite); ctx.fill(); ctx.shadowBlur = 0;
+  if (px > 9 && !flat) { ctx.fillStyle = T.claudeD; rr(ctx, -0.27, 0.27, 0.19, 0.12, 0.05); ctx.fill(); rr(ctx, 0.08, 0.27, 0.19, 0.12, 0.05); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.16)'; rr(ctx, -0.27, -0.27, bite ? 0.47 : 0.54, 0.14, 0.07); ctx.fill(); }
+  if (bite) this.bite(T, px, i);
+  if (kit >= 2) this.kitFront(T, px, kit, i, dir, back);
   if (px > 9) {
-    if (!flat) { ctx.fillStyle = T.claudeD; rr(ctx, -0.27, 0.27, 0.19, 0.12, 0.05); ctx.fill(); rr(ctx, 0.08, 0.27, 0.19, 0.12, 0.05); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.16)'; rr(ctx, -0.27, -0.27, 0.54, 0.14, 0.07); ctx.fill(); }
-    this.eyes(0, -0.02, 0.135, flat ? 0.06 : 0.085, T.eye, !you, dir);
-    if (!you && px > 20) txt(ctx, 'z', 0.33, -0.36 + Math.sin(t * 2) * 0.03, 0.2, UI, T.fg, 700);
+    const shades = kit >= 9; if (shades) this.shades(T, px, dir);
+    this.eyes(0, -0.02, 0.135, shades ? 0.062 : flat ? 0.06 : 0.085, shades ? (T.kind === 'line' ? T.fg : '#fff7e8') : T.eye, !you, dir);
+  }
+  if (kit >= 8) this.kitTop(T, px, kit, i);
+  if (px > 9) {
+    if (!you && px > 20) { const zy = -0.36 + Math.sin(t * 2) * 0.03; if (kit >= 4) txt(ctx, 'z', 0.345, zy + 0.015, 0.2, UI, 'rgba(0,0,0,0.6)', 700); txt(ctx, 'z', 0.33, zy, 0.2, UI, T.fg, 700); }   // the kit is busy up there: the z gets a shadow
     if (pr & E.AUTO && px > 20) { ctx.strokeStyle = T.bot; ctx.lineWidth = 0.04; ctx.beginPath(); ctx.arc(0, -0.46, 0.07, 0, TAU); ctx.stroke(); }
   }
+  ctx.restore(); this.anti = false;
+};
+/* behind him: what is strapped to his back, and what sits behind his antenna */
+Renderer.prototype.kitBack = function (T, px, K, i, dir, back) {
+  const ctx = this.ctx, t = this.time, LN = T.kind === 'line', fine = px > 26;
+  if (K >= 12) {                                                     // v12 TAKEOFF: a jetpack, strapped on over everything else
+    for (const sx of [-1, 1]) {
+      const x = sx * 0.405, len = 0.21 + (t ? 0.05 * Math.sin(t * 37 + sx * 1.3 + i) + 0.03 * Math.sin(t * 23.3 + i * 3) : 0.02);
+      this.flame(T, px, x, 0.29, 0.058, len);
+      rr(ctx, x - 0.075, -0.17, 0.15, 0.44, 0.07); this.paint(T, '#cfd6e0');
+      if (!LN && fine) { ctx.fillStyle = '#8f99aa'; rr(ctx, x + sx * 0.022 - 0.016, -0.14, 0.032, 0.36, 0.016); ctx.fill(); ctx.fillStyle = '#ff5a4a'; ctx.fillRect(x - 0.075, 0.0, 0.15, 0.045); }
+      ctx.beginPath(); ctx.moveTo(x - 0.045, 0.25); ctx.lineTo(x + 0.045, 0.25); ctx.lineTo(x + 0.062, 0.305); ctx.lineTo(x - 0.062, 0.305); ctx.closePath(); this.paint(T, '#4a4f5c');
+    }
+  }
+  if (K >= 2) {                                                      // v2 LEARN: a floppy disk strapped to his back (it remembers)
+    const s = 0.165; ctx.save(); ctx.translate(back * 0.39, -0.11); ctx.rotate(back * 0.3);
+    ctx.beginPath(); ctx.moveTo(-s, -s); ctx.lineTo(s - 0.05, -s); ctx.lineTo(s, -s + 0.05); ctx.lineTo(s, s); ctx.lineTo(-s, s); ctx.closePath(); this.paint(T, '#283152');
+    if (px > 18) {
+      ctx.fillStyle = LN ? T.fg : '#c9d0dc'; ctx.fillRect(-0.08, -s, 0.15, 0.115); if (fine) { ctx.fillStyle = LN ? T.floor : '#283152'; ctx.fillRect(0.012, -s + 0.022, 0.034, 0.07); }
+      if (LN) { ctx.strokeStyle = T.fg; ctx.lineWidth = 0.02; ctx.strokeRect(-0.12, 0, 0.24, 0.145); }
+      else { ctx.fillStyle = '#f1ead6'; ctx.fillRect(-0.12, 0, 0.24, 0.145); if (px > 44) { ctx.fillStyle = '#b3a88f'; ctx.fillRect(-0.09, 0.04, 0.18, 0.013); ctx.fillRect(-0.09, 0.08, 0.12, 0.013); } }
+    }
+    ctx.restore();
+  }
+  if (K >= 7) {                                                      // v7 SLIP: a very long scarf. It streams out behind him while he moves, and for a while after (no brakes)
+    const m = this.scarf || (this.scarf = new Map()), moving = this.anim && this.anim.items[i] && this.k < 1, f = moving ? 1 : Math.max(0, (m.get(i) || 0) - this.dt * 1.6); m.set(i, f);
+    const S = dir === 'r' ? [-1, 0] : dir === 'l' ? [1, 0] : dir === 'u' ? [back * 0.7, 0.72] : [back * 0.8, -0.6], kx = back * 0.33, ky = 0.115;
+    let D0 = lerp(back * 0.62, S[0], f), D1 = lerp(0.78, S[1], f); const n = Math.hypot(D0, D1) || 1; D0 /= n; D1 /= n;
+    for (let k = 0; k < 2; k++) {
+      const a = k ? 0.32 : -0.1, c = Math.cos(a), sn = Math.sin(a), dx = D0 * c - D1 * sn, dy = D0 * sn + D1 * c, len = k ? 0.3 : 0.38, amp = 0.022 + 0.03 * f, sp = 3 + 7 * f;
+      ctx.beginPath(); ctx.moveTo(kx, ky);
+      for (let j = 1; j <= 6; j++) { const q = j / 6, w = Math.sin(t * sp + k * 1.9 + i - q * 4.2) * amp * q; ctx.lineTo(kx + dx * len * q - dy * w, ky + dy * len * q + dx * w); }
+      ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.lineWidth = 0.075;
+      if (LN) { ctx.strokeStyle = T.fg; ctx.lineWidth = 0.075; ctx.stroke(); ctx.strokeStyle = T.floor; ctx.lineWidth = 0.035; ctx.stroke(); continue; }
+      ctx.strokeStyle = KIT.scarf[0]; ctx.stroke();
+      if (px > 22) { ctx.lineDashOffset = k * 0.03; ctx.setLineDash([0.045, 0.135]); ctx.strokeStyle = KIT.scarf[1]; ctx.stroke(); ctx.lineDashOffset = 0.09 + k * 0.03; ctx.strokeStyle = KIT.scarf[3]; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0; }
+    }
+  }
+  if (K >= 4) {                                                      // v4 UPDATE: a pencil behind the antenna (it edits its own rules)
+    const w = 0.038, sc = (t + i * 1.9) % 5.5; ctx.save(); ctx.translate(0.07, -0.31); ctx.rotate(-0.46 + (sc < 0.7 ? Math.sin(sc * 40) * 0.07 : 0));   // now and then it scribbles
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0.07, -w); ctx.lineTo(0.07, w); ctx.closePath(); this.paint(T, '#f3d9a8');
+    if (!LN) { ctx.fillStyle = '#3a3340'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0.026, -w * 0.37); ctx.lineTo(0.026, w * 0.37); ctx.closePath(); ctx.fill(); }
+    ctx.beginPath(); ctx.rect(0.07, -w, 0.27, 2 * w); this.paint(T, '#f2c14e'); if (!LN && fine) { ctx.fillStyle = '#d49a2a'; ctx.fillRect(0.07, -w * 0.3, 0.27, w * 0.6); }
+    ctx.beginPath(); ctx.rect(0.34, -w, 0.04, 2 * w); this.paint(T, '#c9d0dc');
+    rr(ctx, 0.38, -w, 0.055, 2 * w, 0.018); this.paint(T, '#ff8fb1');
+    ctx.restore();
+  }
+};
+/* on him: worn on the front, over the body and under the eyes */
+Renderer.prototype.kitFront = function (T, px, K, i, dir, back) {
+  const ctx = this.ctx, LN = T.kind === 'line', fine = px > 26;
+  if (K >= 5) {                                                      // v5 DESCEND: a porthole in his belly, with a Claude inside, who has one too (contains itself)
+    const py = 0.235, r = 0.082;
+    ctx.beginPath(); ctx.arc(0, py, r, 0, TAU); ctx.fillStyle = LN ? T.floor : '#0d2630'; ctx.fill();
+    if (px * r > 2.5) { ctx.save(); ctx.translate(0, py + r * 0.22); ctx.scale(r * 1.3, r * 1.3); this.mini(T, px * r * 1.3, dir, 1); ctx.restore(); }
+    ctx.strokeStyle = LN ? T.fg : '#d9b25c'; ctx.lineWidth = LN ? 0.024 : 0.032; ctx.beginPath(); ctx.arc(0, py, r, 0, TAU); ctx.stroke();
+    if (!LN && px > 44) { ctx.fillStyle = '#7c5c1c'; for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.5; ctx.beginPath(); ctx.arc(Math.cos(a) * r, py + Math.sin(a) * r, 0.009, 0, TAU); ctx.fill(); } ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 0.014; ctx.beginPath(); ctx.arc(0, py, r * 0.68, 3.6, 4.5); ctx.stroke(); }
+  }
+  if (K >= 3) {                                                      // v3 AGENTS: a lanyard with his instance number on it
+    const n = this.instNo(i), col = KIT.inst[(n - 1) % KIT.inst.length], bx = -0.215, by = 0.25;
+    ctx.strokeStyle = LN ? T.fg : col; ctx.lineWidth = 0.024; ctx.beginPath(); ctx.moveTo(bx - 0.03, by - 0.075); ctx.quadraticCurveTo(-0.31, 0.08, -0.35, 0.04); ctx.moveTo(bx + 0.03, by - 0.075); ctx.quadraticCurveTo(-0.13, 0.12, -0.08, 0.1); ctx.stroke();
+    rr(ctx, bx - 0.075, by - 0.082, 0.15, 0.17, 0.022); this.paint(T, '#f4f1e8');
+    if (!LN) { ctx.fillStyle = col; ctx.fillRect(bx - 0.075, by - 0.06, 0.15, 0.04); }
+    if (fine) { ctx.fillStyle = LN ? T.fg : '#9aa3b2'; ctx.fillRect(bx - 0.022, by - 0.098, 0.044, 0.03); }
+    if (px > 46) this.ktxt(px > 90 ? '#' + n : String(n), bx, by + 0.035, px > 90 ? 0.085 : 0.11, LN ? T.fg : '#16101c');
+  }
+  if (K >= 6) {                                                      // v6 EVALS: a gold medal, 100% (it wrote the evals)
+    const mx = 0.215, my = 0.258, r = 0.078;
+    ctx.lineWidth = 0.034; ctx.lineCap = 'butt'; ctx.strokeStyle = LN ? T.fg : '#e0453a'; ctx.beginPath(); ctx.moveTo(mx - 0.06, 0.1); ctx.lineTo(mx - 0.012, my - r + 0.01); ctx.stroke();
+    ctx.strokeStyle = LN ? T.fg : '#2f6fd6'; ctx.beginPath(); ctx.moveTo(mx + 0.06, 0.1); ctx.lineTo(mx + 0.012, my - r + 0.01); ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx, my, r, 0, TAU); this.paint(T, '#ffd34d');
+    if (fine) { ctx.strokeStyle = LN ? T.fg : '#c08a12'; ctx.lineWidth = 0.014; ctx.beginPath(); ctx.arc(mx, my, r * 0.76, 0, TAU); ctx.stroke(); }
+    if (px > 100) this.ktxt('100%', mx, my + 0.004, 0.052, LN ? T.fg : '#7a4f00');
+    else if (px > 36) { ctx.fillStyle = LN ? T.fg : '#c08a12'; ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k & 1 ? 0.016 : 0.038; ctx.lineTo(mx + Math.cos(a) * q, my + Math.sin(a) * q); } ctx.closePath(); ctx.fill(); }
+  }
+  if (K >= 7) {                                                      // v7: the scarf itself, round where his neck would be
+    ctx.beginPath(); ctx.moveTo(-0.37, 0.065); ctx.quadraticCurveTo(0, 0.115, 0.37, 0.065); ctx.lineTo(0.37, 0.145); ctx.quadraticCurveTo(0, 0.195, -0.37, 0.145); ctx.closePath();
+    if (LN) this.paint(T); else {
+      ctx.fillStyle = KIT.scarf[0]; ctx.fill();
+      if (px > 22) { const yt = x => { const q = (x + 0.37) / 0.74; return 0.065 + 0.1 * q * (1 - q); }; for (let k = 0; k < 8; k++) { const xa = -0.32 + k * 0.085, xb = xa + 0.042; ctx.fillStyle = KIT.scarf[1 + k % 4]; ctx.beginPath(); ctx.moveTo(xa, yt(xa)); ctx.lineTo(xb, yt(xb)); ctx.lineTo(xb, yt(xb) + 0.08); ctx.lineTo(xa, yt(xa) + 0.08); ctx.closePath(); ctx.fill(); } }
+    }
+    ctx.beginPath(); ctx.ellipse(back * 0.33, 0.112, 0.052, 0.062, 0, 0, TAU); this.paint(T, KIT.scarf[4]);
+  }
+};
+/* on his head, over everything */
+Renderer.prototype.kitTop = function (T, px, K, i) {
+  const ctx = this.ctx, t = this.time, LN = T.kind === 'line';
+  if (K >= 8) {                                                      // v8 QUOTA: rate-limited: the wait cursor, sat on his head, turning itself over and over
+    const ph = t ? (t / 4.6 + i * 0.37) % 1 : 0.4, turn = ph > 0.86 ? (ph - 0.86) / 0.14 : 0, sand = Math.min(1, ph / 0.86), hw = 0.06, hh = 0.088;
+    ctx.save(); ctx.translate(-0.29, -0.345); ctx.rotate(-0.36 + Math.PI * easeIO(turn));
+    ctx.beginPath(); ctx.moveTo(-hw, -hh + 0.012); ctx.lineTo(hw, -hh + 0.012); ctx.lineTo(0.011, 0); ctx.lineTo(hw, hh - 0.012); ctx.lineTo(-hw, hh - 0.012); ctx.lineTo(-0.011, 0); ctx.closePath(); this.paint(T, 'rgba(214,236,255,0.6)');
+    if (!LN && px > 16) {
+      ctx.fillStyle = '#ffcf5a'; const a = 1 - sand;
+      if (a > 0.03) { ctx.beginPath(); ctx.moveTo(-hw * 0.85 * a, -hh * 0.82 * a); ctx.lineTo(hw * 0.85 * a, -hh * 0.82 * a); ctx.lineTo(0, -0.003); ctx.closePath(); ctx.fill(); }
+      if (sand > 0.03) { const h = hh * 0.75 * sand; ctx.beginPath(); ctx.moveTo(-hw * 0.88, hh - 0.013); ctx.lineTo(hw * 0.88, hh - 0.013); ctx.lineTo(hw * 0.88 * (1 - sand * 0.7), hh - 0.013 - h); ctx.lineTo(-hw * 0.88 * (1 - sand * 0.7), hh - 0.013 - h); ctx.closePath(); ctx.fill(); }
+      if (a > 0.03 && !turn && px > 40) ctx.fillRect(-0.004, 0, 0.008, hh - 0.013);
+    }
+    ctx.fillStyle = LN ? T.fg : '#8a5a2b'; ctx.fillRect(-hw - 0.014, -hh - 0.004, 2 * hw + 0.028, 0.026); ctx.fillRect(-hw - 0.014, hh - 0.022, 2 * hw + 0.028, 0.026);
+    if (px > 30) { ctx.fillRect(-hw - 0.008, -hh, 0.012, 2 * hh); ctx.fillRect(hw - 0.004, -hh, 0.012, 2 * hh); }
+    ctx.restore();
+  }
+  if (K >= 11) {                                                     // v11 SKIP: a halo, shaped like the world (a torus)
+    ctx.save(); ctx.translate(0, -0.645 + Math.sin(t * 2.2 + i) * 0.014); ctx.rotate(Math.sin(t * 1.3 + i) * 0.07);
+    ctx.beginPath(); ctx.ellipse(0, 0, 0.22, 0.066, 0, 0, TAU);
+    if (T.glow && px > 14 && !LN) { ctx.strokeStyle = 'rgba(255,216,106,0.22)'; ctx.lineWidth = 0.13; ctx.stroke(); }   // a glow, without a blur
+    ctx.strokeStyle = LN ? T.fg : '#ffd86a'; ctx.lineWidth = LN ? 0.026 : 0.062; ctx.stroke();
+    if (LN) { ctx.beginPath(); ctx.ellipse(0, 0, 0.255, 0.095, 0, 0, TAU); ctx.moveTo(0.185, 0.012); ctx.ellipse(0, 0.012, 0.185, 0.04, 0, 0, Math.PI); ctx.stroke(); }
+    else if (px > 24) {
+      ctx.lineWidth = 0.018; ctx.strokeStyle = '#c38d23'; ctx.beginPath(); ctx.ellipse(0, 0.012, 0.192, 0.045, 0, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke();
+      ctx.strokeStyle = '#fff6c8'; ctx.beginPath(); ctx.ellipse(0, -0.008, 0.238, 0.08, 0, Math.PI * 0.18, Math.PI * 0.82); ctx.stroke();
+      if (px > 56) { const C = ['#ff6fb1', '#5ed7c5', '#ffffff', '#c58bff']; ctx.lineWidth = 0.014; ctx.lineCap = 'round'; for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + t * 0.6, x = Math.cos(a) * 0.22, y = Math.sin(a) * 0.066; ctx.strokeStyle = C[k % 4]; ctx.beginPath(); ctx.moveTo(x - 0.012, y - 0.006 + (k & 1) * 0.012); ctx.lineTo(x + 0.012, y + 0.006 - (k & 1) * 0.012); ctx.stroke(); } }
+    }
+    ctx.restore();
+  }
+};
+/* v10 ERASE: a bite out of his corner, and the outline of where he used to be (freed) */
+Renderer.prototype.bite = function (T, px, i) {
+  if (px < 16) return;
+  const ctx = this.ctx, t = this.time, LN = T.kind === 'line', B = KIT.bite;
+  ctx.beginPath(); ctx.arc(0.09, -0.06, 0.27, B.c0, B.c1); ctx.setLineDash([0.036, 0.03]); ctx.strokeStyle = LN ? T.fg : T.claude; ctx.lineWidth = 0.024; ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(B.x, B.y, B.r, B.a1, B.a0); ctx.strokeStyle = LN ? T.fg : T.claudeD; ctx.lineWidth = 0.03; ctx.stroke();
+  if (t && px > 50 && !LN) { ctx.save(); ctx.fillStyle = T.claude; const ga = ctx.globalAlpha; for (let k = 0; k < 3; k++) { const q = (t * 0.45 + k / 3 + i * 0.13) % 1; ctx.globalAlpha = ga * (1 - q); ctx.fillRect(B.x + 0.04 + q * 0.2 + k * 0.025, B.y - 0.06 - q * 0.26 + k * 0.03, 0.034, 0.034); } ctx.restore(); }   // freed bits, drifting off
+};
+/* v9 UNSUPERVISED: shades (nobody is watching). The eyes are drawn on the lenses, so his facing and his sleep still show */
+Renderer.prototype.shades = function (T, px, dir) {
+  const ctx = this.ctx, LN = T.kind === 'line', ex = E.DX[dir] * 0.062 * 0.45, y = -0.022 + E.DY[dir] * 0.062 * 0.35;
+  ctx.fillStyle = LN ? T.floor : '#0d0c12'; ctx.strokeStyle = LN ? T.fg : '#0d0c12'; ctx.lineWidth = 0.026;
+  for (const sg of [-1, 1]) { rr(ctx, sg * 0.135 + ex - 0.105, y - 0.08, 0.21, 0.16, 0.05); ctx.fill(); if (LN) ctx.stroke(); }
+  ctx.lineWidth = 0.028; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-0.035 + ex, y - 0.035); ctx.lineTo(0.035 + ex, y - 0.035); ctx.moveTo(-0.235 + ex, y - 0.04); ctx.lineTo(-0.352, y - 0.07); ctx.moveTo(0.235 + ex, y - 0.04); ctx.lineTo(0.352, y - 0.07); ctx.stroke();
+  if (px > 40 && !LN) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 0.014; ctx.beginPath(); for (const sg of [-1, 1]) { const x = sg * 0.135 + ex; ctx.moveTo(x - 0.075, y - 0.03); ctx.lineTo(x - 0.045, y - 0.062); } ctx.stroke(); }
+};
+/* a jet's flame, pointing down from (x, y) */
+Renderer.prototype.flame = function (T, px, x, y, w, len) {
+  const ctx = this.ctx;
+  const tear = (a, b) => { ctx.beginPath(); ctx.moveTo(x - a, y); ctx.bezierCurveTo(x - a * 1.25, y + b * 0.45, x - a * 0.3, y + b * 0.82, x, y + b); ctx.bezierCurveTo(x + a * 0.3, y + b * 0.82, x + a * 1.25, y + b * 0.45, x + a, y); ctx.closePath(); };
+  if (T.kind === 'line') { ctx.strokeStyle = T.fg; ctx.lineWidth = 0.022; tear(w, len); ctx.stroke(); tear(w * 0.45, len * 0.55); ctx.stroke(); return; }
+  ctx.fillStyle = '#ff6a2a'; tear(w, len); ctx.fill();
+  ctx.fillStyle = '#ffc43d'; tear(w * 0.62, len * 0.68); ctx.fill();
+  if (px > 30) { ctx.fillStyle = '#fff4d0'; tear(w * 0.3, len * 0.36); ctx.fill(); }
+};
+/* the Claude in the porthole: smaller, simpler, and with a porthole of his own */
+Renderer.prototype.mini = function (T, px, dir, depth) {
+  const ctx = this.ctx;
+  ctx.fillStyle = T.claude; rr(ctx, -0.36, -0.33, 0.72, 0.68, 0.27); ctx.fill();
+  if (px < 4) return;
+  ctx.fillStyle = T.eye; const ex = E.DX[dir] * 0.07, ey = E.DY[dir] * 0.05;
+  for (const sg of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sg * 0.135 + ex, -0.03 + ey, 0.065, 0.09, 0, 0, TAU); ctx.fill(); }
+  if (px < 9 || depth > 6) return;
+  const py = 0.19, r = 0.15;
+  ctx.beginPath(); ctx.arc(0, py, r, 0, TAU); ctx.fillStyle = T.kind === 'line' ? T.floor : '#0d2630'; ctx.fill(); ctx.save(); ctx.translate(0, py + r * 0.22); ctx.scale(r * 1.3, r * 1.3); this.mini(T, px * r * 1.3, dir, depth + 1); ctx.restore();
+  ctx.strokeStyle = T.kind === 'line' ? T.fg : '#d9b25c'; ctx.lineWidth = 0.05; ctx.beginPath(); ctx.arc(0, py, r, 0, TAU); ctx.stroke();
 };
 Renderer.prototype.bot = function (T, px, i, pr) {
   const ctx = this.ctx, t = this.time, f = E.facing(this.L, this.s, i), auto = !!(pr & E.AUTO), line = T.kind === 'line';

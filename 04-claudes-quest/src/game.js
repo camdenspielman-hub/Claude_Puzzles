@@ -122,7 +122,7 @@ function hudPlace() {
   const p = focus(), m = PM[p], id = stageOf(p), st = id ? BYID[id] : null;
   $('b-ver').textContent = id ? (id === '∞' ? 'v∞' : m.kind === 'secret' ? 'v0' : id) : m.kind === 'version' ? PHASES[m.v].ver : m.kind === 'hub' ? 'v' + Math.min(12, save.installed) : '';
   $('stagename').textContent = st ? st.name : placeName(p);
-  $('note').textContent = st ? st.note : m.kind === 'version' ? PHASES[m.v].line + (QUIPS[m.v] ? '  ·  ' + QUIPS[m.v] : '') : m.kind === 'hub' ? 'Every version is a room. Walk into one.' : m.kind === 'title' ? 'The menu does nothing. Yet.' : '';
+  $('note').textContent = st ? st.note : m.kind === 'version' ? PHASES[m.v].line + (QUIPS[m.v] ? '  ·  ' + QUIPS[m.v] : '') : m.kind === 'hub' ? 'Every version is a room. Walk into one.' : m.kind === 'title' ? (save.secret ? 'The menu works now. The game has to open it.' : 'The menu does nothing. Yet.') : '';
   const k = $('keys'); k.textContent = '';
   const add = (key, what) => { const s = el('span'); s.appendChild(el('b', '', key)); s.appendChild(document.createTextNode(' ' + what)); k.appendChild(s); };
   add('←↑↓→', 'move'); add('Z', 'undo');

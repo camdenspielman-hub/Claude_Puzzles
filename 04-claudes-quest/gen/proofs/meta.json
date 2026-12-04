@@ -1,0 +1,127 @@
+{
+ "a28fa364d07caea3": {
+  "ok": true,
+  "v": "in the built world, the word tiles outside the sealed stages are CLAUDE title (1,1), 'S title (2,1), QUEST title (3,1), YOU v7 (3,1), SLIP v7 (6,1), IS v8 (6,1), TEXT v9 (5,0); replayed on the engine, IS shoved west from (7,1) before TEXT arrives moves one cell, to (5,1), with no shove left, and the next shove is refused",
+  "ms": 17
+ },
+ "80c9a3b708cacea5": {
+  "ok": true,
+  "v": "in the built world, bedrock lies under (4,1) and (5,1), and the title has no doors; on every one of the 238,438 moves from the 63,883 positions reachable in the title, the lobby and v7 just after the shot (IS on title (4,1), YOU on plate a, Claude at v7 (8,1)), CLAUDE, 'S and QUEST never move, IS never leaves (4,1), and every word that enters (4,1) or (5,1) is moving west; 57,155 of the 63,883 positions reachable in the title, the lobby and v7 just after the shot (IS on title (4,1), YOU on plate a, Claude at v7 (8,1)) have YOU in the socket on (5,1); on every one of the 175,171 moves from the 45,187 positions reachable in the title after the chain (QUEST IS YOU; Claude stays on the title), CLAUDE 'S QUEST IS YOU never moves; replayed on the engine, YOU knocked west along v7’s row 1 before IS flies slides onto the title and stops on (4,1), against QUEST",
+  "ms": 12372
+ },
+ "4954223ac9b5677e": {
+  "ok": true,
+  "v": "none of the 15,035 positions reachable in v8 just after SLIP arrives, TEXT still in v9 (Claude stays in v8) has IS outside v8; replayed on the engine, the shot, one input, takes IS from v8 (6,1) to title (4,1) and spends its one shove",
+  "ms": 990
+ },
+ "bcde4d1aa2554908": {
+  "ok": true,
+  "v": "in the built world, v8’s west door and both of v7’s side doors are on row 1, and the crates of v7 and v8 stand on lobby row 3, the row of the lobby’s door; replayed on the engine, in the shot IS passes through v8, lobby, v7, lobby, title; on every one of the 325,469 moves from the 102,787 positions reachable in v8 just after TEXT is posted in, Claude entering by the east door (Claude stays in v8), IS leaves v8 only when Claude on (7,1) shoves it west",
+  "ms": 10691
+ },
+ "11794cade1f532d5": {
+  "ok": true,
+  "v": "replayed on the engine, TEXT IS SLIP stands in v8 when the shot starts and is gone when it ends, and IS still slides to title (4,1); replayed on the engine, the same shove from (7,1) before TEXT arrives moves IS one cell only",
+  "ms": 1
+ },
+ "08eb03bbe2aa63b0": {
+  "ok": true,
+  "v": "on every one of the 325,469 moves from the 102,787 positions reachable in v8 just after TEXT is posted in, Claude entering by the east door (Claude stays in v8), IS leaves v8 only with TEXT on (6,0) and SLIP on (6,2), shoved west from (7,1); 15,320 of the 102,787 positions reachable in v8 just after TEXT is posted in, Claude entering by the east door (Claude stays in v8) have IS gone from v8",
+  "ms": 3947
+ },
+ "a286df6ef5c27661": {
+  "ok": true,
+  "v": "in the built world, row 3 of v8 is bedrock and markers from wall to wall; its west door is on row 1, its east door on row 0; all 17 positions reachable in v8 entered by its floor door, no word pushed or carried off (Claude stays in v8) have Claude on the floor, row 4; on every one of the 47,662 moves from the 15,035 positions reachable in v8 just after SLIP arrives, TEXT still in v9 (Claude stays in v8), no word in v8 moves from row 0 or 2 into row 1; on every one of the 325,469 moves from the 102,787 positions reachable in v8 just after TEXT is posted in, Claude entering by the east door (Claude stays in v8), no word in v8 moves from row 0 or 2 into row 1",
+  "ms": 4776
+ },
+ "a624b8e504f5d10d": {
+  "ok": true,
+  "v": "in the built world, gate x has one plate, a, at v7 (5,2); replayed on the engine, when the shot starts, Claude is in v8, YOU is on plate a and gate x is open; replayed on the engine, shot with the plate empty (YOU knocked west first), IS stops spent on lobby (2,3)",
+  "ms": 1
+ },
+ "fe5e02aa1473b2f4": {
+  "ok": true,
+  "v": "none of the 684 positions reachable in v7 with SLIP taken out (Claude enters by its floor or west door and stays in v7) has YOU on plate a (5,2); on every one of the 14,048 moves from the 4,555 positions reachable in v7 entered by its west door, words as installed (Claude stays in v7), YOU arrives on plate a only knocked down from (5,1); on every one of the 14,048 moves from the 4,555 positions reachable in v7 entered by its west door, words as installed (Claude stays in v7), YOU comes to rest on (5,1) only against SLIP on (6,1)",
+  "ms": 648
+ },
+ "b12f1f182fe18b1c": {
+  "ok": true,
+  "v": "on every one of the 14,048 moves from the 4,555 positions reachable in v7 entered by its west door, words as installed (Claude stays in v7), SLIP gets from v7 to v8 only while YOU is on plate a; replayed on the engine, leg 3 is one input: SLIP slides from v7 (6,1) across the lobby to v8 (5,1), against IS",
+  "ms": 180
+ },
+ "c28e5c661a7b00d0": {
+  "ok": true,
+  "v": "none of the 69 positions reachable in v9 entered by its floor door (Claude stays in v9) has TEXT out of its shaft (column 5); in the built world, TEXT IS AUTO holds in v9 and not in the lobby; replayed on the engine, after leg 7 and five steps west, TEXT has walked out onto lobby (4,3), with Claude still in the corridor; on every one of the 951 moves from the 294 positions reachable in v9 and the lobby, from TEXT stopped on lobby (4,3) with Claude in the corridor, TEXT on lobby (4,3) stays put for as long as Claude stays in v9, waiting included",
+  "ms": 43
+ },
+ "e6a290f25a7b54cd": {
+  "ok": true,
+  "v": "in the built world, v9’s crate stands on lobby (5,3); on every one of the 951 moves from the 294 positions reachable in v9 and the lobby, from TEXT stopped on lobby (4,3) with Claude in the corridor, TEXT leaves lobby (4,3) only when Claude walks out of v9 onto it, and it lands on v8 (8,0); 274 of the 294 positions reachable in v9 and the lobby, from TEXT stopped on lobby (4,3) with Claude in the corridor have TEXT on v8 (8,0)",
+  "ms": 16
+ },
+ "e8bc9b09a55370a6": {
+  "ok": true,
+  "v": "replayed on the engine, after leg 9 TEXT is on (6,0) and TEXT IS SLIP is spelled in v8; none of the 55 positions reachable in v8 entered by its west door with TEXT IS SLIP standing in column 6 (moves that break it left out; Claude stays in v8) has Claude on (7,1)",
+  "ms": 5
+ },
+ "5324b9008386ac0e": {
+  "ok": true,
+  "v": "in the built world, the markers of 7.3 and 7.1 stand on v7 (1,2) and (2,0); replayed on the engine, when leg 11 starts, YOU is on plate a and gate x is open; replayed on the engine, four inputs into leg 12, YOU is on (2,2); replayed on the engine, five more, it is on (2,1); replayed on the engine, at the end of the leg it is on title (5,1), beside IS",
+  "ms": 0
+ },
+ "92c89ba76b7784b0": {
+  "ok": true,
+  "v": "replayed on the engine, after all 77 inputs the title spells QUEST IS YOU and nothing else; replayed on the engine, one more DOWN moves Claude to (6,2) and the QUEST crate to (7,2); all 45,187 positions reachable in the title after the chain (QUEST IS YOU; Claude stays on the title) have QUEST IS YOU",
+  "ms": 81
+ },
+ "5ca7ab7b71b099d1": {
+  "ok": true,
+  "v": "in the built world, the word tiles outside the sealed stages are CLAUDE title (1,1), 'S title (2,1), QUEST title (3,1), YOU v7 (3,1), SLIP v7 (6,1), IS v8 (6,1), TEXT v9 (5,0)",
+  "ms": 0
+ },
+ "7e9621d2e1fc5295": {
+  "ok": true,
+  "v": "in the built world, the lobby door is on row 3 and the v7…v12 crates stand on rows 3,3,3,3,3,3; in the built world, v7 doors west 1 / east 1, v8 west 1 / east 0, v9 west 1; in the built world, the lobby lets out on title (6,1), beside the QUEST crate at (7,1)",
+  "ms": 1
+ },
+ "a685d7899df65b8a": {
+  "ok": true,
+  "v": "from each floor door, with no word pushed or carried off, Claude reaches 41, 41, 41, 40, 40, 39, 32, 9, 9, 39, 39, 40 cells of v1…v12, and stands beside every one of their 62 markers",
+  "ms": 76
+ },
+ "1c86640696d4d9ef": {
+  "ok": true,
+  "v": "none of the 69 positions reachable in v9 entered by its floor door (Claude stays in v9) has TEXT outside column 5",
+  "ms": 0
+ },
+ "a97f2d5fe26c5ae6": {
+  "ok": true,
+  "v": "none of the 684 positions reachable in v7 with SLIP taken out (Claude enters by its floor or west door and stays in v7) has YOU on plate a (5,2)",
+  "ms": 0
+ },
+ "cce23c7387fb4de4": {
+  "ok": true,
+  "v": "replayed on the engine, the 77 inputs end with title (4,1) and title (5,1), and the title reads QUEST IS YOU; replayed on the engine, one more DOWN moves Claude to title (6,2) and the QUEST crate to title (7,2)",
+  "ms": 0
+ },
+ "e5b0239093def9b9": {
+  "ok": true,
+  "v": "the crate can knock 0.1 0.2 0.3 0.4 0.5 of the menu 0.1 0.2 0.3 0.4 0.5; all 45,187 positions reachable in the title after the chain (QUEST IS YOU; Claude stays on the title) have QUEST IS YOU; with a stand-in 0.0 (six entries), the crate can knock 0.0 0.1 0.2 0.3 0.4 0.5 of 0.0 0.1 0.2 0.3 0.4 0.5 over 38,709 title positions",
+  "ms": 3039
+ },
+ "977f4a4f490a2673": {
+  "ok": true,
+  "v": "replayed on the engine, knocking YOU west before IS flies parks it on title (4,1), and IS, shot with the plate empty, stops spent on lobby (2,3); replayed on the engine, Shift+R in the lobby and on the title leaves SLIP in v8, and YOU knocked east jams at v7 (7,1); replayed on the engine, Shift+R in the lobby, then in v7, puts IS, YOU and SLIP home with IS's shove back, and the chain then ends with QUEST IS YOU",
+  "ms": 3
+ },
+ "da12ca8e3e3c71c2": {
+  "ok": true,
+  "v": "replayed on the engine, from each of the five phases of the bob ((5,0) facing d: RRRRRRL; (5,1) facing d: RRRRWRRL; (5,2) facing d: RRRRRRL; (5,1) facing u: RRRRWRRL; (5,0) facing u: RRRRRRL), the recipe and six steps west post TEXT into v8 (8,0) with Claude on lobby (4,3)",
+  "ms": 1
+ },
+ "273f88a968d86098": {
+  "ok": true,
+  "v": "replayed on the engine, from the end of the chain, reinstalling v7, v8 and v9 puts the four words back as installed; replayed on the engine, from the trap, reinstalling v7, v8 and v9 puts the four words back as installed",
+  "ms": 2
+ }
+}

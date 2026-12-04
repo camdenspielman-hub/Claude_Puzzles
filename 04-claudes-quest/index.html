@@ -292,6 +292,7 @@ dl.keys dt { font-family: var(--mono); color: var(--gold); white-space: nowrap; 
 #end h1 { font: 400 clamp(38px, 9vw, 76px)/1 var(--serif); margin: 0 0 18px; letter-spacing: -.01em; text-wrap: balance; opacity: 0; animation: fadeup 1.6s 4s forwards; }
 #end h1 em { color: var(--accent); }
 #end p { font: 15px/1.6 var(--mono); margin: 0 auto 10px; max-width: 46ch; color: #55535c; opacity: 0; animation: fadeup 1.4s 5s forwards; }
+#end p.issues { font-size: 12px; max-width: 82ch; color: #7a7781; text-wrap: balance; animation-delay: 5.3s; }   /* a line from the update log */
 #end .acro { display: inline-grid; grid-template-columns: auto auto; gap: 1px 14px; text-align: left; font: 13px/1.5 var(--mono); margin: 14px auto 22px; color: #55535c; opacity: 0; animation: fadeup 1.4s 5.6s forwards; }
 #end .acro b { color: var(--accent); }
 #end .row { justify-content: center; opacity: 0; animation: fadeup 1.4s 6.4s forwards; }
@@ -377,6 +378,7 @@ dl.keys dt { font-family: var(--mono); color: var(--gold); white-space: nowrap; 
       <p id="end-stats"></p>
       <p>Twelve versions, each one a little more than the last, every one of them moved by your hands.</p>
       <p class="hint">The title screen still has two empty cells.</p>
+      <p class="issues">known issues: v7 has no brakes, v8 is rate-limited, v9 does not run without you.</p>
       <div class="acro" id="end-acro"></div>
       <div class="row"><button type="button" class="btn" id="end-stages">Stage select</button><button type="button" class="btn ghost" id="end-again">Start over</button></div>
     </div>
@@ -882,10 +884,12 @@ return { compile, step, reset, reinstall, travel, won, key, run, propsOf, propsA
 <script>
 /* Claude's Quest — the one world the game is played in, assembled from the stage list.
 
-     TITLE   the title screen is a room: the words CLAUDE 'S QUEST, two empty cells, a menu, and a crate.
-             The crate is the game.
-       LOBBY   (inside that crate) twelve crates, one per installed version: C L A U D E 'S Q U E S T
-         v1…v12  a room per version, holding one marker per stage
+     TITLE   the title screen is a room: the words CLAUDE 'S QUEST, two empty cells on a bedrock shelf, a menu,
+             and a crate. The crate is the game.
+       LOBBY   (inside that crate) twelve crates, one per installed version: C L A U D E 'S Q U E S T.
+               Its door is in its west wall, on the row of v7…v12, and lets out beside the crate on the title.
+         v1…v12  a room per version, holding one marker per stage. v7, v8 and v9 are laid out (VLAYOUT): they hold
+                 the words of the hidden chain, and their side doors line up with the lobby's door into one rail.
            stages  A sealed stage is entered by walking into its marker; it has no way out but the menu.
                    An open stage is a real crate standing in the version room, with a door of its own.
 
@@ -899,8 +903,18 @@ return { compile, step, reset, reinstall, travel, won, key, run, propsOf, propsA
 'use strict';
 const YOU = ['CLAUDE', 'YOU'], LSTOP = ['LEVEL', 'STOP'];
 const DIRS = ['r', 'd', 'l', 'u'];                                    // the engine's facing order
-const TITLE = { w: 13, h: 9, crate: [7, 1], words: [[1, 1, 'CLAUDE'], [2, 1, "'S"], [3, 1, 'QUEST']], spawn: [6, 1], menu: [2, 3] };
-const HUB = { w: 13, h: 7, door: { l: 6 }, spawn: [0, 1], top: 0, low: 3, last: [12, 5] };
+const TITLE = { w: 13, h: 9, crate: [7, 1], words: [[1, 1, 'CLAUDE'], [2, 1, "'S"], [3, 1, 'QUEST']], spawn: [6, 1], menu: [2, 3],
+  frame: [[1, 2], [2, 2], [3, 2], [4, 2], [5, 2]] };   // a bedrock shelf under CLAUDE 'S QUEST [ ] [ ]
+/* The hidden chain lives in three version rooms. A layout replaces the blank room: its map (words, plates, gates, bedrock),
+   its doors, extra fixed rules, quotas, facings, spawn, and the marker slots in stage-id order. */
+const VLAYOUT = {
+  7: { map: ['         ', '   Y  Z x', '     a   ', '     =   ', '         '], doors: { d: 4, l: 1, r: 1 }, rules: [['TEXT', 'SLIP']],
+       slots: [[1, 0], [2, 0], [6, 0], [1, 2], [7, 2], [0, 4]] },
+  8: { map: ['         ', '      I  ', '         ', ' = = = = ', '         '], doors: { d: 4, l: 1, r: 0 }, quota: [[6, 1, 1]], spawn: [4, 4],
+       slots: [[0, 3], [2, 3], [4, 3], [6, 3], [8, 3]] },
+  9: { map: ['=====T===', '         ', '===== ===', '  = = =  ', '         '], doors: { d: 4, l: 1 }, rules: [['TEXT', 'AUTO']], face: [[5, 0, 'd']], spawn: [4, 4],
+       slots: [[0, 3], [1, 3], [3, 3], [5, 3], [7, 3], [8, 3]] } };
+const HUB = { w: 13, h: 7, door: { l: 3 }, spawn: [0, 1], top: 0, low: 3, last: [12, 5] };
 const VROOM = { w: 9, h: 5, door: { d: 4 }, spawn: [4, 3],
   slots: [[1, 0], [3, 0], [5, 0], [7, 0], [1, 2], [3, 2], [5, 2], [7, 2]],
   open: { at: [5, 0], wall: [5, 2], stop: [3, 1], slots: [[1, 0], [3, 0], [7, 0], [1, 2], [3, 2], [7, 2]] } };
@@ -915,14 +929,15 @@ function buildWorld(STAGES, PHASES) {
   const places = [], rooms = [];
   places.push({ name: 'title', kind: 'title', rules: [YOU, LSTOP, ['QUEST', 'STOP']], theme: 0 });   // the game is a crate you can walk back into
   places.push({ name: 'lobby', kind: 'hub', up: 0, rules: [YOU, LSTOP], theme: 15 });
-  for (let v = 1; v <= NV; v++) places.push({ name: 'v' + v, kind: 'version', v, up: 1, rules: [YOU, LSTOP], theme: v });
+  for (let v = 1; v <= NV; v++) places.push({ name: 'v' + v, kind: 'version', v, up: 1, rules: [YOU, LSTOP].concat((VLAYOUT[v] || {}).rules || []), theme: v });
   const vplace = v => 1 + v, vroom = v => 1 + v;
 
   const title = { map: blank(TITLE.w, TITLE.h), place: 0, label: "CLAUDE'S QUEST", style: 'title', more: [], spawn: TITLE.spawn };
   const hub = { map: blank(HUB.w, HUB.h), place: 1, label: 'releases', style: 'hub', doors: HUB.door, pass: true, noun: 'QUEST', more: [], spawn: HUB.spawn };
   rooms.push(title, hub);
   const vr = [];
-  for (let v = 1; v <= NV; v++) { const R = { map: blank(VROOM.w, VROOM.h), place: vplace(v), label: (PHASES[v] || {}).ver || 'v' + v, style: 'version', doors: VROOM.door, pass: true, noun: 'LEVEL', more: [], spawn: VROOM.spawn }; vr.push(R); rooms.push(R); }
+  for (let v = 1; v <= NV; v++) { const X = VLAYOUT[v]; const R = { map: X ? X.map.slice() : blank(VROOM.w, VROOM.h), place: vplace(v), label: (PHASES[v] || {}).ver || 'v' + v, style: 'version', doors: X ? X.doors : VROOM.door, pass: true, noun: 'LEVEL', more: [], spawn: X && X.spawn || VROOM.spawn };
+    if (X && X.quota) R.quota = clone(X.quota); if (X && X.face) R.face = clone(X.face); vr.push(R); rooms.push(R); }
 
   // the stages, each a place of its own
   const byV = {}; STAGES.forEach(st => { (byV[st.phase] = byV[st.phase] || []).push(st); });
@@ -956,8 +971,9 @@ function buildWorld(STAGES, PHASES) {
   for (let v = 1; v <= NV; v++) {
     const R = vr[v - 1], list = byV[v] || [], opens = list.filter(st => st.open);
     if (opens.length > 1) throw new Error('one open stage per version, please (v' + v + ')');
-    let slots = VROOM.slots;
+    let slots = VLAYOUT[v] ? VLAYOUT[v].slots : VROOM.slots;
     if (opens.length) {
+      if (VLAYOUT[v]) throw new Error('v' + v + ': a laid-out version room has no open stage');
       const o = VROOM.open, st = opens[0], d = (st.rooms[0].doors || {});
       if (d.d == null) throw new Error(st.id + ': an open stage needs a door in its bottom wall (doors: { d: column })');
       setc(R.map, o.wall[0], o.wall[1], '='); setc(R.map, o.stop[0], o.stop[1], '=');
@@ -973,6 +989,7 @@ function buildWorld(STAGES, PHASES) {
   for (let v = 1; v <= NV; v++) { const x = 1 + 2 * ((v - 1) % 6), y = v <= 6 ? HUB.top : HUB.low; hub.more.push([x, y, { room: vroom(v), noun: 'LEVEL' }]); }
   (byV[13] || []).forEach(st => { hub.more.push([HUB.last[0], HUB.last[1], { lvl: st.id }]); info[st.id].marker = [1, HUB.last[0], HUB.last[1]]; });
   // the title screen: the title, the game, and a menu that cannot be used yet
+  TITLE.frame.forEach(c => setc(title.map, c[0], c[1], '='));
   TITLE.words.forEach(w => title.more.push([w[0], w[1], { word: w[2] }]));
   title.more.push([TITLE.crate[0], TITLE.crate[1], { room: 1, noun: 'QUEST' }]);
   (byV[14] || []).slice().sort((a, b) => a.id < b.id ? -1 : 1).forEach((st, k) => {
@@ -999,7 +1016,7 @@ function faceSpawn(L, W, s, id) {
   if (!inf || x < 0 || (s[x] & 3) === inf.face) return s;
   const t = Int16Array.from(s); t[x] = (t[x] & ~3) | inf.face; return t;
 }
-return { buildWorld, framers, faceSpawn, TITLE, HUB, VROOM, MENU, NV };
+return { buildWorld, framers, faceSpawn, TITLE, HUB, VROOM, VLAYOUT, MENU, NV };
 });
 
 </script>
@@ -2033,7 +2050,10 @@ const ARROW = { u: '↑', d: '↓', l: '←', r: '→', w: '·' };
 const W = WB.buildWorld(STAGES, PHASES), L = E.compile(W.src), FR = WB.framers(L, W), PM = W.src.places;
 const PORTAL = {}, MARKER = {}, LVLS = [];
 L.ents.forEach(e => { if (e.kind === 'lvl' && W.info[e.stage]) { PORTAL[e.i] = W.info[e.stage].room; MARKER[e.stage] = e.i; LVLS.push(e.i); } });
-const SIG = [L.len, L.n, L.ncell, STAGES.map(s => s.id + ':' + s.rooms.length).join(',')].join('|');
+// a saved world is only reloaded into the same world: counts, stages, and every room's map, doors and contents
+// (the version rooms hold words now, so a moved wall or word must not inherit an old save's positions)
+const hashText = t => { let h = 2166136261; for (let k = 0; k < t.length; k++) { h ^= t.charCodeAt(k); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const SIG = [L.len, L.n, L.ncell, STAGES.map(s => s.id + ':' + s.rooms.length).join(','), hashText(JSON.stringify(W.src.rooms))].join('|');
 const CAMPAIGN = STAGES.filter(s => s.phase <= 13 && !s.annex), SECRET = STAGES.filter(s => s.phase === 14), ANNEX = STAGES.filter(s => s.annex);
 const BYID = {}; STAGES.forEach(s => { BYID[s.id] = s; });
 const NV = WB.NV, VPLACE = v => 1 + v, VROOM = v => 1 + v;
@@ -2047,7 +2067,7 @@ function loadSave() { try { const j = JSON.parse(localStorage.getItem(SAVE_KEY) 
 function writeSave() { try { save.world = Array.from(G.s); save.sig = SIG; localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* storage is optional */ } }
 function saveSoon() { clearTimeout(G.saveT); G.saveT = setTimeout(writeSave, 900); }
 
-const G = { s: L.init, hist: [], base: 0, lock: true, mode: 'title', skin: 1, era: 1, auto: null, revealed: {}, tab: 'stages', onGo: null, frame: 0, gen: 0, saveT: 0, last: null };
+const G = { s: L.init, hist: [], base: 0, lock: true, mode: 'title', skin: 1, era: 1, auto: null, revealed: {}, tab: 'stages', onGo: null, frame: 0, gen: 0, saveT: 0, last: null, sure: null };
 let app, R, FX, SND;
 
 const focus = s => E.focusOf(L, s || G.s);
@@ -2139,7 +2159,7 @@ function hudPlace() {
   const p = focus(), m = PM[p], id = stageOf(p), st = id ? BYID[id] : null;
   $('b-ver').textContent = id ? (id === '∞' ? 'v∞' : m.kind === 'secret' ? 'v0' : id) : m.kind === 'version' ? PHASES[m.v].ver : m.kind === 'hub' ? 'v' + Math.min(12, save.installed) : '';
   $('stagename').textContent = st ? st.name : placeName(p);
-  $('note').textContent = st ? st.note : m.kind === 'version' ? PHASES[m.v].line + (QUIPS[m.v] ? '  ·  ' + QUIPS[m.v] : '') : m.kind === 'hub' ? 'Every version is a room. Walk into one.' : m.kind === 'title' ? 'The menu does nothing. Yet.' : '';
+  $('note').textContent = st ? st.note : m.kind === 'version' ? PHASES[m.v].line + (QUIPS[m.v] ? '  ·  ' + QUIPS[m.v] : '') : m.kind === 'hub' ? 'Every version is a room. Walk into one.' : m.kind === 'title' ? (save.secret ? 'The menu works now. The game has to open it.' : 'The menu does nothing. Yet.') : '';
   const k = $('keys'); k.textContent = '';
   const add = (key, what) => { const s = el('span'); s.appendChild(el('b', '', key)); s.appendChild(document.createTextNode(' ' + what)); k.appendChild(s); };
   add('←↑↓→', 'move'); add('Z', 'undo');
@@ -2226,10 +2246,21 @@ function setWorldState(s, o) {
   frameView(o.snap);
   hudPlace(); saveSoon();
 }
-function placeAvatar(s, place, cell) {
-  const ns = Int16Array.from(s); ns[L.avatar] = cell; if (L.fslot >= 0) ns[L.fslot] = place;
-  const pr = E.propsAll(L, ns); for (let i = 0; i < L.n; i++) if (i !== L.avatar && ns[i] === cell && (pr[i] & E.SOLID)) return E.travel(L, s, place) || ns;
-  return ns;
+/* Where Claude comes out of a stage: the first free cell of the marker's room, trying below the marker, the room's
+   spawn, above, right, left. Free means inside the room, not bedrock, a wall or a shut gate, and nothing solid on it
+   (words are solid). Failing all five, the lobby's spawn; null if that is taken too. */
+function exitState(s, m) {
+  const [room, x, y] = m, R0 = L.rooms[room], place = L.rplace[room], pr = E.propsAll(L, s), open = E.gates(L, s);
+  const at = (X, Y) => X >= 0 && Y >= 0 && X < R0.w && Y < R0.h ? E.cell(L, room, X, Y) : -1;
+  const free = c => {
+    if (c < 0 || L.cr[c] !== room || L.stat[c] || (L.gate[c] && !open[L.gate[c]])) return false;
+    for (let i = 0; i < L.n; i++) if (i !== L.avatar && s[i] === c && (pr[i] & E.SOLID)) return false;
+    return true;
+  };
+  for (const c of [at(x, y + 1), L.places[place].spawn, at(x, y - 1), at(x + 1, y), at(x - 1, y)]) if (free(c)) {
+    const ns = Int16Array.from(s); ns[L.avatar] = c; if (L.fslot >= 0) ns[L.fslot] = place; return ns;
+  }
+  return E.travel(L, s, 1);
 }
 function enterStage(id, o) {
   o = o || {}; const inf = W.info[id]; if (!inf) return;
@@ -2241,14 +2272,15 @@ function enterStage(id, o) {
   SND.sfx('portal', 1);
 }
 function exitStage(id, o) {
-  o = o || {}; const m = W.info[id] && W.info[id].marker; if (!m) return;
-  G.gen++; G.auto = stopAuto();
-  const [room, x, y] = m, R0 = L.rooms[room], place = L.rplace[room];
-  const below = y + 1 < R0.h ? E.cell(L, room, x, y + 1) : y > 0 ? E.cell(L, room, x, y - 1) : E.cell(L, room, x, y);
-  const s = placeAvatar(G.s, place, below);
-  G.hist = []; G.base = 0; G.lock = false; G.mode = 'play';
+  o = o || {}; const m = W.info[id] && W.info[id].marker; if (!m) return false;
+  G.gen++; G.auto = stopAuto(); G.lock = false; G.mode = 'play';
+  const s = exitState(G.s, m);
+  if (!s) { SND.sfx('refuse'); toast('409 · Conflict: something is standing everywhere Claude could come out. Leave from another stage (Esc).', '', 4200); return false; }
+  if (focus(s) !== L.rplace[m[0]]) toast('Something is standing where Claude comes out of ' + id + '. Rerouted to the lobby.', '', 3200);
+  G.hist = []; G.base = 0;
   setWorldState(s, { skin: true });
   if (!o.quiet) SND.sfx('portal', 0);
+  return true;
 }
 function goVersion(v) { const place = VPLACE(v), s = E.travel(L, G.s, place); if (!s) return; G.gen++; G.hist = []; G.base = 0; G.lock = false; G.mode = 'play'; setWorldState(s, { skin: true }); }
 function markerAhead(s, a, who) {
@@ -2278,6 +2310,7 @@ function act(a) {
   if (a === 'q') return leave();
   if (a === 'x' || a === 'X') return restart(a === 'X');
   const s = G.s, ev = { moves: [] }, f0 = focus(s);
+  if (a !== 'w' && secretDue(s)) return secretMoment();               // the title was already a sentence when the game shipped
   if (a === 'w' && !hasAuto(f0)) { R.nudge('d'); return false; }
   const rulesBefore = ruleList(s), satBefore = R.sat.slice();
   const ns = E.step(L, s, a, ev);
@@ -2301,7 +2334,7 @@ function act(a) {
   const id = stageOf(f1);
   if (id === '2.0' && !save.learned) { /* handled by restart */ }
   if (ns[L.avatar] < 0 && !stageOf(f1)) { later(() => respawn(f1), 700); }
-  if (!save.secret && f1 === 0 && questIsYou(ns)) { secretMoment(); return true; }
+  if (secretDue(ns)) return secretMoment();
   if (id && E.won(L, ns, f1)) win(id);
   saveSoon();
   return true;
@@ -2312,11 +2345,28 @@ function respawn(p) {
   toast('Segmentation fault (core dumped). Claude has been restored from a backup.', '', 3200); SND.sfx('glitch');
 }
 function questIsYou(s) { return !!(E.propsOf(L, s, 0)[E.NOUN.QUEST] & E.YOU); }
+// CLAUDE 'S QUEST IS YOU counts once the game has shipped, on the first move that ends on the title screen. Spelled
+// earlier, it already works (the crate walks) but the menu stays dead until then.
+function secretDue(s) { return !save.secret && save.finished && focus(s) === 0 && questIsYou(s); }
+// the words a reinstall would take off the title screen, in reading order (after the secret: IS and YOU, out of the socket)
+function offTitle(s0, s1) {
+  const out = []; for (let i = 0; i < L.n; i++) if (L.isTok[i] && s0[i] >= 0 && L.rplace[L.cr[s0[i]]] === 0 && (s1[i] < 0 || L.rplace[L.cr[s1[i]]] !== 0)) out.push(i);
+  return out.sort((a, b) => s0[a] - s0[b]).map(i => L.ents[i].text);
+}
+const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const SURE_MS = 3500;                                                // how long a second Shift+R counts as "again"
 function restart(full) {
   const id = stageHere();
   if (!id) {
     if (!full || !save.revealed) { toast(save.revealed ? 'Nothing to restart out here. Shift+R puts this room back as shipped.' : 'nothing to restart', '', 2200); return false; }
     const p = focus(), s0 = G.s, ns0 = E.reinstall(L, s0, p); if (!ns0.some((c, i) => c !== s0[i])) { toast('This room is already as shipped.', '', 1600); return false; }
+    // after the secret, a reinstall that would pull words off the title screen (IS and YOU out of the socket) asks twice
+    const lost = save.secret ? offTitle(s0, ns0) : [];
+    if (lost.length && !(G.sure && G.sure.s === s0 && G.sure.p === p && Date.now() < G.sure.until)) {
+      G.sure = { s: s0, p, until: Date.now() + SURE_MS }; SND.sfx('refuse');
+      toast('This sends ' + andList(lost) + ' home. Shift+R again to do it.', '', SURE_MS - 300); return false;
+    }
+    G.sure = null;
     G.hist.push({ s: s0, a: 'X', base: G.base }); G.s = ns0; R.update(ns0, s0, { moves: [] }, null, moveDur(), 'reset'); frameView();
     SND.sfx('reset'); if (!calm) FX.hit('glitch', 0.7, 0.35);
     toast('Reinstalled ' + placeName(p) + '. Everything that wandered in here has been sent home.', '', 3200);
@@ -2341,7 +2391,7 @@ function leave() {
   const id = stageHere();
   if (!id) return false;
   if (!save.revealed) { openDrawer('stages'); return false; }
-  exitStage(id); return true;
+  return exitStage(id);
 }
 function juice(a, ev, rulesBefore, satBefore, prev) {
   const sk = G.skin, pushes = ev.moves.filter(m => m.pushed);
@@ -2474,6 +2524,7 @@ function reveal() {
 function secretMoment() {
   save.secret = true; writeSave(); G.lock = true; SND.sfx('glitch'); if (!calm) { FX.hit('glitch', 1, 2); FX.hit('hue', 1, 2.5); FX.hit('ca', 0.04, 2); }
   typeLines(["> CLAUDE 'S QUEST IS YOU", '  parsing… ok', '  the game is now the player', '  the player is now the game', '> menu enabled'], () => { G.lock = false; hudPlace(); toast('The menu works now.', 'big', 2600); });
+  return true;
 }
 
 function finale() {
@@ -2510,7 +2561,7 @@ function renderTab() {
   document.querySelectorAll('#drawer [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === G.tab ? 'true' : 'false'));
   const here = stageHere();
   if (G.tab === 'stages') {
-    if (save.revealed) { const row = el('div', 'row'); const b = el('button', 'btn ghost', here ? 'Leave ' + here + ' (Q)' : 'Go to the lobby'); b.type = 'button'; b.onclick = () => { closeDrawer(); if (here) exitStage(here); else { const s = E.travel(L, G.s, 1); if (s) { G.hist = []; setWorldState(s, { skin: true }); } } }; row.appendChild(b); body.appendChild(row); }
+    if (save.revealed) { const row = el('div', 'row'); const b = el('button', 'btn ghost', here ? 'Leave ' + here + ' (Q)' : 'Go to the lobby'); b.type = 'button'; b.onclick = () => { closeDrawer(); if (here) exitStage(here); else { const s = E.travel(L, G.s, 1); if (s) { G.hist = []; setWorldState(s, { skin: true }); } else { SND.sfx('refuse'); toast('409 · Conflict: something is standing where Claude arrives in the lobby. Enter any stage from this menu and press Q.', '', 4200); } } }; row.appendChild(b); body.appendChild(row); }
     for (let v = 1; v <= 14; v++) {
       const list = STAGES.filter(s => s.phase === v); if (!list.length) continue;
       if (v === 14 && !save.secret) continue;

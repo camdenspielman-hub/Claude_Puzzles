@@ -26,32 +26,42 @@
  },
  "12.1": {
   "steps": {
-   "190e471894c61793": {
+   "42558e1e752c9a4f": {
     "ok": true,
-    "v": "no such position occurs anywhere among the 5,663 reachable positions",
-    "n": 5663
+    "v": "in none of the 850 reachable positions is anything but you on b, or you in gate y; and with no restart made while the house is on the top row, an exhaustive search of 720 positions finds no solution",
+    "n": 1570
    },
-   "be7969e7a1598f33": {
+   "36bd6d2028db3d9a": {
     "ok": true,
-    "v": "with the house kept out of the gate, an exhaustive search of 2,143 positions finds no solution; and on every one of the 33,535 possible moves, the house enters the gate only when the bot shoves it with you outside",
-    "n": 7806
+    "v": "on every one of the 5,026 possible moves, the house enters gate y only when the bot shoves it with the crate on a and you on b, and the crate leaves a only by a restart; and with the crate kept off a, an exhaustive search of 201 positions finds no solution",
+    "n": 1901
    },
-   "3ed2411374481911": {
+   "a6c2ccd3da4b7fe7": {
     "ok": true,
-    "v": "with that removed, an exhaustive search of 2,346 positions finds no solution",
-    "n": 2346
+    "v": "no such position occurs anywhere among the 271 reachable positions",
+    "n": 271
    },
-   "c3cfb7e7663be09a": {
+   "a79d834c588efd68": {
     "ok": true,
-    "v": "breadth-first search over 3,005 positions: 20 is the shortest",
-    "n": 3005
+    "v": "on every one of the 5,026 possible moves, when the crate lands on a you are on the cell west of it or in the house; and with you kept out of gate x, an exhaustive search of 350 positions finds no solution",
+    "n": 1200
+   },
+   "a1cd6300228f98ff": {
+    "ok": true,
+    "v": "on every one of the 5,026 possible moves, the crate lands on the dot only straight out of the house in the corner; and every solution restarts at least three times (allowing only 2 leaves no solution (1,667 positions searched); allowing 3 is enough)",
+    "n": 2517
+   },
+   "272061d7304ec51a": {
+    "ok": true,
+    "v": "breadth-first search over 718 positions: 24 is the shortest",
+    "n": 718
    }
   },
   "walk": {
-   "sig": "38dea93e40953352",
-   "sol": "uurllxlldluxlllurrrr",
-   "shortest": 20,
-   "positions": 3005
+   "sig": "88886c32f33ec880",
+   "sol": "lrxrrrwldllurdwwxrrlllxr",
+   "shortest": 24,
+   "positions": 718
   }
  },
  "12.2": {

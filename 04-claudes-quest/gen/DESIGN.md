@@ -151,7 +151,7 @@ For every stage add `K['<id>'] = { walk, steps }` in the same file (see w01–w0
   | `c.always(pred)` | `pred` holds for every move between reachable positions |
   | `c.dead(statePred)` | every reachable position with this property is lost (`c.dead(p, true)`: …without a restart) |
   | `c.unreachable(statePred)` / `c.reachable(statePred)` | no / some reachable position has this property |
-  | `c.before(isA, isB)` | no solution does B before A has happened |
+  | `c.before(isA, isB)` | every solution does B before A has happened (B is forbidden until A has happened, and then nothing wins). Note the order: the event that must come *first* is the *second* argument |
   | `c.fewest(pred, k)` | every solution has at least k moves matching `pred`, and k is enough |
   | `c.neverEnds(statePred)` / `c.canEnd(statePred)` | no / some winning position has this property |
   | `c.offers(s)` | the shoves available from position `s` by walking only |

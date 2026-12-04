@@ -49,7 +49,7 @@ function ctx(st) {
     const r = solve(L, S({ goal: () => false, forbid: (s, a, ns, f, ev) => { edges++; if (!pred(s, a, ns, ev)) { bad++; if (!firstBad) firstBad = { s, a, ns }; } return false; } }));
     return { ok: bad === 0 && !r.capped, n: r.n, edges, bad, firstBad, say: 'checked on every one of the ' + fmt(edges) + ' possible moves between the ' + fmt(r.n) + ' reachable positions' };
   };
-  /* A before B: forbid B until A has happened */
+  /* c.before(isA, isB): every solution does B before A first happens. B is forbidden until A has happened; if nothing then wins, B had to come first. */
   c.before = (isA, isB) => { const r = solve(L, S({ flags0: 0, flag: (f, s, a, ns, ev) => f || (isA(s, a, ns, ev) ? 1 : 0), forbid: (s, a, ns, f, ev) => !f && !isA(s, a, ns, ev) && isB(s, a, ns, ev) })); return { ok: !r.solved && !r.capped, n: r.n, say: 'forbidding the second before the first leaves no solution (' + fmt(r.n) + ' positions searched)' }; };
   /* fewest occurrences of an event in any solution */
   c.fewest = (isEv, k) => {

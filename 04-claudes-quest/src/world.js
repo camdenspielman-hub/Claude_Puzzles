@@ -1,9 +1,11 @@
 /* Claude's Quest — the one world the game is played in, assembled from the stage list.
 
-     TITLE   the title screen is a room: the words CLAUDE 'S QUEST, two empty cells, a menu, and a crate.
-             The crate is the game.
-       LOBBY   (inside that crate) twelve crates, one per installed version: C L A U D E 'S Q U E S T
-         v1…v12  a room per version, holding one marker per stage
+     TITLE   the title screen is a room: the words CLAUDE 'S QUEST, two empty cells on a bedrock shelf, a menu,
+             and a crate. The crate is the game.
+       LOBBY   (inside that crate) twelve crates, one per installed version: C L A U D E 'S Q U E S T.
+               Its door is in its west wall, on the row of v7…v12, and lets out beside the crate on the title.
+         v1…v12  a room per version, holding one marker per stage. v7, v8 and v9 are laid out (VLAYOUT): they hold
+                 the words of the hidden chain, and their side doors line up with the lobby's door into one rail.
            stages  A sealed stage is entered by walking into its marker; it has no way out but the menu.
                    An open stage is a real crate standing in the version room, with a door of its own.
 
@@ -17,8 +19,18 @@
 'use strict';
 const YOU = ['CLAUDE', 'YOU'], LSTOP = ['LEVEL', 'STOP'];
 const DIRS = ['r', 'd', 'l', 'u'];                                    // the engine's facing order
-const TITLE = { w: 13, h: 9, crate: [7, 1], words: [[1, 1, 'CLAUDE'], [2, 1, "'S"], [3, 1, 'QUEST']], spawn: [6, 1], menu: [2, 3] };
-const HUB = { w: 13, h: 7, door: { l: 6 }, spawn: [0, 1], top: 0, low: 3, last: [12, 5] };
+const TITLE = { w: 13, h: 9, crate: [7, 1], words: [[1, 1, 'CLAUDE'], [2, 1, "'S"], [3, 1, 'QUEST']], spawn: [6, 1], menu: [2, 3],
+  frame: [[1, 2], [2, 2], [3, 2], [4, 2], [5, 2]] };   // a bedrock shelf under CLAUDE 'S QUEST [ ] [ ]
+/* The hidden chain lives in three version rooms. A layout replaces the blank room: its map (words, plates, gates, bedrock),
+   its doors, extra fixed rules, quotas, facings, spawn, and the marker slots in stage-id order. */
+const VLAYOUT = {
+  7: { map: ['         ', '   Y  Z x', '     a   ', '     =   ', '         '], doors: { d: 4, l: 1, r: 1 }, rules: [['TEXT', 'SLIP']],
+       slots: [[1, 0], [2, 0], [6, 0], [1, 2], [7, 2], [0, 4]] },
+  8: { map: ['         ', '      I  ', '         ', ' = = = = ', '         '], doors: { d: 4, l: 1, r: 0 }, quota: [[6, 1, 1]], spawn: [4, 4],
+       slots: [[0, 3], [2, 3], [4, 3], [6, 3], [8, 3]] },
+  9: { map: ['=====T===', '         ', '===== ===', '  = = =  ', '         '], doors: { d: 4, l: 1 }, rules: [['TEXT', 'AUTO']], face: [[5, 0, 'd']], spawn: [4, 4],
+       slots: [[0, 3], [1, 3], [3, 3], [5, 3], [7, 3], [8, 3]] } };
+const HUB = { w: 13, h: 7, door: { l: 3 }, spawn: [0, 1], top: 0, low: 3, last: [12, 5] };
 const VROOM = { w: 9, h: 5, door: { d: 4 }, spawn: [4, 3],
   slots: [[1, 0], [3, 0], [5, 0], [7, 0], [1, 2], [3, 2], [5, 2], [7, 2]],
   open: { at: [5, 0], wall: [5, 2], stop: [3, 1], slots: [[1, 0], [3, 0], [7, 0], [1, 2], [3, 2], [7, 2]] } };
@@ -33,14 +45,15 @@ function buildWorld(STAGES, PHASES) {
   const places = [], rooms = [];
   places.push({ name: 'title', kind: 'title', rules: [YOU, LSTOP, ['QUEST', 'STOP']], theme: 0 });   // the game is a crate you can walk back into
   places.push({ name: 'lobby', kind: 'hub', up: 0, rules: [YOU, LSTOP], theme: 15 });
-  for (let v = 1; v <= NV; v++) places.push({ name: 'v' + v, kind: 'version', v, up: 1, rules: [YOU, LSTOP], theme: v });
+  for (let v = 1; v <= NV; v++) places.push({ name: 'v' + v, kind: 'version', v, up: 1, rules: [YOU, LSTOP].concat((VLAYOUT[v] || {}).rules || []), theme: v });
   const vplace = v => 1 + v, vroom = v => 1 + v;
 
   const title = { map: blank(TITLE.w, TITLE.h), place: 0, label: "CLAUDE'S QUEST", style: 'title', more: [], spawn: TITLE.spawn };
   const hub = { map: blank(HUB.w, HUB.h), place: 1, label: 'releases', style: 'hub', doors: HUB.door, pass: true, noun: 'QUEST', more: [], spawn: HUB.spawn };
   rooms.push(title, hub);
   const vr = [];
-  for (let v = 1; v <= NV; v++) { const R = { map: blank(VROOM.w, VROOM.h), place: vplace(v), label: (PHASES[v] || {}).ver || 'v' + v, style: 'version', doors: VROOM.door, pass: true, noun: 'LEVEL', more: [], spawn: VROOM.spawn }; vr.push(R); rooms.push(R); }
+  for (let v = 1; v <= NV; v++) { const X = VLAYOUT[v]; const R = { map: X ? X.map.slice() : blank(VROOM.w, VROOM.h), place: vplace(v), label: (PHASES[v] || {}).ver || 'v' + v, style: 'version', doors: X ? X.doors : VROOM.door, pass: true, noun: 'LEVEL', more: [], spawn: X && X.spawn || VROOM.spawn };
+    if (X && X.quota) R.quota = clone(X.quota); if (X && X.face) R.face = clone(X.face); vr.push(R); rooms.push(R); }
 
   // the stages, each a place of its own
   const byV = {}; STAGES.forEach(st => { (byV[st.phase] = byV[st.phase] || []).push(st); });
@@ -74,8 +87,9 @@ function buildWorld(STAGES, PHASES) {
   for (let v = 1; v <= NV; v++) {
     const R = vr[v - 1], list = byV[v] || [], opens = list.filter(st => st.open);
     if (opens.length > 1) throw new Error('one open stage per version, please (v' + v + ')');
-    let slots = VROOM.slots;
+    let slots = VLAYOUT[v] ? VLAYOUT[v].slots : VROOM.slots;
     if (opens.length) {
+      if (VLAYOUT[v]) throw new Error('v' + v + ': a laid-out version room has no open stage');
       const o = VROOM.open, st = opens[0], d = (st.rooms[0].doors || {});
       if (d.d == null) throw new Error(st.id + ': an open stage needs a door in its bottom wall (doors: { d: column })');
       setc(R.map, o.wall[0], o.wall[1], '='); setc(R.map, o.stop[0], o.stop[1], '=');
@@ -91,6 +105,7 @@ function buildWorld(STAGES, PHASES) {
   for (let v = 1; v <= NV; v++) { const x = 1 + 2 * ((v - 1) % 6), y = v <= 6 ? HUB.top : HUB.low; hub.more.push([x, y, { room: vroom(v), noun: 'LEVEL' }]); }
   (byV[13] || []).forEach(st => { hub.more.push([HUB.last[0], HUB.last[1], { lvl: st.id }]); info[st.id].marker = [1, HUB.last[0], HUB.last[1]]; });
   // the title screen: the title, the game, and a menu that cannot be used yet
+  TITLE.frame.forEach(c => setc(title.map, c[0], c[1], '='));
   TITLE.words.forEach(w => title.more.push([w[0], w[1], { word: w[2] }]));
   title.more.push([TITLE.crate[0], TITLE.crate[1], { room: 1, noun: 'QUEST' }]);
   (byV[14] || []).slice().sort((a, b) => a.id < b.id ? -1 : 1).forEach((st, k) => {
@@ -117,5 +132,5 @@ function faceSpawn(L, W, s, id) {
   if (!inf || x < 0 || (s[x] & 3) === inf.face) return s;
   const t = Int16Array.from(s); t[x] = (t[x] & ~3) | inf.face; return t;
 }
-return { buildWorld, framers, faceSpawn, TITLE, HUB, VROOM, MENU, NV };
+return { buildWorld, framers, faceSpawn, TITLE, HUB, VROOM, VLAYOUT, MENU, NV };
 });

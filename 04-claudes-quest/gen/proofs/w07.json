@@ -156,10 +156,10 @@
  },
  "7.5": {
   "steps": {
-   "a07b02a02846c116": {
+   "a1d3e657dbdcd40d": {
     "ok": true,
-    "v": "no winning position of that kind is reachable (6,243 positions searched); no winning position of that kind is reachable (6,243 positions searched); no winning position of that kind is reachable (6,243 positions searched)",
-    "n": 18729
+    "v": "no winning position of that kind is reachable (6,243 positions searched); no winning position of that kind is reachable (6,243 positions searched); no winning position of that kind is reachable (6,243 positions searched); of the 6,243 positions reachable, 682 have this property and none of them can still be won; of the 6,243 positions reachable, 335 have this property and none of them can still be won",
+    "n": 31215
    },
    "156318f109936107": {
     "ok": true,

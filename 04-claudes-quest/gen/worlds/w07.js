@@ -196,14 +196,15 @@ K['7.5'] = {
   ],
   steps: [
     { h: 'The crates cross over: the top one ends on the right-hand dot, the bottom one on the top-left dot, the middle one in the bottom-left corner.',
-      p: 'Each outer crate starts with its Claude on the side towards its own row\'s dot, so its first shove sends it the other way: the top crate to the east edge, the bottom crate to the west edge (the wall at (5,4) would stop it short of the right-hand dot anyway). There each one is in line with the dot on the other side.',
+      p: 'Each outer crate starts with its Claude on the side towards its own row\'s dot (and the wall at (5,4) would stop the bottom one short of it anyway), in the spot it has to be shoved from: South between the bottom crate and the wall, North west of the top crate in its row. Step off that spot with the crate unshoved and the stage is lost, so the game opens with those two shoves: the top crate to the east edge, the bottom one to the west edge. There each one is in line with the dot on the other side, and the corner below the bottom one is the middle crate\'s.',
       check: c => { const top = c.thing(3, 1), bot = c.thing(3, 4), mid = c.thing(5, 2);
-        return c.all([c.neverEnds(s => !c.is(s, top, 6, 4)), c.neverEnds(s => !c.is(s, bot, 0, 1)), c.neverEnds(s => !c.is(s, mid, 0, 5))]); } },
+        return c.all([c.neverEnds(s => !c.is(s, top, 6, 4)), c.neverEnds(s => !c.is(s, bot, 0, 1)), c.neverEnds(s => !c.is(s, mid, 0, 5)),
+          c.dead(s => c.kindAt(s, 'crate', 3, 4) && !c.kindAt(s, 'claude', 4, 4)), c.dead(s => c.kindAt(s, 'crate', 3, 1) && ![0, 1, 2].some(x => c.kindAt(s, 'claude', x, 1)))]); } },
     { h: 'Both of those dots need a Claude as the stopper.',
       p: 'A crate slid up the west edge stops on the top-left dot only against something in the corner above it; one slid down the east edge stops on the right-hand dot only against something in the corner below it. A crate in either corner is stuck there for good, so it has to be one of you, and since you both move on every key, the other one is the pusher.',
       check: c => c.all([c.without((s, a, ns) => lands(c, 0, 1)(s, a, ns) && c.kindAt(ns, 'claude', 0, 0)), c.without((s, a, ns) => lands(c, 6, 4)(s, a, ns) && c.kindAt(ns, 'claude', 6, 5)),
         c.dead(s => c.kindAt(s, 'crate', 0, 0)), c.dead(s => c.kindAt(s, 'crate', 6, 5))]) },
-    { h: 'The top-left dot is filled first, with North in the corner; the right-hand one after it, with South in the corner. Whoever sits first pushes second.',
+    { h: 'The top-left dot is filled first, with North in the corner, and the right-hand one after it, with South in the corner: whoever sits first pushes second.',
       p: 'After the first seat the sitter is in the top-left corner and the pusher just below the crate, two rows down. Slid east together, they end on either side of the crate at (6,1), and on the next key down the lower one, South, reaches the corner first.',
       check: c => { const n = c.thing(2, 1), so = c.thing(4, 4);
         return c.all([c.before(lands(c, 6, 4), lands(c, 0, 1)), c.without((s, a, ns) => lands(c, 0, 1)(s, a, ns) && c.is(ns, n, 0, 0)), c.without((s, a, ns) => lands(c, 6, 4)(s, a, ns) && c.is(ns, so, 6, 5))]); } },

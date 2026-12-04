@@ -91,37 +91,42 @@
  },
  "9.3": {
   "steps": {
-   "cbe60820b519ff25": {
+   "ecf643615147b72d": {
     "ok": true,
-    "v": "with that removed, an exhaustive search of 43 positions finds no solution",
-    "n": 43
+    "v": "checked on every one of the 4,076 possible moves between the 1,504 reachable positions; with that removed, an exhaustive search of 509 positions finds no solution",
+    "n": 2013
    },
-   "7e656d75de9cf55a": {
+   "38c7412610156619": {
     "ok": true,
-    "v": "checked on every one of the 1,273 possible moves between the 416 reachable positions",
-    "n": 416
+    "v": "forbidding the second before the first leaves no solution (379 positions searched); of the 1,504 positions reachable, 130 have this property and none of them can still be won",
+    "n": 1883
    },
-   "a1bb589ee570846a": {
+   "9703935733e072dc": {
     "ok": true,
-    "v": "with that removed, an exhaustive search of 303 positions finds no solution",
-    "n": 303
+    "v": "checked on every one of the 4,076 possible moves between the 1,504 reachable positions; with that removed, an exhaustive search of 771 positions finds no solution",
+    "n": 2275
    },
-   "0be399e6937ac3c0": {
+   "5361ec4160cd96ad": {
     "ok": true,
-    "v": "no winning position of that kind is reachable (416 positions searched); with every shove by a walking thing removed, the best is 25 inputs, against 15 with it (362 positions searched)",
-    "n": 778
+    "v": "of the 1,504 positions reachable, 43 have this property and none of them can still be won",
+    "n": 1504
    },
-   "8e3daab25621c190": {
+   "2ff8fe9437d2b76a": {
     "ok": true,
-    "v": "breadth-first search over 171 positions",
-    "n": 171
+    "v": "forbidding the second before the first leaves no solution (1,366 positions searched); allowing only 1 leaves no solution (1,512 positions searched); allowing 2 is enough; no winning position of that kind is reachable (1,504 positions searched)",
+    "n": 4382
+   },
+   "b9ffa5eb5505ff77": {
+    "ok": true,
+    "v": "breadth-first search over 764 positions",
+    "n": 764
    }
   },
   "walk": {
-   "sig": "ce407c8f53088030",
-   "sol": "ldullddlrrrrlww",
-   "shortest": 15,
-   "positions": 171
+   "sig": "cfd43cdd22d8e5ab",
+   "sol": "dlllluuddrrrrulllwww",
+   "shortest": 20,
+   "positions": 764
   }
  },
  "9.4": {

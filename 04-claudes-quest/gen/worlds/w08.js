@@ -137,8 +137,8 @@ K['8.3'] = {
         return { ok: d.ok && w.ok, n: d.n + w.n, say: d.say + '; and forbidding the shove that moves the disk south from (3,1) to (3,2) leaves no solution (' + c.fmt(w.n) + ' positions searched)' }; } },
     { h: 'To shove the disk south, Claude has to stand above it, and the only way up there is past the crate: shove it west first.', p: 'Walking, Claude reaches only the east column and the square beside the crate. The other way in is through the disk\'s square, and that means shoving the disk the wrong way. Shoved west, the crate has one shove left and is three squares from its dot: spoiled.',
       check: c => { const C = c.thing(2, 2), D = c.thing(3, 1);
-        const b = c.before(pushedThing(c, D), pushedThing(c, C)), w = c.without((s, a, ns) => c.is(s, C, 2, 2) && c.is(ns, C, 1, 2));
-        return { ok: b.ok && w.ok, n: b.n + w.n, say: 'with every shove of the disk forbidden until the crate has been shoved, there is no solution (' + c.fmt(b.n) + ' positions searched); and forbidding the shove that moves the crate west off its square leaves none either (' + c.fmt(w.n) + ')' }; } },
+        const b = c.before((s, a, ns) => c.is(s, D, 3, 1) && c.is(ns, D, 3, 2), (s, a, ns) => c.is(s, C, 2, 2) && c.is(ns, C, 1, 2));
+        return { ok: b.ok, n: b.n, say: 'with the shove that moves the crate west off its square forbidden until the disk has gone south, an exhaustive search of ' + c.fmt(b.n) + ' positions finds no solution' }; } },
     { h: 'So restart, once: the crate comes back with both shoves, and the disk stays out of the way with one.', p: 'The restart refunds the crate and not the disk, and that difference is the whole stage: lift either quota and no restart is needed.',
       check: c => { const f = c.fewest((s, a) => a === 'x', 1);
         const lift = (x, y) => c.variant(t => { t.rooms[0].quota = t.rooms[0].quota.filter(q => !(q[0] === x && q[1] === y)); }).still((s, a) => a === 'x');

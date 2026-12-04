@@ -106,10 +106,10 @@
     "v": "of the 2,044 positions reachable, 158 have this property and none of them can still be won; and forbidding the shove that moves the disk south from (3,1) to (3,2) leaves no solution (1,571 positions searched)",
     "n": 3615
    },
-   "02d3478022ef4957": {
+   "f31da50afd006342": {
     "ok": true,
-    "v": "with every shove of the disk forbidden until the crate has been shoved, there is no solution (1,221 positions searched); and forbidding the shove that moves the crate west off its square leaves none either (801)",
-    "n": 2022
+    "v": "with the shove that moves the crate west off its square forbidden until the disk has gone south, an exhaustive search of 801 positions finds no solution",
+    "n": 801
    },
    "6aa7518b68c7785a": {
     "ok": true,

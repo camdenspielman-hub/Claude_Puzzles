@@ -24,13 +24,15 @@ const stages = [
       '======b =',
       '======  =',
       '========='], more: [[6, 4, '$']] }] },
-  { id: '9.3', name: 'Wrong way round', note: 'The sentence ends on the dot. So should the crate.',
+  { id: '9.3', name: 'Hot standby', note: 'The top sentence ends one short of the dot.',
     rules: CLASSIC, rooms: [{ map: [
       '=========',
-      '==B=   @=',
-      '==I= =$==',
-      '=  A    =',
-      '========='], goals: [[2, 3, 'CRATE']] }] },
+      '=== =====',
+      '===$=====',
+      '=BI   A@=',
+      '=B    I =',
+      '=== =====',
+      '========='], goals: [[3, 4, 'CRATE']] }] },
   { id: '9.4', name: 'Three roles', note: 'On ice a crate stops only against something. The bot is something.',
     rules: plus(CLASSIC, BOTS, ICE), rooms: [{ map: [
       '########',
@@ -127,24 +129,34 @@ K['9.2'] = {
 /* ------------------------------------------------------------------ 9.3 */
 K['9.3'] = {
   walk: [
-    ['ldu', 'Push the crate down the shaft into the bottom row, and climb back out.'],
-    ['lldd', 'Along the top and down the stair at column 4.'],
-    ['l', 'Push AUTO onto the dot: CRATE IS AUTO. From next turn the crate walks. It was last shoved down, so it walks into the floor, turns round and heads up the shaft.'],
-    ['rrrr', 'Walk east along the bottom row, under the shaft while the crate is up it, to the far end. The crate comes back down behind Claude.'],
-    ['l', 'Push it west. Now it faces west, and it takes another step by itself in the same turn.'],
-    ['ww', 'Wait two turns. The crate walks west, shoves AUTO off the dot and stops there: the sentence is broken.'],
+    ['dllll', 'Down, and push the lower IS west four times: across the dot and into the gap beside the bottom CRATE. That row now reads CRATE IS, with the dot where its last word would go. Claude is standing on the dot.'],
+    ['uu', 'Up into the empty slot at the end of the top sentence, and shove the crate to the top of its shaft. Now it faces up.'],
+    ['ddrrrru', 'Back down over the dot, east along the bottom row and up beside AUTO.'],
+    ['lll', 'Push AUTO west into the slot: CRATE IS AUTO. From the next turn the crate walks.'],
+    ['www', 'Wait three turns. The crate meets the top wall, turns round and steps down. Next it knocks AUTO out of the top sentence onto the dot, where AUTO ends the bottom sentence: still CRATE IS AUTO. So it walks on, knocks AUTO into the hole and stops on the dot.'],
   ],
   steps: [
-    { h: 'Without CRATE IS AUTO the crate never reaches the dot.', p: 'Claude gets into the bottom row down the stair, which puts him west of the crate, or down the shaft behind it, which puts him above it. Either way he can only push it east, into the corner. Pushed up the shaft instead, it is stuck in the top row.',
-      check: c => c.without((s, a, ns) => c.rule(ns, 'CRATE', 'AUTO')) },
-    { h: 'The sentence can only be spelled with AUTO on the dot.', p: 'CRATE and IS are wedged in a one-wide column, CRATE against the top wall, and cannot move. The only place for the third word is under IS, and that is the dot.',
-      check: c => c.always((s, a, ns) => !c.rule(ns, 'CRATE', 'AUTO') || c.is(ns, c.word('AUTO')[0], 2, 3)) },
-    { h: 'The crate has to walk west along the bottom row under its own power.', p: 'Until it does, Claude cannot get east of it there (step 1).',
-      check: c => c.without((s, a, ns, ev) => ev.moves.some(m => m.auto && !m.pushed && m.i === crate(c) && c.L.cy[m.from] === 3 && c.L.cx[m.to] < c.L.cx[m.from])) },
-    { h: 'The sentence has to be broken before the crate can rest on the dot, and the quickest way is to let the crate break it.', p: 'While the sentence stands, AUTO is on the dot. The walking crate can shove it off as it walks on. Claude can break the sentence himself, by pushing AUTO west, but then he has to come down the shaft behind the stranded crate and push it home by hand: 25 key presses at best.',
-      check: c => { const r = c.still(c.on('botpush')), sh = c.shortest(); return c.all([c.neverEnds(s => c.rule(s, 'CRATE', 'AUTO')), { ok: r.ok && sh.solved && r.path.length === 25 && sh.path.length < 25, n: r.n, say: 'with every shove by a walking thing removed, the best is ' + (r.path || '').length + ' inputs, against ' + sh.path.length + ' with it (' + c.fmt(r.n) + ' positions searched)' }]); } },
-    { h: 'Fifteen key presses is the least possible.', p: 'The crate has to be in the bottom row and heading west, with Claude out of its way. Dropping it down the shaft first lets it walk up and back while Claude slips underneath to its east side.',
-      check: shortest(15) },
+    { h: 'Claude can only ever shove the crate up, away from the dot, so it has to walk there: CRATE IS AUTO has to be spelled.', p: 'It is in a one-wide shaft and Claude can never get above it. Even in the slot under the shaft it cannot go sideways: shoved west it would have to shove the top IS on, and a shoved thing never shoves anything; to shove it east Claude would have to stand on that IS.',
+      check: c => { const cr = crate(c), L = c.L; return c.all([
+        c.always((s, a, ns, ev) => ev.moves.every(m => m.i !== cr || !m.pushed || m.auto || L.cy[m.to] < L.cy[m.from])),
+        c.without((s, a, ns) => c.rule(ns, 'CRATE', 'AUTO'))]); } },
+    { h: 'Claude has to shove the crate up before AUTO goes into the slot under the shaft.', p: 'A walker walks the way it last moved or was shoved. Until Claude shoves the crate it faces right, and in its shaft it would only turn on the spot. If AUTO goes into the slot first, Claude can no longer get in to shove the crate, and nothing ever moves AUTO out again.',
+      check: c => { const cr = crate(c), au = c.word('AUTO')[0], L = c.L; return c.all([
+        c.before((s, a, ns) => c.is(ns, au, 3, 3) && !c.is(s, au, 3, 3), (s, a, ns, ev) => ev.moves.some(m => m.i === cr && m.pushed && !m.auto && L.cy[m.to] < L.cy[m.from])),
+        c.dead(s => c.is(s, au, 3, 3) && L.cx[s[cr]] === 3 && L.cy[s[cr]] < 3 && 'lr'.includes(c.facing(s, cr)))]); } },
+    { h: 'Only the walking crate can get AUTO down to the bottom row: coming back down the shaft, it knocks AUTO out of the slot onto the dot.', p: 'A word can only be shoved down from above, and the shaft is the only floor above AUTO’s row, so something has to come down the shaft and shove AUTO out of the slot. Claude never can: he gets into the shaft only through the slot, and with AUTO in it he cannot get past. The walking crate can.',
+      check: c => { const au = c.word('AUTO')[0], L = c.L; return c.all([
+        c.always((s, a, ns, ev) => ev.moves.every(m => m.i !== au || !(L.cy[m.from] <= 3 && L.cy[m.to] >= 4) || (m.auto && m.from === c.cell(3, 3) && m.to === c.cell(3, 4)))),
+        c.without((s, a, ns, ev) => ev.moves.some(m => m.i === au && m.pushed && m.auto && m.from === c.cell(3, 3) && m.to === c.cell(3, 4)))]); } },
+    { h: 'That breaks the sentence that moves the crate: unless another sentence then reads CRATE IS AUTO, it stays in the slot, one short of the dot, for good.', p: 'While it stands in the slot the top sentence cannot be spelled, and Claude can only push it back up. This is what the note warns of.',
+      check: c => { const cr = crate(c), au = c.word('AUTO')[0]; return c.dead(s => c.is(s, cr, 3, 3) && c.is(s, au, 3, 4) && !c.rule(s, 'CRATE', 'AUTO')); } },
+    { h: 'So the bottom sentence has to be on standby: the lower IS pushed across the dot, beside the bottom CRATE, before the walking crate first shoves AUTO.', p: 'Then AUTO lands at the end of CRATE IS, the rule still stands, and the crate walks on: it knocks AUTO into the hole and stops on the dot. That is two shoves by the walking crate, and no solution makes do with fewer.',
+      check: c => { const low = c.thing(6, 4), au = c.word('AUTO')[0]; return c.all([
+        c.before(c.on('botpush'), (s, a, ns) => c.is(ns, low, 2, 4)),
+        c.fewest(c.on('botpush'), 2),
+        c.neverEnds(s => !c.is(s, au, 3, 5))]); } },
+    { h: 'Twenty key presses is the least possible.', p: 'The lower IS across the dot first, which also opens Claude’s way to the shaft; then the crate up, AUTO into the slot, and three turns of waiting.',
+      check: shortest(20) },
   ],
 };
 

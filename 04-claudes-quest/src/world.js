@@ -7,8 +7,9 @@
            stages  A sealed stage is entered by walking into its marker; it has no way out but the menu.
                    An open stage is a real crate standing in the version room, with a door of its own.
 
-   Every place keeps its own fixed rules, and a sentence spelled in a place governs that place. Only Claude and
-   words pass through the doors of the lobby, the version rooms and the open stages.                          */
+   Every place keeps its own fixed rules, and a sentence spelled in a place governs that place only: places are
+   given no engine `parent`, so nothing spelled in the lobby reaches into a stage (`up` records the nesting for the
+   game). Only Claude and words pass through the doors of the lobby, the version rooms and the open stages.                          */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.CQWorld = factory();
@@ -30,8 +31,8 @@ const clone = o => JSON.parse(JSON.stringify(o));
 function buildWorld(STAGES, PHASES) {
   const places = [], rooms = [];
   places.push({ name: 'title', kind: 'title', rules: [YOU, LSTOP, ['QUEST', 'STOP']], theme: 0 });   // the game is a crate you can walk back into
-  places.push({ name: 'lobby', kind: 'hub', parent: 0, rules: [YOU, LSTOP], theme: 15 });
-  for (let v = 1; v <= NV; v++) places.push({ name: 'v' + v, kind: 'version', v, parent: 1, rules: [YOU, LSTOP], theme: v });
+  places.push({ name: 'lobby', kind: 'hub', up: 0, rules: [YOU, LSTOP], theme: 15 });
+  for (let v = 1; v <= NV; v++) places.push({ name: 'v' + v, kind: 'version', v, up: 1, rules: [YOU, LSTOP], theme: v });
   const vplace = v => 1 + v, vroom = v => 1 + v;
 
   const title = { map: blank(TITLE.w, TITLE.h), place: 0, label: "CLAUDE'S QUEST", style: 'title', more: [], spawn: TITLE.spawn };
@@ -46,8 +47,8 @@ function buildWorld(STAGES, PHASES) {
   let start = -1;
   STAGES.forEach(st => {
     const v = st.phase, p = places.length, base = rooms.length;
-    const parent = v <= NV ? vplace(v) : v === 13 ? 1 : 0;
-    places.push({ name: st.id, kind: v >= 14 ? 'secret' : 'stage', id: st.id, v, parent, rules: st.rules || [], reset: !!st.reset, dynWalls: !!st.dynWalls, theme: v, open: !!st.open });
+    const up = v <= NV ? vplace(v) : v === 13 ? 1 : 0;
+    places.push({ name: st.id, kind: v >= 14 ? 'secret' : 'stage', id: st.id, v, up, rules: st.rules || [], reset: !!st.reset, dynWalls: !!st.dynWalls, theme: v, open: !!st.open });
     if (st.id === '1.0') start = p;
     st.rooms.forEach((rs, k) => {
       const R = Object.assign(clone(rs), { place: p, base });

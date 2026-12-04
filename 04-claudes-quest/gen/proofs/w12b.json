@@ -1,52 +1,47 @@
 {
  "12.4": {
   "steps": {
-   "697c8ccb11e0dbcf": {
+   "8dd60f53f1402429": {
     "ok": true,
-    "v": "with that removed, an exhaustive search of 388,678 positions finds no solution",
-    "n": 388678
+    "v": "no position with the gate open and a Claude in the pit occurs among the 379,027 reachable positions",
+    "n": 379027
    },
-   "0a4bf4e46e74d08f": {
+   "9e9e1c25d61b6338": {
     "ok": true,
-    "v": "with the bot's fall into the void forbidden, an exhaustive search of 156,478 positions finds no solution",
-    "n": 156478
+    "v": "with the void forbidden to go while SLIP is in the pit, an exhaustive search of 76,679 positions finds no solution",
+    "n": 76679
    },
-   "7f9d6b51b36e4d8d": {
+   "a470094cebdd6f73": {
     "ok": true,
-    "v": "with that removed, an exhaustive search of 47,910 positions finds no solution",
-    "n": 47910
+    "v": "with every restart from the pocket under CLAUDE IS KEEP and VOID IS KEEP forbidden, an exhaustive search of 38,270 positions finds no solution",
+    "n": 38270
    },
-   "4e7767fd2803f704": {
+   "26cdf6947132056c": {
     "ok": true,
-    "v": "with every restart taken under CLAUDE IS KEEP and VOID IS KEEP forbidden, an exhaustive search of 82,092 positions finds no solution",
-    "n": 82092
+    "v": "with CRATE IS SLIP forbidden to be written after a restart, no solution in 368,844 positions; with the bot's shove forbidden while KEEP is in the pit, none in 354,540",
+    "n": 723384
    },
-   "fcb24b8e167d949e": {
+   "08de8e8214124f6d": {
     "ok": true,
-    "v": "with CRATE IS SLIP forbidden to be written after a restart, an exhaustive search of 579,611 positions finds no solution",
-    "n": 579611
+    "v": "no solution has him leave the lab after its last restart while the bot is still in its pen (531,298 positions searched)",
+    "n": 531298
    },
-   "10d71d9ad209f75b": {
+   "f065b6512a6f27cb": {
     "ok": true,
-    "v": "no solution has him leave the lab after its last restart (809,559 positions searched)",
-    "n": 809559
+    "v": "breadth-first search over 135,093 positions: 81 is the shortest",
+    "n": 135093
    },
-   "5a9b62ebadd057f8": {
-    "ok": true,
-    "v": "breadth-first search over 320,401 positions: 59 is the shortest",
-    "n": 320401
-   },
-   "7e4708893661a5cb": {
+   "6a8c57faac2785de": {
     "ok": true,
     "v": "eleven exhaustive searches, one per rule set, each with that rule set's event forbidden (or, for the second Claude, removed): none finds a solution",
-    "n": 1407059
+    "n": 965219
    }
   },
   "walk": {
-   "sig": "f6bdeab0b3509e69",
-   "sol": "rrrrddldlluuurululdluuuuuuuudrxrdruulllldrrurrddlurullluruu",
-   "shortest": 59,
-   "positions": 320401
+   "sig": "0a8860fae73fc60d",
+   "sol": "ldldrrrlluurdlddrruuldluruldrrudrrulldlluurdllurdrurduluuxduldlurrdrulldrurdllulu",
+   "shortest": 81,
+   "positions": 135093
   }
  }
 }

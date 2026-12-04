@@ -161,14 +161,14 @@
     "v": "checked on every one of the 118,329 possible moves between the 30,249 reachable positions",
     "n": 30249
    },
-   "c6dcdadfea6ba839": {
+   "00f5910eaf2fa3b6": {
     "ok": true,
-    "v": "the big box never moves: checked on every one of the 118,329 possible moves between the 30,249 reachable positions; forbidding Claude to go in before the small box leaves no solution (7,567 positions searched); with the small box wrapping top to bottom only, the stage is solved without it ever entering the big box (32 inputs)",
+    "v": "the big box never moves: checked on every one of the 118,329 possible moves between the 30,249 reachable positions; forbidding the small box to go in before Claude does leaves no solution (7,567 positions searched); with the small box wrapping top to bottom only, the stage is solved without it ever entering the big box (32 inputs)",
     "n": 45192
    },
-   "6083b2cdd5dbdc3f": {
+   "013746cd4e196576": {
     "ok": true,
-    "v": "forbidding the second before the first leaves no solution (27,382 positions searched); of the 30,249 positions reachable, 20,490 have this property and none of them can still be won; of the 30,249 positions reachable, 684 have this property and none of them can still be won",
+    "v": "forbidding the crate to go into the small box before the small box is posted leaves no solution (27,382 positions searched); of the 30,249 positions reachable, 20,490 have the small box posted without the crate and 684 have the crate in the big box, and none of them can still be won",
     "n": 87880
    },
    "0c2b7c87fe349561": {
@@ -186,10 +186,10 @@
     "v": "with that removed, an exhaustive search of 15,335 positions finds no solution",
     "n": 15335
    },
-   "c2b9d59675a591bb": {
+   "f40063cd6dddaa4d": {
     "ok": true,
-    "v": "breadth-first search over 29,975 positions",
-    "n": 29975
+    "v": "breadth-first search over 29,975 positions; the shortest win with the small box on the big box's dot takes 51 inputs",
+    "n": 60102
    }
   },
   "walk": {

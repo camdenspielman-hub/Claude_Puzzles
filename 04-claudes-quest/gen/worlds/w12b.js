@@ -2,23 +2,26 @@
 const { YOU, PUSH, STOP, CLASSIC, LEARN, ICE, BOTS, PUSHBOTS, VOIDS, plus } = require('./rules.js');
 
 const stages = [
-  // All eleven: the bot must launch the lab (one shove, so it has to glide: SLIP) east through the seam to the pad, and
-  // must first fill the void in its path. The pen gate wants two plates: one inside the lab (getting in spends its shove)
-  // and one in the corner where a single KEEP ends CLAUDE IS and VOID IS. A restart then refills the lab with a Claude
-  // still aboard and the void still gone; the other Claude writes CRATE IS SLIP in the second life and holds the corner.
-  { id: '12.4', name: 'Hot reload', note: 'A restart puts the lab back with its shove. It does not ask who is inside.',
+  // All eleven: the bot must launch the lab (one shove, so it has to glide: SLIP) east through the seam to the pad,
+  // over a void that has to be gone first. The pen gate wants two plates: one inside the lab (getting in spends its
+  // shove) and one at the foot of a pit in the yard. Every key moves both Claudes, so the one aboard takes your DOWN
+  // into the pit with you: a word has to hold it, and the two words swap jobs across a restart. First life: KEEP in
+  // the corner ends CLAUDE IS and VOID IS, SLIP holds the pit while the void is filled, and you restart from the
+  // pocket. Second life: the lab is home with its shove and its passenger, every DOWN needs an UP, KEEP holds the pit
+  // and SLIP spells CRATE IS SLIP.
+  { id: '12.4', name: 'Hot reload', note: 'The passenger takes every step you take.',
     rules: plus([YOU, PUSH], BOTS, VOIDS), reset: true, rooms: [
       { map: [
         '======= ====',
-        ' .===>x1  ~ ',
-        '======= ====',
-        '==C====  ===',
-        '=BI===== ===',
-        'VIa== =  ===',
-        '=@    = ====',
-        '= Z K = = @=',
-        '====  =   =='], wrap: 'x', quota: [[7, 1, 1]] },
-      { map: [' a ', '   ', '   '], doors: { d: 1 }, label: 'lab' }] },
+        ' .===>x1~   ',
+        '=======@====',
+        '==C=========',
+        '=BI @=======',
+        'VI ZK=======',
+        '=       ====',
+        '===     ====',
+        '=====a======'], wrap: 'x', quota: [[7, 1, 1]] },
+      { map: ['a', ' '], doors: { d: 0 }, label: 'lab' }] },
 ];
 
 const K = {};
@@ -29,44 +32,54 @@ const solo = t => { let seen = false; t.rooms.forEach(r => { r.map = r.map.map(r
 
 K['12.4'] = {
   walk: [
-    ['rrrrdd', 'Both Claudes move on every key. The one in the yard (west) walks east along the middle row and down past KEEP; the one in the corridor (east) only bumps his walls.'],
-    ['ldll', 'West under KEEP, while the east Claude starts down and round his corridor.'],
-    ['u', 'Push KEEP north, into the middle row.'],
-    ['uurul', 'Two UPs carry the east Claude up his corridor (KEEP is against bedrock, so the west one stays put). Round to KEEP\'s east side and push it west.'],
-    ['ul', 'The east Claude climbs; push KEEP west again, into the column under the corner.'],
-    ['dl', 'Down, and push SLIP west out of the way.'],
-    ['u', 'Push KEEP up into the corner. It now ends CLAUDE IS KEEP and VOID IS KEEP, and it stands on the yard\'s plate. The east Claude reaches the cell under the lab.'],
-    ['uu', 'Shove the lab up into the niche (its one shove, spent), and step up again: refused a push, you walk in through its floor door.'],
-    ['uu', 'Up to the plate inside. Both plates are held: the pen gate opens at the start of the next turn.'],
-    ['uuudr', 'The bot walks out, east along the lane, into the void: both are gone. Meanwhile step off the plate (the bot is already out) and bring the west Claude round to the cell west of KEEP\'s home.'],
-    ['x', 'Restart. Both Claudes are KEEP and stay where they are, the east one inside the lab, which goes home to the lane with its shove back. The void is KEEP and stays gone. The bot, KEEP and SLIP go home.'],
-    ['rdruu', 'Second life: CRATE IS SLIP must be written. KEEP is back across the way, so push it east, go round below it, and push it up twice, into the pocket at the top of the east column. Aboard, the east Claude drifts round the lab with every key.'],
-    ['llll', 'West along the middle row to the end of it.'],
-    ['drr', 'Down, and push SLIP east twice.'],
-    ['urrddl', 'Round to its south side. The last LEFT puts the east Claude on the lab\'s door cell: a DOWN now would walk him out.'],
-    ['u', 'Push it north, and the east Claude off the door cell.'],
-    ['ru', 'Round to its east side.'],
-    ['lll', 'Push SLIP west three times, into the slot under CRATE IS: CRATE IS SLIP.'],
-    ['u', 'Up into the corner, onto the yard\'s plate. (The east Claude, in the lab\'s top-west corner, only bumps.)'],
-    ['r', 'A bump for the west Claude; it steps the east one back onto his plate. Both plates are held.'],
-    ['uu', 'The bot walks into the gate and shoves the lab: it glides east over where the void was, through the seam, and stops on the pad against the bedrock.'],
+    ['ldld', 'Both Claudes move on every key. The one in the shaft under the lab only bumps his walls for now. The one in the pocket steps west, pushes SLIP down out of its mouth, and goes round it through the corner, where CLAUDE IS (down) and VOID IS (across) both end.'],
+    ['rrr', 'Push SLIP east along the upper row, out of the way.'],
+    ['lluu', 'Back to the pocket. The two UPs take the other Claude up too: the first shoves the lab into the niche, spending its one shove; the second is refused, so he walks in through its floor door.'],
+    ['rd', 'Across the pocket, and push KEEP down. The DOWN walks the passenger straight back out of the door, into the lane. In this life that costs nothing, since the spent lab lets him in again, but in the lane a RIGHT would walk him into the void.'],
+    ['lddrr', 'Round KEEP by the west, down to the lower row and east along it. The passenger bumps the closed gate, drops into the shaft and bumps there.'],
+    ['uu', 'Up to KEEP\'s east side, and a bump against the bedrock. Both UPs lift the passenger: into the lane, then in through the door again.'],
+    ['ldlu', 'Push KEEP west, go round under it and push it up into the word row. The passenger steps out on the DOWN, bumps the gate, and comes back in on the UP.'],
+    ['ru', 'Round to its east side. The passenger climbs onto the lab\'s plate.'],
+    ['l', 'Push KEEP into the corner: CLAUDE IS KEEP and VOID IS KEEP.'],
+    ['drru', 'Down, east along the upper row, and a bump against the bedrock: it only lifts the passenger back onto his plate.'],
+    ['drru', 'Down, east to the end of the lower row, and up to SLIP\'s east side.'],
+    ['ll', 'Push SLIP west twice.'],
+    ['dlluur', 'Round its west side to the cell above it.'],
+    ['d', 'Push it down into the lower row.'],
+    ['llu', 'West, and a bump against KEEP, wedged in the corner under IS: another lift for the passenger.'],
+    ['rdr', 'Round to SLIP\'s west side and push it east, over the pit.'],
+    ['urd', 'Round to its north side and push it down into the pit, onto the plate.'],
+    ['u', 'Up, and the passenger is back on his plate: both plates are held, and the pen gate opens at the start of the next turn.'],
+    ['luu', 'Back into the pocket. Meanwhile the bot walks out of its pen, through the gate and the lab\'s empty home, into the void: both are gone.'],
+    ['x', 'Restart. Both Claudes are KEEP and stay where they are, the passenger inside the lab, which goes home to the lane with its shove back. The void is KEEP and stays gone. The bot goes back to its pen, and SLIP and KEEP go home, into the mouth of the pocket.'],
+    ['du', 'Second life. The passenger must stay aboard: from the lab\'s floor a DOWN walks him out under it, and the only way back in spends the shove the bot needs. So every DOWN gets an UP. Push KEEP down and step back into the pocket.'],
+    ['ldlu', 'Push SLIP down the same way, step into the corner, and bump against IS for the UP.'],
+    ['rrd', 'Back east, and push KEEP down into the lower row.'],
+    ['ru', 'East, and a bump against the bedrock to answer it.'],
+    ['ll', 'Push SLIP west, next to the slot under CRATE IS.'],
+    ['dru', 'Down, push KEEP east over the pit, and up.'],
+    ['rd', 'Push KEEP down into the pit, onto the plate.'],
+    ['llu', 'West and up. The UP puts the passenger back on his plate, and both plates are held again.'],
+    ['l', 'Push SLIP into the slot under CRATE IS: CRATE IS SLIP. The gate opened at the start of this turn, and the bot walks into it.'],
+    ['u', 'Any key: the bot shoves the lab, which glides east over the void\'s old cell, through the seam, and stops on the pad against the bedrock.'],
   ],
   steps: [
-    { h: 'Only the bot can put the lab on the pad.', p: 'The pad is at the west end of the lane, against bedrock, so the lab has to come the long way: east, through the seam. It has one shove, so that is one glide, and the only thing that can stand west of it in the lane is the bot.',
-      check: c => c.without(c.on('botpush')) },
-    { h: 'The bot also has to walk into the void.', p: 'A gliding lab that meets the void is erased with it, so the void has to go first, and the bot is the one to fill it. A Claude can walk into the void too, but he never comes back: whatever keeps the void gone keeps him gone. The bot comes back to its pen on the restart, ready for the launch.',
-      check: c => { const bot = c.thing(5, 1), r = c.without((s, a, ns, ev) => c.erased(ev, bot)); r.say = 'with the bot\'s fall into the void forbidden, an exhaustive search of ' + c.fmt(r.n) + ' positions finds no solution'; return r; } },
-    { h: 'Getting aboard spends the lab\'s one shove.', p: 'The pen gate wants both plates, and one of them is inside the lab. From the corridor below you can only shove the lab up into the niche, and only once it is spent does the next step take you in through its door.',
-      check: c => c.without(c.on('denied')) },
-    { h: 'So restart, with CLAUDE IS KEEP and VOID IS KEEP standing.', p: 'A restart sends the lab home to the lane with its shove back. One KEEP in the corner of the yard ends both sentences and holds the yard\'s plate: the Claudes stay put, one of them still aboard, and the void stays gone.',
-      check: c => { const r = c.without((s, a) => a === 'x' && c.rule(s, 'CLAUDE', 'KEEP') && c.rule(s, 'VOID', 'KEEP')); r.say = 'with every restart taken under CLAUDE IS KEEP and VOID IS KEEP forbidden, an exhaustive search of ' + c.fmt(r.n) + ' positions finds no solution'; return r; } },
-    { h: 'CRATE IS SLIP has to be written after the restart.', p: 'The lab only glides if crates are SLIP, and the words are not KEEP: whatever was spelled before the restart goes home with them. So the second life is a second job in the yard, with KEEP back across the way, while the other Claude rides inside the lab.',
-      check: c => { const r = c.without((s, a, ns, ev, f) => f && !c.rule(s, 'CRATE', 'SLIP') && c.rule(ns, 'CRATE', 'SLIP'), { flags0: 0, flag: (f, s, a) => f || (a === 'x' ? 1 : 0) }); r.say = 'with CRATE IS SLIP forbidden to be written after a restart, an exhaustive search of ' + c.fmt(r.n) + ' positions finds no solution'; return r; } },
-    { h: 'After the last restart, the Claude aboard must never step out.', p: 'In the second life the lab is back in the lane with its shove, and the Claude inside moves on every key the other one uses. On the door cell a DOWN walks him out under the lab, and the only way back in is to shove the lab up into the niche again, which spends the shove the launch needs.',
-      check: c => { const rider = c.thing(10, 7), r = c.unreachable((s, f) => f === 2 && c.E.won(c.L, s), { flags0: 0, flag: (f, s, a, ns) => a === 'x' ? 1 : f === 1 && c.room(s, rider) === 1 && c.room(ns, rider) !== 1 ? 2 : f });
-        r.say = 'no solution has him leave the lab after its last restart (' + c.fmt(r.n) + ' positions searched)'; return r; } },
-    { h: 'Fifty-nine moves.', p: 'Thirty to write the KEEP sentences, board the lab and send the bot into the void; the restart; twenty-eight to write CRATE IS SLIP, hold both plates and watch the launch.',
-      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 59, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions: 59 is the shortest' }; } },
+    { h: 'No Claude can hold the pit plate.', p: 'The pen gate wants two plates held: one inside the lab, which only the Claude under the lab can reach, and one at the foot of the pit in the yard. You get into the pit with a DOWN, and every key moves both Claudes: the DOWN takes the one in the lab off his plate, and the UP that puts him back takes you out of the pit. A word has to hold it.',
+      check: c => { const cl = c.kind('claude'), r = c.unreachable(s => c.open(s, 'x') && cl.some(i => c.is(s, i, 5, 8))); r.say = 'no position with the gate open and a Claude in the pit occurs among the ' + c.fmt(r.n) + ' reachable positions'; return r; } },
+    { h: 'SLIP holds the pit while the void is filled.', p: 'The lab will glide across the void\'s cell, so the void has to go, and stay gone across a restart: getting aboard spends the lab\'s one shove, and only a restart gives it back. That takes VOID IS KEEP, and the corner that ends VOID IS also ends CLAUDE IS. KEEP is busy there, so SLIP is the word in the pit.',
+      check: c => { const vd = c.kind('void')[0], slip = c.word('SLIP')[0], r = c.without((s, a, ns, ev) => c.erased(ev, vd) && c.is(ns, slip, 5, 8)); r.say = 'with the void forbidden to go while SLIP is in the pit, an exhaustive search of ' + c.fmt(r.n) + ' positions finds no solution'; return r; } },
+    { h: 'So restart with CLAUDE IS KEEP and VOID IS KEEP standing, from inside the pocket.', p: 'The lab goes home to the lane with its shove back. The Claudes stay where they are, one of them still aboard, and the void stays gone. The words go home too, into the mouth of the pocket you started in, and only a Claude inside the pocket can push KEEP back down: be there when you restart.',
+      check: c => { const you = c.thing(4, 4), r = c.without((s, a) => a === 'x' && (c.is(s, you, 3, 4) || c.is(s, you, 4, 4)) && c.rule(s, 'CLAUDE', 'KEEP') && c.rule(s, 'VOID', 'KEEP')); r.say = 'with every restart from the pocket under CLAUDE IS KEEP and VOID IS KEEP forbidden, an exhaustive search of ' + c.fmt(r.n) + ' positions finds no solution'; return r; } },
+    { h: 'After the restart, KEEP holds the pit and SLIP writes CRATE IS SLIP.', p: 'The words are not KEEP, so whatever they spelled went home with them. The lab only glides if crates are SLIP, so CRATE IS SLIP has to be written after a restart, and KEEP is the word left to hold the pit when the bot shoves the lab.',
+      check: c => { const keep = c.word('KEEP')[0];
+        const r1 = c.without((s, a, ns, ev, f) => f && !c.rule(s, 'CRATE', 'SLIP') && c.rule(ns, 'CRATE', 'SLIP'), { flags0: 0, flag: (f, s, a) => f || (a === 'x' ? 1 : 0) });
+        const r2 = c.without((s, a, ns, ev) => c.on('botpush')(s, a, ns, ev) && c.is(s, keep, 5, 8));
+        return c.all([r1, r2], 'with CRATE IS SLIP forbidden to be written after a restart, no solution in ' + c.fmt(r1.n) + ' positions; with the bot\'s shove forbidden while KEEP is in the pit, none in ' + c.fmt(r2.n)); } },
+    { h: 'After the restart, every DOWN needs an UP.', p: 'The lab is back in the lane with its shove, and the Claude inside goes up and down with every UP and DOWN you press. A DOWN from the lab\'s floor walks him out of its door, and the only way back in is to shove the lab into the niche again, which spends the shove the bot needs. Until the bot is out of its pen, he stays aboard.',
+      check: c => { const rider = c.thing(7, 2), bot = c.thing(5, 1), pen = c.cell(5, 1), r = c.unreachable((s, f) => f === 2 && c.E.won(c.L, s), { flags0: 0, flag: (f, s, a, ns) => a === 'x' ? 1 : f === 1 && c.room(s, rider) === 1 && c.room(ns, rider) !== 1 && ns[bot] === pen ? 2 : f });
+        r.say = 'no solution has him leave the lab after its last restart while the bot is still in its pen (' + c.fmt(r.n) + ' positions searched)'; return r; } },
+    { h: 'Eighty-one moves.', p: 'Fifty-seven to board the lab, write the KEEP sentences, put SLIP in the pit and send the bot into the void, ending in the pocket; the restart; twenty-three to put KEEP in the pit, write CRATE IS SLIP and watch the launch.',
+      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 81, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions: 81 is the shortest' }; } },
     { h: 'Every rule set is load-bearing.', p: 'Take any one away and the stage cannot be solved: no shove, no restart (or nothing kept by one), one Claude instead of two, no change of rules, no door, no plate, no glide, no refused shove, no bot, no void erased, no trip through the seam.',
       check: c => { const v = c.variant(solo).shortest(), agents = { ok: !v.solved && !v.capped, n: v.n, say: 'with one Claude, no solution in ' + c.fmt(v.n) + ' positions' };
         return c.all([

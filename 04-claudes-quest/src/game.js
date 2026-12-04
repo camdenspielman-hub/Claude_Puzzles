@@ -83,6 +83,7 @@ function setSkin(p, wipe) {
   app.className = c;
   R.setTheme(th, calm ? 0 : wipe); FX.on = save.fx; FX.setLevel(th); SND.setLevel(era);
   R.still = calm;
+  R.installed = save.learned ? save.installed : 1;                 // Claude wears every upgrade installed so far (in the lobby and on the title)
 }
 function moveDur() { return calm || G.skin === 1 ? 0 : G.skin === 2 ? 90 : 125; }
 // The camera looks at the player's Claude, unless Claude is not YOU here (cargo, a bot, gone): then at whatever is YOU,

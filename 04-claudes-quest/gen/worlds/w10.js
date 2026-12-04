@@ -77,16 +77,16 @@ K['10.1'] = {
     ['dld', 'Down: the west Claude of the pair steps into the bottom row; the east one has wall under him and stays. West: all three step, and the boxed-in Claude uses up his one free cell. Down: the east Claude drops into the bottom row too, so the pair stand in a line with the stub of wall at their east end.'],
     ['r', 'East: the pair are jammed, one against the stub and the other behind him, so only the boxed-in Claude moves. He is back in his corner and has his free cell again.'],
     ['luuu', 'West: the first Claude reaches the foot of the shaft under the hole, and the boxed-in one is beside his crate again. Up three: the first Claude climbs the shaft into the hole and is erased with it; the cell is plain floor now. His partner stays in the bottom row, under the lower crate, which has wall above it.'],
-    ['ll', 'West twice: the boxed-in Claude pushes his crate over the filled hole and onto the top dot. He is free.'],
+    ['ll', 'West twice: the boxed-in Claude pushes his crate over the filled hole and onto the top dot. He is free. The survivor steps west once, to the foot of the shaft.'],
     ['drrddu', 'He steps down into the shaft. East twice: the wall beside the shaft holds him, and only the survivor moves, along the bottom row to the stub. Down twice and up: he goes to the foot of the shaft and back up, ending west of the lower crate; on the up, the survivor steps out of the bottom row into the crate\'s row.'],
-    ['rrurd', 'East twice: he pushes the lower crate east, with the survivor walking just ahead of it. Up: the survivor steps into the pocket above the bottom dot. East: the crate goes under him. Down: he pushes it onto the dot.'],
+    ['rrurd', 'East twice: he pushes the lower crate east, with the survivor walking just ahead of it. Up: the survivor steps into the pocket above the bottom dot. East: the crate goes under him. Down: the survivor pushes it onto the dot.'],
   ],
   steps: [
     { h: 'Neither crate may go in the hole.', p: 'Two crates, two dots, and an erased crate stays gone.',
       check: c => c.dead(s => c.kind('crate').some(i => !c.alive(s, i))) },
-    { h: 'The boxed-in Claude can never be the one that goes in.', p: 'He has wall on three sides and his crate on the fourth. His only way out is west behind the crate, and the crate gets to the hole first. He is also the only one who can ever stand east of that crate, so he is the one who has to push it home.',
+    { h: 'The boxed-in Claude can never be the one that goes in.', p: 'He is walled in on three sides; on the fourth there is one free cell and then his crate. His only way out is west behind the crate, and the crate gets to the hole first. He is also the only one who can ever stand east of that crate, so he is the one who has to push it home.',
       check: c => c.unreachable(s => !c.alive(s, c.L.avatar)) },
-    { h: 'So one of the pair below has to climb into the hole: along the bottom row to the foot of the shaft under it, then up.', p: 'The shaft is the only way to the hole. The lower crate blocks the middle row, and pushing it west into the shaft loses, since from there it can only go up into the hole.',
+    { h: 'So one of the pair below has to climb into the hole: along the bottom row to the foot of the shaft under it, then up.', p: 'The shaft is the only way to the hole. The lower crate blocks the middle row, and pushing it west into the shaft loses: nobody can ever get west of it there to push it back out.',
       check: c => { const T = c.L.avatar, out = c.kind('claude').filter(i => i !== T), hole = c.kind('void')[0];
         return c.all([
           c.without((s, a, ns) => out.some(i => c.alive(s, i) && !c.alive(ns, i))),
@@ -96,7 +96,7 @@ K['10.1'] = {
     { h: 'The climber needs two steps west and the boxed-in Claude has only one to spare, so every solution has a RIGHT that moves only him, while the pair stand in the bottom row just west of the stub.', p: 'Every LEFT also walks him toward his crate, and his second step west pushes it into the open hole. The climber starts two columns from the shaft, so after one step west he must stay put while the boxed-in Claude steps back east. One column from the shaft the lower crate fills the middle row, so he is in the bottom row, and the only thing that can hold him there is his partner, east of him, pressed against the stub.',
       check: c => { const T = c.L.avatar, out = c.kind('claude').filter(i => i !== T), at = s => out.map(i => c.pos(s, i).slice(0, 2).join(',')).sort().join(' ');
         return c.without((s, a, ns) => a === 'r' && c.moved(s, ns, T) && out.every(i => !c.moved(s, ns, i)) && at(s) === '2,3 3,3'); } },
-    { h: 'Both jobs wait for the spare: no crate reaches its dot while the hole is open.', p: 'The top crate cannot cross the hole. The lower crate can only be pushed east, by someone west of it in the shaft. Pushed home first, it leaves the pair at the east end, and from there they can never again line up against the stub, so nobody can climb to the hole any more.',
+    { h: 'Both jobs wait for the spare: no solution puts a crate on its dot while the hole is open.', p: 'The top crate cannot cross the hole. The lower crate can only be pushed east, by someone west of it in the shaft. Pushed home first, it leaves the pair at the east end, and from there they can never again line up against the stub, so nobody can climb to the hole any more.',
       check: c => { const T = c.L.avatar, out = c.kind('claude').filter(i => i !== T), hole = c.kind('void')[0], at = s => out.map(i => c.pos(s, i).slice(0, 2).join(',')).sort().join(' ');
         const home = s => c.alive(s, hole) && c.kindAt(s, 'crate', 5, 3);
         return c.all([

@@ -173,7 +173,7 @@ K['11.5'] = {
     ['rrrr', 'Push the small box east four times. The fourth push posts it through the big box\'s door, onto the doorstep inside.'],
     ['r', 'Walk in after it. The big box is wedged into the corner, so Claude goes in through its door and shoves the small box one cell further in.'],
     ['l', 'Step back west, towards the door. There is no way out: the seam brings Claude round to the east end of the row, and the step shoves the big box\'s crate west, onto its dot.'],
-    ['uld', 'Over the top, and shove the crate back down off the dot. The small box has to end up east of the crate, and Claude pushes it there from the dot.'],
+    ['uld', 'Over the top, and shove the crate back down off the dot, so that Claude can stand there. The small box has to end up just east of the crate, and the way there is west, round through the seam.'],
     ['l', 'Push the small box west, onto the doorstep.'],
     ['uru', 'Up, east, and up again, through the top seam: Claude comes in at the bottom row, where the crate is, and pushes it back up onto its dot.'],
     ['lul', 'Round behind the small box and push it west: through the seam to the east end of the row, right next to the crate.'],
@@ -187,9 +187,10 @@ K['11.5'] = {
     { h: 'So the small box goes into the big one, before Claude does.', p: 'A crate posted through a door stops on the doorstep, and neither dot is on a doorstep: each needs a push from inside. Claude can only end up inside both boxes if one is inside the other. The big box is wedged into the corner and never moves, so it is the outer one, and the small box has to be in it before Claude walks in. It is the seams that force this: if the small box wrapped only top to bottom, its east door would lead out, and the two boxes could be done one at a time.',
       check: c => { const P = box(c, 1), Q = box(c, 2), you = c.kind('claude')[0], v = c.variant(t => { t.rooms[2].wrap = 'y'; });
         const r = [c.always((s, a, ns) => s[P] === ns[P]), c.before(into(c, you, 1), into(c, Q, 1)), v.still(into(v, Q, 1))];
-        return c.all(r, 'the big box never moves: ' + r[0].say + '; forbidding Claude to go in before the small box leaves no solution (' + c.fmt(r[1].n) + ' positions searched); with the small box wrapping top to bottom only, the stage is solved without it ever entering the big box (' + (r[2].path || '').length + ' inputs)'); } },
+        return c.all(r, 'the big box never moves: ' + r[0].say + '; forbidding the small box to go in before Claude does leaves no solution (' + c.fmt(r[1].n) + ' positions searched); with the small box wrapping top to bottom only, the stage is solved without it ever entering the big box (' + (r[2].path || '').length + ' inputs)'); } },
     { h: 'Fill the small box before posting it.', p: 'Its door is on its east side. Once the small box is in the big one, that door faces inwards, where nothing from outside can reach it; and the big box\'s doorstep holds one thing at a time. Post the small box empty, or post the crate into the big box, and the stage is lost.',
-      check: c => { const Q = box(c, 2), B = c.thing(1, 1); return c.all([c.before(into(c, Q, 1), into(c, B, 2)), c.dead(s => c.room(s, Q) === 1 && c.room(s, B) !== 2), c.dead(s => c.room(s, B) === 1)]); } },
+      check: c => { const Q = box(c, 2), B = c.thing(1, 1), r = [c.before(into(c, Q, 1), into(c, B, 2)), c.dead(s => c.room(s, Q) === 1 && c.room(s, B) !== 2), c.dead(s => c.room(s, B) === 1)];
+        return c.all(r, 'forbidding the crate to go into the small box before the small box is posted leaves no solution (' + c.fmt(r[0].n) + ' positions searched); of the ' + c.fmt(r[1].n) + ' positions reachable, ' + c.fmt(r[1].hits) + ' have the small box posted without the crate and ' + c.fmt(r[2].hits) + ' have the crate in the big box, and none of them can still be won'); } },
     { h: 'The crate comes up at column 2, so the small box waits at column 1.', p: 'Both boxes sit on the top row and can only slide along it: nobody can get above them. The crate has to come up into that row east of the small box and be pushed west into its door. Column 3 has the wall under it, and a crate brought up at column 4 sits right against the big box, where nobody can get east of it to push it west. So it comes up at column 2, with the small box at column 1. Not in the corner: from there nothing can ever push it east again.',
       check: c => { const Q = box(c, 2), B = c.thing(1, 1);
         return c.all([c.always((s, a, ns) => c.kind('room').every(i => c.room(ns, i) !== 0 || c.pos(ns, i)[1] === 0)), c.without((s, a, ns) => into(c, B, 2)(s, a, ns) && c.is(s, Q, 1, 0)), c.dead(s => c.is(s, B, 4, 0)), c.dead(s => c.is(s, Q, 0, 0))]); } },
@@ -199,7 +200,9 @@ K['11.5'] = {
         return c.all([c.always((s, a, ns) => !(c.room(s, you) === 1 && c.room(ns, you) === 2) || behind(s)), c.dead(s => c.room(s, you) === 2 && !c.at(s, 2, 1, 1).length)]); } },
     { h: 'Claude has to go through a seam inside the big box.', p: 'The box is a ring both ways, three rows by four. To push anything away from an edge, Claude has to stand beyond that edge, on the far side of a seam. Claude comes in behind the small box at the west end of the door row, the crate starts at the east end, and they have to finish side by side, crate west of box, with the dot filled. No solution gets there without Claude crossing a seam.',
       check: c => { const you = c.kind('claude')[0]; return c.without((s, a, ns) => c.room(s, you) === 1 && c.room(ns, you) === 1 && jumps(c, s, ns, you)); } },
-    { h: 'Load the small box, post it, follow it in.', p: '50 key presses is the least possible. (Putting the small box on the big box\'s dot, with the crate parked behind it, takes 51.)', check: best(50) },
+    { h: 'Load the small box, post it, follow it in.', p: '50 key presses is the least possible. (Putting the small box on the big box\'s dot, with the crate parked behind it, takes 51.)',
+      check: c => { const r = best(50)(c), q = c.canEnd(s => c.is(s, box(c, 2), 2, 1, 1)), n = (q.path || '').length;
+        return c.all([r, { ok: q.ok && n === 51, n: q.n }], r.say + '; the shortest win with the small box on the big box\'s dot takes ' + n + ' inputs'); } },
   ],
 };
 

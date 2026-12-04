@@ -1,37 +1,47 @@
 {
  "0.1": {
   "steps": {
-   "68cb5f8ae47989f8": {
+   "089cbef52b2ff98f": {
     "ok": true,
-    "v": "checked on every one of the 4,290 possible moves between the 860 reachable positions",
-    "n": 860
+    "v": "no such position occurs anywhere among the 396 reachable positions",
+    "n": 396
    },
-   "d21156341315c5b4": {
+   "6ca9931ec1b295d8": {
     "ok": true,
-    "v": "every solution takes him in; he always lands on the east cell of your inside",
-    "n": 1126
+    "v": "forbidding the second before the first leaves no solution (164 positions searched)",
+    "n": 164
    },
-   "a507bba9602ac71d": {
+   "f410c15db306ead4": {
     "ok": true,
-    "v": "allowing only 1 leaves no solution (819 positions searched); allowing 2 is enough",
-    "n": 819
+    "v": "stepping onto the seat with him aboard always puts him in the east gate (every possible move checked), and every reachable position with him there is lost",
+    "n": 792
    },
-   "28a05d7fa4505263": {
+   "a1d270b55429e6f2": {
     "ok": true,
-    "v": "checked on every one of the 4,290 possible moves between the 860 reachable positions; with that removed, an exhaustive search of 589 positions finds no solution",
-    "n": 1449
+    "v": "he reaches the seat only out of you as you step down into the west gate (every possible move checked); with boarding in the corner removed, no solution is left",
+    "n": 781
    },
-   "1d501de71a11f398": {
+   "21d79b6eec655a97": {
     "ok": true,
-    "v": "breadth-first search over 613 positions",
-    "n": 613
+    "v": "checked on every one of the 1,970 possible moves between the 396 reachable positions; allowing only 2 leaves no solution (949 positions searched); allowing 3 is enough",
+    "n": 1345
+   },
+   "507eea770eda4a90": {
+    "ok": true,
+    "v": "checked on every one of the 1,970 possible moves between the 396 reachable positions",
+    "n": 396
+   },
+   "d5ae7a8548af075e": {
+    "ok": true,
+    "v": "breadth-first search over 394 positions",
+    "n": 394
    }
   },
   "walk": {
-   "sig": "90a3e7dab7864c47",
-   "sol": "rrrddllllldduurwrrrruuwdullll",
-   "shortest": 29,
-   "positions": 613
+   "sig": "b6ad51d308992e81",
+   "sol": "urrrddrrrddllllluddrrrrruulllduullludduur",
+   "shortest": 41,
+   "positions": 394
   }
  },
  "0.2": {

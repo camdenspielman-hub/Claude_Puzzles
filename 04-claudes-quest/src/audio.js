@@ -27,7 +27,7 @@ Sound.prototype.init = function () {
   } catch (e) { this.ac = null; }
 };
 Sound.prototype.setMuted = function (m) { this.muted = m; if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ac.currentTime, 0.03); };
-Sound.prototype.setLevel = function (n) { this.level = n; if (this.fb) this.fb.gain.setTargetAtTime(n >= 5 && n < 7 ? 0.42 : n === 7 ? 0.55 : 0, this.ac.currentTime, 0.3); };
+Sound.prototype.setLevel = function (n) { this.level = n; if (this.fb) this.fb.gain.setTargetAtTime(n >= 5 && n <= 12 ? 0.42 : n >= 13 ? 0.55 : 0, this.ac.currentTime, 0.3); };
 
 // one enveloped oscillator
 Sound.prototype.tone = function (o) {
@@ -70,6 +70,12 @@ Sound.prototype.sfx = function (name, arg) {
     case 'riser': this.tone({ type: 'sawtooth', f: 55, to: 880, d: 1.5, v: 0.12, lp: 200, lpTo: 6000, a: 1.2 }); this.hiss({ f: 300, to: 9000, d: 1.5, v: 0.06, ft: 'bandpass' }); break;
     case 'boom': this.tone({ type: 'sine', f: 140, to: 32, d: 0.9, v: 0.5 }); this.hiss({ f: 200, d: 0.5, v: 0.14, ft: 'lowpass' }); break;
     case 'type': this.tone({ f: 1200 + Math.random() * 300, d: 0.012, v: 0.03 }); break;
+    case 'slide': this.hiss({ f: 2400, to: 900, d: 0.12 + 0.05 * (arg || 1), v: 0.05, ft: 'bandpass' }); this.tone({ type: 'sine', f: 520, to: 260 + 40 * (arg || 1), d: 0.1 + 0.04 * (arg || 1), v: 0.06 }); break;
+    case 'denied': this.tone({ type: 'square', f: 429, d: 0.07, v: 0.1 }); this.tone({ type: 'square', f: 429, d: 0.07, v: 0.1, t: t + 0.1 }); this.tone({ type: 'square', f: 214, d: 0.16, v: 0.1, t: t + 0.2 }); break;
+    case 'tick': this.tone({ type: 'sine', f: 1800, d: 0.02, v: 0.05 }); this.tone({ type: 'sine', f: 1200, d: 0.02, v: 0.04, t: t + 0.08 }); break;
+    case 'bot': this.tone({ type: 'square', f: 660, to: 990, d: 0.05, v: 0.04, lp: 2200, pan: 0.4 }); break;
+    case 'erase': this.tone({ type: 'sawtooth', f: 600, to: 40, d: 0.35, v: 0.12, lp: 2400, lpTo: 120 }); this.hiss({ f: 4000, to: 200, d: 0.3, v: 0.06, ft: 'bandpass' }); break;
+    case 'gate': this.tone({ type: 'triangle', f: 196, to: 247, d: 0.12, v: 0.12 }); this.tone({ type: 'triangle', f: 294, d: 0.12, v: 0.08, t: t + 0.05 }); break;
     case 'ship': [0, 7, 12, 16, 19, 24].forEach((s, i) => this.tone({ type: 'sine', f: note(62 + s), d: 3.5, v: 0.12, t: t + i * 0.22, a: 0.2, echo: true })); break;
   }
 };
@@ -77,14 +83,21 @@ Sound.prototype.sfx = function (name, arg) {
 // the sequencer
 Sound.prototype.tick = function () {
   const ac = this.ac; if (!ac || ac.state !== 'running') return;
-  const L = this.level, bpm = L >= 6 && L < 7 ? 126 : L === 7 ? 60 : 96 + L * 3, dt = 60 / bpm / 4;
+  const L = this.level, bpm = L === 12 ? 128 : L === 13 ? 60 : L === 14 ? 84 : 96 + L * 2, dt = 60 / bpm / 4;
   if (this.next < ac.currentTime - 0.3) this.next = ac.currentTime + 0.05;
   while (this.next < ac.currentTime + 0.12) { this.play(this.step, this.next, dt); this.step = (this.step + 1) % 64; this.next += dt; }
 };
 Sound.prototype.play = function (step, t, dt) {
   const L = this.level; if (L < 2 || this.muted) return;
   const bar = BARS[(step >> 4) & 3], s = step & 15, bus = this.musBus;
-  if (L === 7) { // one slow bell and a drone
+  if (L === 14) { // the other side: a music box, played backwards
+    if (s % 2 === 0) this.tone({ type: 'sine', f: note(bar.r + 36 + bar.c[(15 - s) % bar.c.length]), d: dt * 3, v: 0.06, a: dt * 1.5, bus, echo: true });
+    if (s === 0) this.tone({ type: 'triangle', f: note(bar.r + 12), d: dt * 14, v: 0.06, a: dt * 6, bus });
+    return;
+  }
+  if (L === 8 && (step >> 4) % 4 === 3 && s >= 8) return;   // rate limited: the end of every fourth bar is refused
+  if (L === 10 && ((step * 37) % 11) === 0) return;         // erase: some notes have been freed
+  if (L >= 13) { // one slow bell and a drone
     if (s === 0) this.tone({ type: 'sine', f: note(bar.r + 12), d: dt * 16, v: 0.1, a: dt * 4, bus });
     if (s % 8 === 0) this.tone({ type: 'sine', f: note(bar.r + 36 + bar.c[(step >> 3) % 5]), d: 2.4, v: 0.07, bus, echo: true });
     return;
@@ -92,14 +105,16 @@ Sound.prototype.play = function (step, t, dt) {
   // 2: bass pulse
   if (s % 4 === 0 || (L >= 3 && s === 14)) this.tone({ type: L >= 4 ? 'sawtooth' : 'triangle', f: note(bar.r), d: dt * 3, v: 0.22, lp: L >= 4 ? 420 : 4000, bus });
   // 3: two arpeggiators, one per ear, the same notes
-  if (L >= 3 && s % 2 === 0) { const n = bar.r + 24 + bar.c[ARP[s] % bar.c.length]; this.tone({ type: 'square', f: note(n), d: dt * 1.6, v: 0.045, pan: -0.7, bus, lp: 2400 }); this.tone({ type: 'square', f: note(n), d: dt * 1.6, v: 0.045, pan: 0.7, t: t + (L >= 5 ? dt : 0), bus, lp: 2400 }); }
+  if (L >= 3 && s % 2 === 0) { const n = bar.r + 24 + bar.c[ARP[L === 11 ? 15 - s : s] % bar.c.length]; this.tone({ type: 'square', f: note(n), d: dt * 1.6, v: 0.045, pan: -0.7, bus, lp: 2400 }); this.tone({ type: 'square', f: note(n), d: dt * 1.6, v: 0.045, pan: 0.7, t: t + (L >= 5 ? dt : 0), bus, lp: 2400 }); }
   // 4: pad
   if (L >= 4 && s === 0) bar.c.slice(0, 4).forEach(c => this.tone({ type: 'sawtooth', f: note(bar.r + 12 + c), d: dt * 15, v: 0.03, a: dt * 3, lp: 900, lpTo: 400, bus }));
   // 5: a falling echo figure
   if (L >= 5 && (s === 6 || s === 12)) this.tone({ type: 'sine', f: note(bar.r + 36 + bar.c[(s >> 1) % 5]), d: dt * 3, v: 0.07, bus, echo: true });
   // 6: drums
   if (L >= 6) {
-    if (s % 4 === 0) this.tone({ type: 'sine', f: 150, to: 40, d: 0.16, v: 0.34, bus });
+    if (s % 4 === 0 && !(L === 9 && s === 8)) this.tone({ type: 'sine', f: 150, to: 40, d: 0.16, v: 0.34, bus });
+    if (L === 7 && s % 8 === 4) this.tone({ type: 'sine', f: 900, to: 300, d: dt * 4, v: 0.03, bus });
+    if (L === 12 && s % 2 === 0) this.tone({ type: 'sine', f: 150, to: 40, d: 0.1, v: 0.18, bus });
     if (s % 4 === 2) this.hiss({ f: 7000, d: 0.04, v: 0.05, bus });
     if (s === 4 || s === 12) this.hiss({ f: 1500, d: 0.11, v: 0.09, ft: 'bandpass', bus });
     if (s % 2 === 1) this.tone({ type: 'square', f: note(bar.r + 48 + bar.c[(step * 7) % 5]), d: dt * 0.8, v: 0.02, bus, echo: true });

@@ -29,7 +29,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 
 function buildWorld(STAGES, PHASES) {
   const places = [], rooms = [];
-  places.push({ name: 'title', kind: 'title', rules: [YOU, LSTOP], theme: 0 });
+  places.push({ name: 'title', kind: 'title', rules: [YOU, LSTOP, ['QUEST', 'STOP']], theme: 0 });   // the game is a crate you can walk back into
   places.push({ name: 'lobby', kind: 'hub', parent: 0, rules: [YOU, LSTOP], theme: 15 });
   for (let v = 1; v <= NV; v++) places.push({ name: 'v' + v, kind: 'version', v, parent: 1, rules: [YOU, LSTOP], theme: v });
   const vplace = v => 1 + v, vroom = v => 1 + v;

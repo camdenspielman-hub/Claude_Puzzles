@@ -42,13 +42,21 @@ void main(){
 }`;
 const NAMES = ['time', 'bloom', 'ca', 'scan', 'vig', 'curve', 'glitch', 'tiles', 'inset', 'hue', 'flash', 'wt', 'fade'];
 // resting values per era
-const BASE = {
-  1: {}, 2: {},
+const BASE = {                                        // keyed by board theme (render.js THEMES)
+  0: { bloom: 0.45, vig: 0.9 }, 1: {}, 2: {},
   3: { bloom: 0.35, vig: 0.5 },
   4: { bloom: 0.8, vig: 0.8, ca: 0.0010, scan: 0.06 },
   5: { bloom: 0.7, vig: 1.0, ca: 0.0014 },
-  6: { bloom: 1.0, vig: 0.9, ca: 0.0026, scan: 0.09 },
-  7: { bloom: 0.75, vig: 1.1 },
+  6: { bloom: 0.55, vig: 0.7, scan: 0.05 },
+  7: { bloom: 0.9, vig: 0.55 },
+  8: { bloom: 0.6, vig: 1.0, ca: 0.0018, scan: 0.08 },
+  9: { bloom: 0.95, vig: 1.35, scan: 0.12 },
+  10: { bloom: 0.7, vig: 1.0, ca: 0.0022 },
+  11: { bloom: 0.8, vig: 0.9, curve: 0.08 },
+  12: { bloom: 1.0, vig: 0.9, ca: 0.0026, scan: 0.09, curve: 0.04 },
+  13: { bloom: 0.75, vig: 1.1 },
+  14: { bloom: 0.2, vig: 0.2 },
+  15: { bloom: 0.5, vig: 0.75, ca: 0.0008 },
 };
 
 function FX(glCanvas, src) {
@@ -91,7 +99,8 @@ FX.prototype.frame = function (now) {
     if (k) { const q = (t - k.t0) / k.d; if (q >= 1) this.kick[n] = 0; else x += k.a * (n === 'tiles' || n === 'inset' ? Math.sin(Math.PI * q) : (1 - q) * (1 - q)); }
     if (n === 'time') x = t % 1000;
     if (n === 'wt') { const q = (t - this.wave.t0) / 0.9; x = q > 0 && q < 1 ? q : 0; }
-    if (n === 'hue' && this.level === 6) x += 0.04 * Math.sin(t * 0.7);
+    if (n === 'hue' && this.level === 12) x += 0.04 * Math.sin(t * 0.7);
+    if (n === 'glitch' && this.level === 10 && Math.sin(t * 0.9) > 0.995) x += 0.35;
     val[n] = x;
   }
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tSrc); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);

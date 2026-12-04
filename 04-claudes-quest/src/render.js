@@ -586,10 +586,11 @@ Renderer.prototype.roomCrate = function (T, px, e, you, ok, ghost, p, sr, depth)
     ctx.save(); ctx.strokeStyle = line ? T.crate : T.crateHi; ctx.globalAlpha *= 0.55; ctx.lineWidth = 0.03; ctx.setLineDash([0.09, 0.07]); ctx.lineDashOffset = -t * 0.25; rr(ctx, -s, -s, 2 * s, 2 * s, 0.07); ctx.stroke(); ctx.restore();
   } else {
     if (T.shadow) { ctx.fillStyle = 'rgba(0,0,0,' + T.shadow + ')'; rr(ctx, -s + 0.05, -s + 0.1, 2 * s, 2 * s, 0.07); ctx.fill(); }
-    if ((ok || you) && T.glow && px > 14) { ctx.shadowColor = you ? WORD.YOU : T.ok; ctx.shadowBlur = Math.min(40, px * 0.3 * T.glow); }
+    if ((ok || you) && T.glow && px > 14) { ctx.shadowColor = you ? WORD.YOU : T.ok; ctx.shadowBlur = this.nearFade(px) * Math.min(40, px * 0.3 * T.glow); }
     ctx.fillStyle = st.locked ? '#3a3d46' : line ? T.rock : T.crate; rr(ctx, -s, -s, 2 * s, 2 * s, 0.07); ctx.fill(); ctx.shadowBlur = 0;
     ctx.strokeStyle = line ? (ok ? T.ok : T.crate) : ok ? T.ok : T.crateD; ctx.lineWidth = ok ? 0.05 : 0.035; ctx.stroke();
     if (!line && px > 16) { ctx.fillStyle = T.crateD; for (const cx of [-s + 0.045, s - 0.045]) for (const cy of [-s + 0.045, s - 0.045]) { ctx.beginPath(); ctx.arc(cx, cy, 0.018, 0, TAU); ctx.fill(); } }
+    const near = this.nearFade(px); if (near < 1) { ctx.save(); ctx.globalAlpha *= (1 - near) * 0.72; ctx.fillStyle = T.bg; rr(ctx, -s, -s, 2 * s, 2 * s, 0.07); ctx.fill(); ctx.restore(); }   // a crate you are inside is a bezel, not a slab
   }
   let drawn = false;
   if (!st.locked) drawn = this.drawInside(e.i, p, sr, depth);
@@ -602,15 +603,16 @@ Renderer.prototype.roomCrate = function (T, px, e, you, ok, ghost, p, sr, depth)
     ctx.restore();
   }
   const label = st.label || Rq.label;
-  if (label && px > 44 && px < 420) { const wd = 0.075 * label.length + 0.1; ctx.fillStyle = line ? T.crate : T.crateD; rr(ctx, -s, -s - 0.04, wd, 0.15, 0.04); ctx.fill(); txt(ctx, label, -s + wd / 2, -s + 0.035, 0.1, MONO, line ? T.bg : T.crateHi, 600); }
-  if (st.solved && px > 20) this.check(0.33, -0.33, px);
+  if (label && px > 44 && this.nearFade(px) > 0.5) { const wd = 0.075 * label.length + 0.1; ctx.fillStyle = line ? T.crate : T.crateD; rr(ctx, -s, -s - 0.04, wd, 0.15, 0.04); ctx.fill(); txt(ctx, label, -s + wd / 2, -s + 0.035, 0.1, MONO, line ? T.bg : T.crateHi, 600); }
+  if (st.solved && px > 20 && this.nearFade(px) > 0.5) this.check(0.33, -0.33, px);
   if (you && px > 20 && px < 300) this.eyes(0, -s + 0.02, 0.1, 0.05, line ? T.crate : T.eye, false);
 };
 /* a stage marker: a cartridge with the stage inside it */
 Renderer.prototype.marker = function (T, px, p, sr, depth) {
   const ctx = this.ctx, L = this.L, e = L.ents[p.i], st = this.status('stage', e.stage) || {}, s = 0.46, line = T.kind === 'line';
   if (T.shadow) { ctx.fillStyle = 'rgba(0,0,0,' + T.shadow + ')'; rr(ctx, -s + 0.05, -s + 0.1, 2 * s, 2 * s, 0.09); ctx.fill(); }
-  if (st.next && T.glow && px > 14) { ctx.shadowColor = T.goal; ctx.shadowBlur = Math.min(40, px * 0.35 * (0.6 + 0.4 * Math.sin(this.time * 3))); }
+  const near = this.nearFade(px);
+  if (st.next && T.glow && px > 14 && near > 0) { ctx.shadowColor = T.goal; ctx.shadowBlur = near * Math.min(40, px * 0.35 * (0.6 + 0.4 * Math.sin(this.time * 3))); }
   ctx.fillStyle = st.locked ? '#2c2f37' : line ? T.rock : T.wallLo || T.rock; rr(ctx, -s, -s, 2 * s, 2 * s, 0.09); ctx.fill(); ctx.shadowBlur = 0;
   ctx.strokeStyle = st.solved ? '#7cf0a2' : st.next ? T.goal : T.wallHi || T.fg; ctx.lineWidth = st.next ? 0.06 : 0.035; ctx.stroke();
   const q = this.portal[p.i];
@@ -620,14 +622,17 @@ Renderer.prototype.marker = function (T, px, p, sr, depth) {
   this.markerOverlay(T, px, p, depth, st);
 };
 Renderer.prototype.markerOverlay = function (T, px, p, depth, st) {     // drawn centred on the marker
-  const ctx = this.ctx, e = this.L.ents[p.i]; st = st || this.status('stage', e.stage) || {};
-  ctx.save();
+  const ctx = this.ctx, e = this.L.ents[p.i], near = this.nearFade(px); st = st || this.status('stage', e.stage) || {};
+  if (near <= 0) return;
+  ctx.save(); ctx.globalAlpha *= near;
   if (st.locked) { ctx.fillStyle = 'rgba(10,10,14,0.55)'; rr(ctx, -0.42, -0.42, 0.84, 0.84, 0.08); ctx.fill(); if (px > 18) { ctx.strokeStyle = '#8a8f9c'; ctx.lineWidth = 0.05; ctx.beginPath(); ctx.arc(0, -0.06, 0.1, Math.PI, 0); ctx.stroke(); ctx.fillStyle = '#8a8f9c'; rr(ctx, -0.14, -0.06, 0.28, 0.2, 0.03); ctx.fill(); } }
   if (px > 26) { const id = e.stage, wd = 0.075 * id.length + 0.12; ctx.fillStyle = st.solved ? '#1f6b3c' : 'rgba(0,0,0,0.7)'; rr(ctx, -0.46, 0.27, wd, 0.17, 0.04); ctx.fill(); txt(ctx, id, -0.46 + wd / 2, 0.355, 0.12, MONO, '#ffffff', 600); }
   if (st.solved && px > 16) this.check(0.32, -0.32, px);
   if (st.menu && px > 20) { ctx.globalAlpha *= st.locked ? 0.45 : 1; txt(ctx, st.menu, 0.72, 0, 0.42, UI, st.locked ? '#7c7f8a' : '#e9e6dd', 700, 'left'); }
   ctx.restore();
 };
+/* labels and badges on a thing fade out as the camera goes into it: 1 while the thing is small on screen, 0 once it fills most of it */
+Renderer.prototype.nearFade = function (px) { const m = Math.min(this.W, this.H) || 1; return Math.max(0, Math.min(1, (0.55 * m - px) / (0.25 * m))); };
 Renderer.prototype.check = function (x, y, px) { const ctx = this.ctx; ctx.save(); ctx.fillStyle = '#2fbf6a'; ctx.beginPath(); ctx.arc(x, y, 0.12, 0, TAU); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.035; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 0.05, y); ctx.lineTo(x - 0.01, y + 0.04); ctx.lineTo(x + 0.06, y - 0.04); ctx.stroke(); ctx.restore(); };
 
 /* ---------- particles (screen space) ---------- */

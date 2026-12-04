@@ -75,7 +75,7 @@ function eraOf(p) { const m = PM[p]; if (m.kind === 'title') return 0; if (m.kin
 function setSkin(p, wipe) {
   const th = themeOf(p), era = eraOf(p); G.skin = th; G.era = era;
   let c = ''; if (era >= 1 && era <= 12) for (let k = 1; k <= era; k++) c += 'ge' + k + ' '; else c += 'ge' + era + ' ';
-  c += 'th' + th; if (save.revealed) c += ' world'; if (FX.ok && save.fx && th !== 1) c += ' glon';
+  c += 'era' + era + ' th' + th; if (save.revealed) c += ' world'; if (FX.ok && save.fx && th !== 1) c += ' glon';
   app.className = c;
   R.setTheme(th, calm ? 0 : wipe); FX.on = save.fx; FX.setLevel(th); SND.setLevel(era);
   R.still = calm;
@@ -594,6 +594,7 @@ function boot() {
   measure(); root.requestAnimationFrame(loop);
   showTitle();
   root.CQ = { G, act, enterStage, exitStage, goVersion, W, L, R, FX, save: () => save, unlocked,
+    travel: p => { const s = E.travel(L, G.s, p); if (!s) return false; G.gen++; G.hist = []; G.base = 0; G.lock = false; G.mode = 'play'; setWorldState(s, { skin: true }); return true; },
     state: () => ({ id: stageHere(), place: focus(), kind: PM[focus()].kind, mode: G.mode, lock: G.lock, skin: G.skin, era: G.era, moves: G.hist.length - G.base, won: stageHere() ? E.won(L, G.s, focus()) : false, room: roomOfAvatar(), revealed: save.revealed, installed: save.installed, gl: FX.ok }) };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

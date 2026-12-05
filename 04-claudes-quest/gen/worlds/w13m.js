@@ -8,7 +8,7 @@ const meta = [
   ['r', 'Knock SLIP east from (6,1). It slides through the open gate, out of v7’s east door onto lobby (2,3), into v8’s west door and along v8’s row 1, and stops on (5,1) against IS. One key, three rooms.'],
   ['rrrr', 'Follow it: v7 (7,1), (8,1), out onto lobby (2,3), and into v8’s west door at (0,1).'],
   ['rrrrurdldr', 'v8, where nothing slides yet. To (4,1), round by (4,0) to (5,0), and push SLIP down to (5,2). Round by (4,1) to (4,2), and push SLIP east to (6,2), under IS.'],
-  ['ullllllurrdr', 'Up to (5,1) and out by v8’s west door onto lobby (2,3). Round v8’s crate by (2,2), (3,2) and (4,2) to (4,3), and into v9’s west door: the corridor, at (0,1).'],
+  ['uurrrrr', 'Up to (5,0) and east along row 0, the row TEXT will come in by, out of v8’s east door onto lobby (4,3), and straight on into v9’s west door: the corridor, at (0,1).'],
   ['rrrrrrl', 'v9, where TEXT IS AUTO: it walks only while Claude is in the room. Walk to (4,1). Step onto the crossing (5,1) while TEXT is above or below it: TEXT is pinned in its shaft. Step on to (6,1), and TEXT drops into (5,1) behind you. Shove it west, and it keeps walking west by itself. Where TEXT is in its bob depends on how long you have spent in v9 before: if TEXT is on (5,1) when you reach (4,1), wait once (Space) before stepping on. From the phase it is installed in, no wait is needed.', { v9: true }],
   ['llllll', 'Follow it out. TEXT walks out of the west door onto lobby (4,3) and stops: nobody watches the lobby. Your own exit lands on (4,3) and shoves it west into v8’s crate, whose east door faces it. TEXT is posted into v8 at (8,0).'],
   ['ll', 'Into v8 by its east door: the entry step shoves TEXT to (7,0), the next one to (6,0). Column 6 reads TEXT IS SLIP, top to bottom.'],
@@ -34,11 +34,11 @@ const metaKey = { steps: [
       && c.some(c.search('rail'), s => c.at(s, 'YOU', 'title', 5, 1), 'YOU in the socket on (5,1)')
       && c.moves(c.search('title'), (s, a, ns) => c.still(s, ns, 'CLAUDE', "'S", 'QUEST', 'IS', 'YOU'), "CLAUDE 'S QUEST IS YOU never moves")
       && (s => c.played(c.at(s, 'YOU', 'title', 4, 1), 'YOU knocked west along v7’s row 1 before IS flies slides onto the title and stops on (4,1), against QUEST'))(c.run(c.after(3), 'dlldllurul'))` },
-  { h: 'IS cannot be walked out of v8. With one shove it has to slide, from v8 all the way to (4,1), in one go.',
-    p: 'A shoved word moves one cell unless it is SLIP, and a glide is part of the shove that started it. Without a slide, IS moves at most one cell in its life and stays in v8. With one, a single shove can carry it through every room on its way.',
+  { h: 'IS cannot be shoved out of v8 without a slide: it has one shove. So it has to slide, from v8 all the way to (4,1), in one go.',
+    p: 'A shoved word moves one cell unless it is SLIP, and a glide is part of the shove that started it. Without a slide, the one shove moves IS one cell, and it stays in v8. With one, a single shove can carry it through every room on its way.',
     check: `c.none(c.search('v8early'), s => !c.in(s, 'IS', 'v8'), 'IS outside v8')
       && (x => c.played(c.at(x.s, 'IS', 'v8', 6, 1) && c.quota(x.s, 'IS') === 1 && c.at(x.ns, 'IS', 'title', 4, 1) && c.quota(x.ns, 'IS') === 0, 'the shot, one input, takes IS from v8 (6,1) to title (4,1) and spends its one shove'))(c.input(10, 2))` },
-  { h: 'The rail: v8’s row 1, the lobby, v7’s row 1, the lobby again, the title. A word sliding west along it stops in the socket; shoved any other way, IS stays in v8.',
+  { h: 'The rail: v8’s row 1, the lobby, v7’s row 1, the lobby again, the title. A word sliding west along it stops in the socket; pushed any other way, IS stays in v8.',
     p: 'v8’s west door is on row 1 and opens onto lobby (2,3). v7’s crate stands on the same lobby row and has doors on both sides on row 1. The lobby’s own door is on row 3 too, and leaving the lobby lands on the title at (6,1), beside the crate. So a word sliding west out of v8’s row 1 crosses v7 and comes out on the title.',
     check: `c.built(c.room('v8').doors.l === 1 && c.room('v7').doors.l === 1 && c.room('v7').doors.r === 1 && ['v7', 'v8'].every(p => c.L.cy[c.L.init[c.crateOf(p).i]] === c.room('lobby').doors.l), 'v8’s west door and both of v7’s side doors are on row 1, and the crates of v7 and v8 stand on lobby row ' + c.room('lobby').doors.l + ', the row of the lobby’s door')
       && (x => c.played(c.trail(x.ev, 'IS').join(' ') === 'v8 lobby v7 lobby title', 'in the shot IS passes through ' + c.trail(x.ev, 'IS').join(', ')))(c.input(10, 2))
@@ -48,7 +48,7 @@ const metaKey = { steps: [
     check: `(x => c.played(c.spelled(x.s, 'v8', 'TEXT', 'SLIP') && !c.spelled(x.ns, 'v8', 'TEXT', 'SLIP') && c.at(x.ns, 'IS', 'title', 4, 1), 'TEXT IS SLIP stands in v8 when the shot starts and is gone when it ends, and IS still slides to title (4,1)'))(c.input(10, 2))
       && (s => c.played(c.at(s, 'IS', 'v8', 5, 1), 'the same shove from (7,1) before TEXT arrives moves IS one cell only'))(c.run(c.after(5), 'uurrdl'))` },
   { h: 'So the sentence stands upright around IS: TEXT on (6,0), IS on (6,1), SLIP on (6,2), and the shot is fired from (7,1).',
-    p: 'IS cannot move before its shove, so the sentence passes through (6,1). Read left to right it would need TEXT on (5,1), in the way of the rail, and SLIP on (7,1), where the shooter has to stand. Top to bottom it fits.',
+    p: 'IS cannot be shoved before the shot (it has one shove), so the sentence passes through (6,1). Read left to right it would need TEXT on (5,1), in the way of the rail, and SLIP on (7,1), where the shooter has to stand. Top to bottom it fits.',
     check: `c.moves(c.search('v8'), (s, a, ns) => !c.in(s, 'IS', 'v8') || c.in(ns, 'IS', 'v8') || (c.at(s, 'TEXT', 'v8', 6, 0) && c.at(s, 'SLIP', 'v8', 6, 2) && c.at(s, 'Claude', 'v8', 7, 1) && a === 'l'), 'IS leaves v8 only with TEXT on (6,0) and SLIP on (6,2), shoved west from (7,1)')
       && c.some(c.search('v8'), s => !c.in(s, 'IS', 'v8'), 'IS gone from v8')` },
   { h: 'In v8 a word in row 0 or row 2 never comes back to row 1. SLIP must come in by the west door, onto row 1, and go down and east to (6,2); TEXT has to end in row 0, and the east door, on row 0, delivers it there.',
@@ -86,12 +86,13 @@ const metaKey = { steps: [
     check: `(s => c.played(c.at(s, 'TEXT', 'v8', 6, 0) && c.spelled(s, 'v8', 'TEXT', 'SLIP'), 'after leg 9 TEXT is on (6,0) and TEXT IS SLIP is spelled in v8'))(c.after(9))
       && c.none(c.search('v8west'), s => c.at(s, 'Claude', 'v8', 7, 1), 'Claude on (7,1)')` },
   { h: 'After the shot YOU is still on the plate, so v7’s east door is still open. Two stage markers are YOU’s brakes back to row 1, and from there it is fired west along the rail, onto the title against IS.',
-    p: 'Knocked west off the plate, YOU slides along row 2 and stops on (2,2) against the marker of 7.3; knocked up, it stops on (2,1) under the marker of 7.1; knocked west from (3,1), it slides out of v7, across the lobby and onto the title, and stops on (5,1) against IS.',
+    p: 'Knocked west off the plate, YOU slides along row 2 and stops on (2,2) against the marker of 7.3; knocked up, it stops on (2,1) under the marker of 7.1; knocked west from (3,1), it slides out of v7, across the lobby and onto the title, and stops on (5,1) against IS. Shift+R in v7 would put YOU back on (3,1) at once, but v7, v8 and v9 ship as one bundle: it sends IS home from the socket too.',
     check: `c.built(c.thingAt('v7', 1, 2).stage === '7.3' && c.thingAt('v7', 2, 0).stage === '7.1', 'the markers of 7.3 and 7.1 stand on v7 (1,2) and (2,0)')
       && (s => c.played(c.gate(s, 'v7', 'x') && c.at(s, 'YOU', 'v7', 5, 2), 'when leg 11 starts, YOU is on plate a and gate x is open'))(c.after(10))
       && (s => c.played(c.at(s, 'YOU', 'v7', 2, 2), 'four inputs into leg 12, YOU is on (2,2)'))(c.run(c.after(11), 'lldl'))
       && (s => c.played(c.at(s, 'YOU', 'v7', 2, 1), 'five more, it is on (2,1)'))(c.run(c.after(11), 'lldlldllu'))
-      && (s => c.played(c.at(s, 'YOU', 'title', 5, 1) && c.at(s, 'IS', 'title', 4, 1), 'at the end of the leg it is on title (5,1), beside IS'))(c.after(12))` },
+      && (s => c.played(c.at(s, 'YOU', 'title', 5, 1) && c.at(s, 'IS', 'title', 4, 1), 'at the end of the leg it is on title (5,1), beside IS'))(c.after(12))
+      && (s => c.played(c.home(s, 'YOU') && c.home(s, 'IS'), 'Shift+R in v7 when leg 12 starts puts YOU back on v7 (3,1), and IS back on v8 (6,1) with its shove'))(c.run(c.after(11), 'X'))` },
   { h: 'CLAUDE ’S QUEST IS YOU reads as QUEST IS YOU: the crate that holds the whole game is YOU, and walks with the arrows.',
     p: '’S is glue, not a word the rules read, so the title spells QUEST IS YOU. The QUEST crate, with the lobby and every room of the game inside it, moves with every arrow, and with the socket full no walk on the title can break the sentence.',
     check: `(s => c.played(c.sentencesIn(s, 'title').join() === 'QUEST IS YOU' && c.questIsYou(s), 'after all ' + c.inputs.length + ' inputs the title spells QUEST IS YOU and nothing else'))(c.after(c.META.length))

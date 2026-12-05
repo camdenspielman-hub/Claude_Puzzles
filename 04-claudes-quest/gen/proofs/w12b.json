@@ -1,47 +1,47 @@
 {
  "12.4": {
   "steps": {
-   "8dd60f53f1402429": {
+   "e3ea68b7fdfd8554": {
     "ok": true,
-    "v": "no position with the gate open and a Claude in the pit occurs among the 379,027 reachable positions",
-    "n": 379027
+    "v": "no position with the gate open and a Claude in the pit occurs among the 260,724 reachable positions",
+    "n": 260724
    },
-   "9e9e1c25d61b6338": {
+   "f69a73ceb870a002": {
     "ok": true,
-    "v": "with the void forbidden to go while SLIP is in the pit, an exhaustive search of 76,679 positions finds no solution",
-    "n": 76679
+    "v": "no move but a restart takes a word out of the pit, the corner or a place after CRATE IS (all 1,549,344 moves between the 260,724 reachable positions checked); with the void forbidden to go while SLIP is in the pit, an exhaustive search of 64,049 positions finds no solution",
+    "n": 324773
    },
-   "a470094cebdd6f73": {
+   "93aac73fa925352f": {
     "ok": true,
-    "v": "with every restart from the pocket under CLAUDE IS KEEP and VOID IS KEEP forbidden, an exhaustive search of 38,270 positions finds no solution",
-    "n": 38270
+    "v": "with every restart from the pocket under CLAUDE IS KEEP and VOID IS KEEP forbidden, an exhaustive search of 36,093 positions finds no solution",
+    "n": 36093
    },
-   "26cdf6947132056c": {
+   "fc059815bf380c3e": {
     "ok": true,
-    "v": "with CRATE IS SLIP forbidden to be written after a restart, no solution in 368,844 positions; with the bot's shove forbidden while KEEP is in the pit, none in 354,540",
-    "n": 723384
+    "v": "with CRATE IS SLIP forbidden to be written after a restart, no solution in 262,664 positions; with the bot's shove forbidden while KEEP is in the pit, none in 248,093",
+    "n": 510757
    },
-   "08de8e8214124f6d": {
+   "f533eb3f24355a8c": {
     "ok": true,
-    "v": "no solution has him leave the lab after its last restart while the bot is still in its pen (531,298 positions searched)",
-    "n": 531298
+    "v": "no solution has him leave the lab after its last restart while the bot is still in its pen (373,015 positions searched)",
+    "n": 373015
    },
-   "f065b6512a6f27cb": {
+   "499f3516b7f2eef4": {
     "ok": true,
-    "v": "breadth-first search over 135,093 positions: 81 is the shortest",
-    "n": 135093
+    "v": "breadth-first search over 103,236 positions: 81 is the shortest",
+    "n": 103236
    },
-   "6a8c57faac2785de": {
+   "7f252b736c7cd656": {
     "ok": true,
     "v": "eleven exhaustive searches, one per rule set, each with that rule set's event forbidden (or, for the second Claude, removed): none finds a solution",
-    "n": 965219
+    "n": 735569
    }
   },
   "walk": {
-   "sig": "0a8860fae73fc60d",
+   "sig": "f957ef9b630d89f4",
    "sol": "ldldrrrlluurdlddrruuldluruldrrudrrulldlluurdllurdrurduluuxduldlurrdrulldrurdllulu",
    "shortest": 81,
-   "positions": 135093
+   "positions": 103236
   }
  }
 }

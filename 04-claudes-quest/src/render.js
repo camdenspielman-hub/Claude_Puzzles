@@ -897,10 +897,12 @@ Renderer.prototype.roomCrate = function (T, px, e, you, ok, ghost, p, sr, depth)
     if (!line && px > 16) { ctx.fillStyle = T.crateD; for (const cx of [-s + 0.045, s - 0.045]) for (const cy of [-s + 0.045, s - 0.045]) { ctx.beginPath(); ctx.arc(cx, cy, 0.018, 0, TAU); ctx.fill(); } }
     const near = this.nearFade(px); if (near < 1) { ctx.save(); ctx.globalAlpha *= (1 - near) * 0.72; ctx.fillStyle = T.bg; rr(ctx, -s, -s, 2 * s, 2 * s, 0.07); ctx.fill(); ctx.restore(); }   // a crate you are inside is a bezel, not a slab
   }
+  // the room's outline goes under the room: only its outer half shows, so it never covers a thing on an edge cell
+  // (a stage marker against the wall kept losing the left of its id tag) and the doorways stay open through it
+  if (!ghost) { ctx.strokeStyle = line ? T.rockHi : T.crateD; ctx.lineWidth = 0.02; ctx.strokeRect(ox, oy, Rq.w * sc, Rq.h * sc); }
   let drawn = false;
   if (!st.locked) drawn = this.drawInside(e.i, p, sr, depth);
   if (!drawn) { ctx.fillStyle = st.locked ? '#24262d' : T.floor; ctx.fillRect(ox, oy, Rq.w * sc, Rq.h * sc); }
-  if (!ghost) { ctx.strokeStyle = line ? T.rockHi : T.crateD; ctx.lineWidth = 0.02; ctx.strokeRect(ox, oy, Rq.w * sc, Rq.h * sc); }
   if (st.letter) {                                                   // a version crate in the lobby: its letter of the title
     const big = px < 260; ctx.save(); ctx.globalAlpha *= big ? 0.92 : 0.35;
     if (st.locked) { txt(ctx, '?', 0, 0.02, 0.62, UI, '#6b6f7a', 700); if (px > 40) txt(ctx, 'not installed', 0, 0.36, 0.085, MONO, '#9aa0ad', 600); }

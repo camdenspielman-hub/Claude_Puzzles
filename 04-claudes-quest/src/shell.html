@@ -188,6 +188,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 
 /* ---------- messages ---------- */
 #toast { position: absolute; left: 50%; top: 18%; transform: translate(-50%, 0); max-width: min(92%, 560px); text-align: center; pointer-events: none; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+/* on the title screen the sentence CLAUDE 'S QUEST [ ] [ ] sits where toasts go: there they sit low, over empty floor */
+#app.era0 #toast { top: auto; bottom: 74px; }
+@media (pointer: coarse) { #app.era0 #toast { bottom: 186px; } }
 #toast div { background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 14px; animation: toast 3.2s ease forwards; box-shadow: var(--glow); }
 #toast div.big { font-weight: 700; font-size: 1.25em; letter-spacing: .08em; color: var(--gold); border-color: var(--gold); }
 #toast div.term { font-family: var(--mono); text-align: left; white-space: pre-wrap; animation-duration: 5s; }
@@ -378,7 +381,7 @@ dl.keys dt { font-family: var(--mono); color: var(--gold); white-space: nowrap; 
       <p class="hint">The title screen still has two empty cells.</p>
       <p class="issues">known issues: v7 has no brakes, v8 is rate-limited, v9 does not run without you.</p>
       <div class="acro" id="end-acro"></div>
-      <div class="row"><button type="button" class="btn" id="end-stages">Stage select</button><button type="button" class="btn ghost" id="end-again">Start over</button></div>
+      <div class="row"><button type="button" class="btn" id="end-stages">Stage select</button><button type="button" class="btn ghost" id="end-again">Keep playing</button></div>
     </div>
   </div>
 

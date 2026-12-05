@@ -21,10 +21,10 @@
     "v": "he reaches the seat only out of you as you step down into the west gate (every possible move checked); with boarding in the corner removed, no solution is left",
     "n": 781
    },
-   "21d79b6eec655a97": {
+   "1262a53ac7acced6": {
     "ok": true,
-    "v": "checked on every one of the 1,970 possible moves between the 396 reachable positions; allowing only 2 leaves no solution (949 positions searched); allowing 3 is enough",
-    "n": 1345
+    "v": "he changes lane only inside you, and after any move he is still aboard exactly when bedrock or the edge of the room is east of you (both checked on every one of the 1,970 possible moves); with no boarding in the middle lane no solution is left; allowing only 2 leaves no solution (949 positions searched); allowing 3 is enough",
+    "n": 2093
    },
    "507eea770eda4a90": {
     "ok": true,

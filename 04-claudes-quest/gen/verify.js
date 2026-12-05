@@ -101,7 +101,7 @@ function chainSection(m, boards) {
   const head = '### Air Mail — filling the title\n\n';
   const B = boards.map(b => '**' + b.head + '**\n\n```\n' + b.map + '\n```\n\n' + b.notes.map(sentence).join(' ') + '\n\n').join('');
   const legs = m.META.map(l => '- `' + up(l[0]) + '` ' + l[1] + '\n').join('');
-  const trap = 'If YOU goes home before IS flies, it parks on the title at (4,1) and gate x shuts behind it; IS, shot later, stops spent in the lobby. Shift+R in the lobby, then in v7, sends IS, YOU and SLIP home with IS’s shove back, and the chain can be finished from there. Shift+R in v7, v8 and v9 always sends the four words home.\n\n';
+  const trap = 'If YOU goes home before IS flies, it parks on the title at (4,1) and gate x shuts behind it; IS, shot later, stops spent in the lobby. v7, v8 and v9 ship as one bundle: one Shift+R in any of them (or R pressed twice) sends YOU, SLIP, IS and TEXT home, IS with its shove back, and the chain starts again from v7’s west door. Shift+R in the lobby and on the title is not enough.\n\n';
   let D = head + '> ' + m.text + '\n\n';
   D += 'Air Mail is not a stage. It is played in the world the game itself is played in: from the title spawn, once the game has shipped, through the lobby and the rooms of v7, v8 and v9. Its machine checks run on the same engine, in the real world built from every stage. Each either searches every position Claude can reach while staying in the rooms named (from a position the chain really reaches), or replays the chain itself. The claims are in `gen/worlds/w13m.js`, the checks in `gen/meta.js`; `node gen/meta.js` re-runs them.\n\n';
   D += B;

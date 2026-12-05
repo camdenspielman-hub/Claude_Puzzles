@@ -4,23 +4,23 @@ const { YOU, PUSH, STOP, CLASSIC, LEARN, ICE, BOTS, PUSHBOTS, VOIDS, plus } = re
 const stages = [
   // All eleven: the bot must launch the lab (one shove, so it has to glide: SLIP) east through the seam to the pad,
   // over a void that has to be gone first. The pen gate wants two plates: one inside the lab (getting in spends its
-  // shove) and one at the foot of a pit in the yard. Every key moves both Claudes, so the one aboard takes your DOWN
-  // into the pit with you: a word has to hold it, and the two words swap jobs across a restart. First life: KEEP in
-  // the corner ends CLAUDE IS and VOID IS, SLIP holds the pit while the void is filled, and you restart from the
-  // pocket. Second life: the lab is home with its shove and its passenger, every DOWN needs an UP, KEEP holds the pit
-  // and SLIP spells CRATE IS SLIP.
+  // shove) and one at the foot of a pit in the yard. Every key moves both Claudes, so the DOWN that takes you into the
+  // pit takes the one aboard off his plate: a word has to hold it, and the two words swap jobs across a restart. First
+  // life: KEEP in the corner ends CLAUDE IS and VOID IS, SLIP holds the pit while the void is filled, and you restart
+  // from the pocket. Second life: the lab is home with its shove and its passenger, every DOWN needs an UP, KEEP holds
+  // the pit and SLIP spells CRATE IS SLIP.
   { id: '12.4', name: 'Hot reload', note: 'The passenger takes every step you take.',
     rules: plus([YOU, PUSH], BOTS, VOIDS), reset: true, rooms: [
       { map: [
-        '======= ====',
-        ' .===>x1~   ',
-        '=======@====',
-        '==C=========',
-        '=BI @=======',
-        'VI ZK=======',
-        '=       ====',
-        '===     ====',
-        '=====a======'], wrap: 'x', quota: [[7, 1, 1]] },
+        '======= =',
+        ' .===>x1~',
+        '=======@=',
+        '==C======',
+        '=BI @====',
+        'VI ZK====',
+        '=       =',
+        '===     =',
+        '=====a==='], wrap: 'x', quota: [[7, 1, 1]] },
       { map: ['a', ' '], doors: { d: 0 }, label: 'lab' }] },
 ];
 
@@ -66,8 +66,11 @@ K['12.4'] = {
   steps: [
     { h: 'No Claude can hold the pit plate.', p: 'The pen gate wants two plates held: one inside the lab, which only the Claude under the lab can reach, and one at the foot of the pit in the yard. You get into the pit with a DOWN, and every key moves both Claudes: the DOWN takes the one in the lab off his plate, and the UP that puts him back takes you out of the pit. A word has to hold it.',
       check: c => { const cl = c.kind('claude'), r = c.unreachable(s => c.open(s, 'x') && cl.some(i => c.is(s, i, 5, 8))); r.say = 'no position with the gate open and a Claude in the pit occurs among the ' + c.fmt(r.n) + ' reachable positions'; return r; } },
-    { h: 'SLIP holds the pit while the void is filled.', p: 'The lab will glide across the void\'s cell, so the void has to go, and stay gone across a restart: getting aboard spends the lab\'s one shove, and only a restart gives it back. That takes VOID IS KEEP, and the corner that ends VOID IS also ends CLAUDE IS. KEEP is busy there, so SLIP is the word in the pit.',
-      check: c => { const vd = c.kind('void')[0], slip = c.word('SLIP')[0], r = c.without((s, a, ns, ev) => c.erased(ev, vd) && c.is(ns, slip, 5, 8)); r.say = 'with the void forbidden to go while SLIP is in the pit, an exhaustive search of ' + c.fmt(r.n) + ' positions finds no solution'; return r; } },
+    { h: 'The pit and the corner keep what goes in, so SLIP holds the pit while the void is filled.', p: 'Bedrock and words that never move wall in the pit, the corner and both places after CRATE IS: a word pushed into one stays there until a restart, so a wrong sentence (CRATE IS KEEP, CLAUDE IS SLIP) takes its word out of play for the rest of that life. The lab will glide across the void\'s cell, so the void has to go, and stay gone across a restart: getting aboard spends the lab\'s one shove, only a restart gives it back, and after that the lab stands between the bot and the void. That takes VOID IS KEEP when you restart, and the corner that ends VOID IS also ends CLAUDE IS. KEEP cannot hold the pit first and reach the corner after, so SLIP is the word in the pit.',
+      check: c => { const vd = c.kind('void')[0], slip = c.word('SLIP')[0], keep = c.word('KEEP')[0], slots = [[5, 8], [2, 5], [3, 4], [1, 6]].map(([x, y]) => c.cell(x, y));
+        const trap = c.always((s, a, ns) => a === 'x' || [slip, keep].every(w => slots.indexOf(s[w]) < 0 || ns[w] === s[w]));
+        const r = c.without((s, a, ns, ev) => c.erased(ev, vd) && c.is(ns, slip, 5, 8));
+        return c.all([trap, r], 'no move but a restart takes a word out of the pit, the corner or a place after CRATE IS (all ' + c.fmt(trap.edges) + ' moves between the ' + c.fmt(trap.n) + ' reachable positions checked); with the void forbidden to go while SLIP is in the pit, an exhaustive search of ' + c.fmt(r.n) + ' positions finds no solution'); } },
     { h: 'So restart with CLAUDE IS KEEP and VOID IS KEEP standing, from inside the pocket.', p: 'The lab goes home to the lane with its shove back. The Claudes stay where they are, one of them still aboard, and the void stays gone. The words go home too, into the mouth of the pocket you started in, and only a Claude inside the pocket can push KEEP back down: be there when you restart.',
       check: c => { const you = c.thing(4, 4), r = c.without((s, a) => a === 'x' && (c.is(s, you, 3, 4) || c.is(s, you, 4, 4)) && c.rule(s, 'CLAUDE', 'KEEP') && c.rule(s, 'VOID', 'KEEP')); r.say = 'with every restart from the pocket under CLAUDE IS KEEP and VOID IS KEEP forbidden, an exhaustive search of ' + c.fmt(r.n) + ' positions finds no solution'; return r; } },
     { h: 'After the restart, KEEP holds the pit and SLIP writes CRATE IS SLIP.', p: 'The words are not KEEP, so whatever they spelled went home with them. The lab only glides if crates are SLIP, so CRATE IS SLIP has to be written after a restart, and KEEP is the word left to hold the pit when the bot shoves the lab.',
@@ -75,7 +78,7 @@ K['12.4'] = {
         const r1 = c.without((s, a, ns, ev, f) => f && !c.rule(s, 'CRATE', 'SLIP') && c.rule(ns, 'CRATE', 'SLIP'), { flags0: 0, flag: (f, s, a) => f || (a === 'x' ? 1 : 0) });
         const r2 = c.without((s, a, ns, ev) => c.on('botpush')(s, a, ns, ev) && c.is(s, keep, 5, 8));
         return c.all([r1, r2], 'with CRATE IS SLIP forbidden to be written after a restart, no solution in ' + c.fmt(r1.n) + ' positions; with the bot\'s shove forbidden while KEEP is in the pit, none in ' + c.fmt(r2.n)); } },
-    { h: 'After the restart, every DOWN needs an UP.', p: 'The lab is back in the lane with its shove, and the Claude inside goes up and down with every UP and DOWN you press. A DOWN from the lab\'s floor walks him out of its door, and the only way back in is to shove the lab into the niche again, which spends the shove the bot needs. Until the bot is out of its pen, he stays aboard.',
+    { h: 'After the restart, every DOWN needs an UP.', p: 'The lab is back in the lane with its shove, and the Claude inside goes up and down with every UP and DOWN you press. A DOWN from the lab\'s floor walks him out of its door, and the only way back in is to shove the lab up into the niche again: out of the bot\'s lane, with its shove spent. Until the bot is out of its pen, he stays aboard.',
       check: c => { const rider = c.thing(7, 2), bot = c.thing(5, 1), pen = c.cell(5, 1), r = c.unreachable((s, f) => f === 2 && c.E.won(c.L, s), { flags0: 0, flag: (f, s, a, ns) => a === 'x' ? 1 : f === 1 && c.room(s, rider) === 1 && c.room(ns, rider) !== 1 && ns[bot] === pen ? 2 : f });
         r.say = 'no solution has him leave the lab after its last restart while the bot is still in its pen (' + c.fmt(r.n) + ' positions searched)'; return r; } },
     { h: 'Eighty-one moves.', p: 'Fifty-seven to board the lab, write the KEEP sentences, put SLIP in the pit and send the bot into the void, ending in the pocket; the restart; twenty-three to put KEEP in the pit, write CRATE IS SLIP and watch the launch.',

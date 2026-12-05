@@ -190,6 +190,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 
 /* ---------- messages ---------- */
 #toast { position: absolute; left: 50%; top: 18%; transform: translate(-50%, 0); max-width: min(92%, 560px); text-align: center; pointer-events: none; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+/* on the title screen the sentence CLAUDE 'S QUEST [ ] [ ] sits where toasts go: there they sit low, over empty floor */
+#app.era0 #toast { top: auto; bottom: 74px; }
+@media (pointer: coarse) { #app.era0 #toast { bottom: 186px; } }
 #toast div { background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 14px; animation: toast 3.2s ease forwards; box-shadow: var(--glow); }
 #toast div.big { font-weight: 700; font-size: 1.25em; letter-spacing: .08em; color: var(--gold); border-color: var(--gold); }
 #toast div.term { font-family: var(--mono); text-align: left; white-space: pre-wrap; animation-duration: 5s; }
@@ -380,7 +383,7 @@ dl.keys dt { font-family: var(--mono); color: var(--gold); white-space: nowrap; 
       <p class="hint">The title screen still has two empty cells.</p>
       <p class="issues">known issues: v7 has no brakes, v8 is rate-limited, v9 does not run without you.</p>
       <div class="acro" id="end-acro"></div>
-      <div class="row"><button type="button" class="btn" id="end-stages">Stage select</button><button type="button" class="btn ghost" id="end-again">Start over</button></div>
+      <div class="row"><button type="button" class="btn" id="end-stages">Stage select</button><button type="button" class="btn ghost" id="end-again">Keep playing</button></div>
     </div>
   </div>
 
@@ -2277,10 +2280,12 @@ Renderer.prototype.roomCrate = function (T, px, e, you, ok, ghost, p, sr, depth)
     if (!line && px > 16) { ctx.fillStyle = T.crateD; for (const cx of [-s + 0.045, s - 0.045]) for (const cy of [-s + 0.045, s - 0.045]) { ctx.beginPath(); ctx.arc(cx, cy, 0.018, 0, TAU); ctx.fill(); } }
     const near = this.nearFade(px); if (near < 1) { ctx.save(); ctx.globalAlpha *= (1 - near) * 0.72; ctx.fillStyle = T.bg; rr(ctx, -s, -s, 2 * s, 2 * s, 0.07); ctx.fill(); ctx.restore(); }   // a crate you are inside is a bezel, not a slab
   }
+  // the room's outline goes under the room: only its outer half shows, so it never covers a thing on an edge cell
+  // (a stage marker against the wall kept losing the left of its id tag) and the doorways stay open through it
+  if (!ghost) { ctx.strokeStyle = line ? T.rockHi : T.crateD; ctx.lineWidth = 0.02; ctx.strokeRect(ox, oy, Rq.w * sc, Rq.h * sc); }
   let drawn = false;
   if (!st.locked) drawn = this.drawInside(e.i, p, sr, depth);
   if (!drawn) { ctx.fillStyle = st.locked ? '#24262d' : T.floor; ctx.fillRect(ox, oy, Rq.w * sc, Rq.h * sc); }
-  if (!ghost) { ctx.strokeStyle = line ? T.rockHi : T.crateD; ctx.lineWidth = 0.02; ctx.strokeRect(ox, oy, Rq.w * sc, Rq.h * sc); }
   if (st.letter) {                                                   // a version crate in the lobby: its letter of the title
     const big = px < 260; ctx.save(); ctx.globalAlpha *= big ? 0.92 : 0.35;
     if (st.locked) { txt(ctx, '?', 0, 0.02, 0.62, UI, '#6b6f7a', 700); if (px > 40) txt(ctx, 'not installed', 0, 0.36, 0.085, MONO, '#9aa0ad', 600); }
@@ -2362,6 +2367,9 @@ const CAMPAIGN = STAGES.filter(s => s.phase <= 13 && !s.annex), SECRET = STAGES.
 const BYID = {}; STAGES.forEach(s => { BYID[s.id] = s; });
 const NV = WB.NV, VPLACE = v => 1 + v, VROOM = v => 1 + v;
 const TITLE_CRATE = L.ents.findIndex(e => e.kind === 'room' && e.inner === 1);
+// v7, v8 and v9 (the rooms src/world.js lays out for the hidden chain) ship as one bundle: a reinstall of any of them
+// puts all three back, so no word of the chain goes home while the others stay where the player left them
+const BUNDLE = Object.keys(WB.VLAYOUT).map(v => VPLACE(+v));
 const LETTER = ['', '#cfcdc4', '#58cdbd', '#ea7150', '#a79bf5', '#8fe0ec', '#7cf0a2', '#9fe7ff', '#ffcf5a', '#7fd4ff', '#d78bff', '#7fe8e0', '#ff5fa8'];
 
 const defaults = () => ({ v: 2, done: {}, installed: 1, revealed: false, learned: false, secret: false, finished: false, secretDone: false, mute: false, fx: true, world: null, sig: '',
@@ -2469,6 +2477,7 @@ function hudPlace() {
   const add = (key, what) => { const s = el('span'); s.appendChild(el('b', '', key)); s.appendChild(document.createTextNode(' ' + what)); k.appendChild(s); };
   add('←↑↓→', 'move'); add('Z', 'undo');
   if (st) add('R', st.reset ? 'restart' : 'start over'); if (st && st.reset && G.skin >= 2) add('⇧R', 'reinstall');
+  if (!st && save.revealed) add('R', BUNDLE.includes(p) ? 'reinstall ' + PHASES[PM[BUNDLE[0]].v].ver + '–' + PHASES[PM[BUNDLE[BUNDLE.length - 1]].v].ver : 'reinstall room');
   if (hasAuto(p)) add('Space', 'wait');
   if (st && save.revealed) add('Q', 'leave');
   add('H', 'key'); add('Esc', 'menu');
@@ -2551,22 +2560,41 @@ function setWorldState(s, o) {
   frameView(o.snap);
   hudPlace(); saveSoon();
 }
-/* Where Claude comes out of a stage: the first free cell of the marker's room, trying below the marker, the room's
-   spawn, above, right, left. Free means inside the room, not bedrock, a wall or a shut gate, and nothing solid on it
-   (words are solid). Failing all five, the lobby's spawn; null if that is taken too. */
-function exitState(s, m) {
-  const [room, x, y] = m, R0 = L.rooms[room], place = L.rplace[room], pr = E.propsAll(L, s), open = E.gates(L, s);
-  const at = (X, Y) => X >= 0 && Y >= 0 && X < R0.w && Y < R0.h ? E.cell(L, room, X, Y) : -1;
-  const free = c => {
+/* A cell Claude can be set down on: inside the room, not bedrock, a wall or a shut gate, and nothing solid on it
+   (words are solid). */
+function freeIn(s, room) {
+  const pr = E.propsAll(L, s), open = E.gates(L, s);
+  return c => {
     if (c < 0 || L.cr[c] !== room || L.stat[c] || (L.gate[c] && !open[L.gate[c]])) return false;
     for (let i = 0; i < L.n; i++) if (i !== L.avatar && s[i] === c && (pr[i] & E.SOLID)) return false;
     return true;
   };
-  for (const c of [at(x, y + 1), L.places[place].spawn, at(x, y - 1), at(x + 1, y), at(x - 1, y)]) if (free(c)) {
-    const ns = Int16Array.from(s); ns[L.avatar] = c; if (L.fslot >= 0) ns[L.fslot] = place; return ns;
-  }
+}
+function setDown(s, c) { const ns = Int16Array.from(s); ns[L.avatar] = c; if (L.fslot >= 0) ns[L.fslot] = L.rplace[L.cr[c]]; return ns; }
+const cellAt = (room, X, Y) => { const R0 = L.rooms[room]; return X >= 0 && Y >= 0 && X < R0.w && Y < R0.h ? E.cell(L, room, X, Y) : -1; };
+/* Where Claude comes out of a stage: the first free cell of the marker's room, trying below the marker, the room's
+   spawn, above, right, left. Failing all five, the lobby's spawn; null if that is taken too. */
+function exitState(s, m) {
+  const [room, x, y] = m, place = L.rplace[room], free = freeIn(s, room);
+  for (const c of [cellAt(room, x, y + 1), L.places[place].spawn, cellAt(room, x, y - 1), cellAt(room, x + 1, y), cellAt(room, x - 1, y)]) if (free(c)) return setDown(s, c);
   return E.travel(L, s, 1);
 }
+/* "Go to the title": the spawn, else a cell beside the QUEST crate (the lobby's door lets out on its west side), else
+   the first free cell of the title screen; null if there is none. The lobby's door is not always a way in: once
+   CLAUDE 'S QUEST IS YOU walks the crate, it can be parked with its west side against a wall or the menu. */
+function titleState(s) {
+  const R0 = L.rooms[0], free = freeIn(s, 0), k = TITLE_CRATE >= 0 ? s[TITLE_CRATE] : -1, list = [L.places[0].spawn];
+  if (k >= 0 && L.cr[k] === 0) list.push(cellAt(0, L.cx[k] - 1, L.cy[k]), cellAt(0, L.cx[k] + 1, L.cy[k]), cellAt(0, L.cx[k], L.cy[k] + 1), cellAt(0, L.cx[k], L.cy[k] - 1));
+  for (let c = R0.off; c < R0.off + R0.w * R0.h; c++) list.push(c);
+  for (const c of list) if (free(c)) return setDown(s, c);
+  return null;
+}
+function goPlace(s, refusal) {
+  if (!s) { SND.sfx('refuse'); toast(refusal, '', 4200); return false; }
+  G.hist = []; setWorldState(s, { skin: true }); return true;
+}
+const goLobby = () => goPlace(E.travel(L, G.s, 1), '409 · Conflict: something is standing where Claude arrives in the lobby. Enter any stage from this menu and press Q.');
+const goTitle = () => goPlace(titleState(G.s), '409 · Conflict: there is nowhere left on the title screen to stand.');
 function enterStage(id, o) {
   o = o || {}; const inf = W.info[id]; if (!inf) return;
   G.gen++; if (!o.auto) G.auto = stopAuto();
@@ -2625,6 +2653,8 @@ function act(a) {
     R.nudge(a); SND.sfx('bump'); hudInst(a, ev);
     if (!youList(s).length) toast('Nothing is YOU. ' + (hasAuto(f0) ? 'Wait (space) — or press Z to take that back.' : 'Press Z to take that back.'), '', 2800);
     if (ev.denied && ev.denied.length) { save.stats.denied++; toast('429 · Too Many Requests', 'big', 1300); SND.sfx('denied'); hudQuota(); }
+    // the lobby's door is blocked from the title's side (the walking crate parked against a wall, or a word on its doorstep)
+    if (f0 === 1 && a === 'l' && s[L.avatar] === cellAt(1, 0, L.rooms[1].doors.l)) toast('423 · Locked: something is parked against this door on the other side. The menu (Esc) can still take you to the title.', '', 4200);
     return false;
   }
   const f1 = focus(ns);
@@ -2635,6 +2665,7 @@ function act(a) {
   if (f1 !== f0) { setSkin(f1, 900); G.hist = []; G.base = 0; }
   frameView();
   juice(a, ev, rulesBefore, satBefore, s);
+  delivered(s, ns, f1);
   if (f1 !== f0) hudPlace(); else { hudMoves(); hudInst(a, ev); hudEvals(); hudQuota(); hudAuto(); hudMem(); hudTopo(); hudDepth(); }
   const id = stageOf(f1);
   if (id === '2.0' && !save.learned) { /* handled by restart */ }
@@ -2643,6 +2674,15 @@ function act(a) {
   if (id && E.won(L, ns, f1)) win(id);
   saveSoon();
   return true;
+}
+// A word that ends a move in another place than the one it started in, and not where Claude is, flew off screen (a
+// glide through a row of doors, a shove into a crate's door): say where it landed.
+function delivered(s, ns, f1) {
+  for (let i = 0; i < L.n; i++) {
+    if (!L.isTok[i] || ns[i] < 0 || ns[i] === s[i]) continue;
+    const p = L.rplace[L.cr[ns[i]]]; if (p === f1 || (s[i] >= 0 && L.rplace[L.cr[s[i]]] === p)) continue;
+    toast('Delivered: ' + L.ents[i].text + ' → ' + placeName(p), '', 2600);
+  }
 }
 function respawn(p) {
   const s = E.travel(L, G.s, p); if (!s) return;
@@ -2659,24 +2699,36 @@ function offTitle(s0, s1) {
   return out.sort((a, b) => s0[a] - s0[b]).map(i => L.ents[i].text);
 }
 const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-const SURE_MS = 3500;                                                // how long a second Shift+R counts as "again"
+const SURE_MS = 3500;                                                // how long a second R counts as "again"
+/* ---------- outside a stage, R and Shift+R put the room back as shipped ---------- */
+// natives come home from wherever they are and visitors are sent home; a room of the bundle takes the other two with it
+function reinstalled(s, p) { let t = E.reinstall(L, s, p); if (BUNDLE.includes(p)) for (const q of BUNDLE) if (q !== p) t = E.reinstall(L, t, q); return t; }
+const roomWord = p => BUNDLE.includes(p) ? andList(BUNDLE.map(q => PHASES[PM[q].v].ver)) : placeName(p);
+// R asks first, every time (it is the touch pad's only restart key); Shift+R asks only when the reinstall would take
+// words off the title screen. Either key, pressed again within SURE_MS with nothing moved in between, does it.
+function reinstallRoom(shift) {
+  if (!save.revealed) { toast('nothing to restart', '', 2200); return false; }
+  const p = focus(), s0 = G.s, ns0 = reinstalled(s0, p);
+  if (!ns0.some((c, i) => c !== s0[i])) { toast('This room is already as shipped.', '', 1600); return false; }
+  const lost = offTitle(s0, ns0), again = G.sure && G.sure.s === s0 && G.sure.p === p && Date.now() < G.sure.until;
+  if (!again && (!shift || lost.length)) {
+    G.sure = { s: s0, p, until: Date.now() + SURE_MS }; SND.sfx('refuse');
+    toast('Reinstall ' + roomWord(p) + '?' + (BUNDLE.includes(p) ? ' They ship as one bundle.' : '') + (lost.length ? ' This sends ' + andList(lost) + ' home.' : '') + ' ' + (shift ? 'Shift+R' : 'R') + ' again to do it.', '', SURE_MS - 300);
+    return false;
+  }
+  return reinstallNow(p, s0, ns0);
+}
+function reinstallNow(p, s0, ns0) {
+  G.sure = null;
+  const moved = ns0.some((c, i) => i !== L.avatar && i !== L.aux[L.avatar] && c !== s0[i]);
+  G.hist.push({ s: s0, a: 'X', base: G.base }); G.s = ns0; R.update(ns0, s0, { moves: [] }, null, moveDur(), 'reset'); frameView();
+  SND.sfx('reset'); if (!calm) FX.hit('glitch', 0.7, 0.35);
+  toast('Reinstalled ' + roomWord(p) + '. ' + (!moved ? 'Nothing had changed but where Claude stood.' : BUNDLE.includes(p) ? 'They ship as one bundle: everything in them is back as shipped.' : 'Everything that wandered in here has been sent home.'), '', 3200);
+  hudPlace(); saveSoon(); return true;
+}
 function restart(full) {
   const id = stageHere();
-  if (!id) {
-    if (!full || !save.revealed) { toast(save.revealed ? 'Nothing to restart out here. Shift+R puts this room back as shipped.' : 'nothing to restart', '', 2200); return false; }
-    const p = focus(), s0 = G.s, ns0 = E.reinstall(L, s0, p); if (!ns0.some((c, i) => c !== s0[i])) { toast('This room is already as shipped.', '', 1600); return false; }
-    // after the secret, a reinstall that would pull words off the title screen (IS and YOU out of the socket) asks twice
-    const lost = save.secret ? offTitle(s0, ns0) : [];
-    if (lost.length && !(G.sure && G.sure.s === s0 && G.sure.p === p && Date.now() < G.sure.until)) {
-      G.sure = { s: s0, p, until: Date.now() + SURE_MS }; SND.sfx('refuse');
-      toast('This sends ' + andList(lost) + ' home. Shift+R again to do it.', '', SURE_MS - 300); return false;
-    }
-    G.sure = null;
-    G.hist.push({ s: s0, a: 'X', base: G.base }); G.s = ns0; R.update(ns0, s0, { moves: [] }, null, moveDur(), 'reset'); frameView();
-    SND.sfx('reset'); if (!calm) FX.hit('glitch', 0.7, 0.35);
-    toast('Reinstalled ' + placeName(p) + '. Everything that wandered in here has been sent home.', '', 3200);
-    hudPlace(); saveSoon(); return true;
-  }
+  if (!id) return reinstallRoom(full);
   const st = BYID[id], p = focus(), s = G.s, ev = { moves: [] };
   let ns;
   if (st.reset && !full) { ns = E.reset(L, s, ev); if (!ns) { if (ev.refused) { toast('Restart refused: something is standing where something else has to come back.', '', 3600); SND.sfx('refuse'); } return false; } }
@@ -2866,16 +2918,22 @@ function renderTab() {
   document.querySelectorAll('#drawer [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === G.tab ? 'true' : 'false'));
   const here = stageHere();
   if (G.tab === 'stages') {
-    if (save.revealed) { const row = el('div', 'row'); const b = el('button', 'btn ghost', here ? 'Leave ' + here + ' (Q)' : 'Go to the lobby'); b.type = 'button'; b.onclick = () => { closeDrawer(); if (here) exitStage(here); else { const s = E.travel(L, G.s, 1); if (s) { G.hist = []; setWorldState(s, { skin: true }); } else { SND.sfx('refuse'); toast('409 · Conflict: something is standing where Claude arrives in the lobby. Enter any stage from this menu and press Q.', '', 4200); } } }; row.appendChild(b); body.appendChild(row); }
+    if (save.revealed) {
+      const row = el('div', 'row'), go = (label, fn) => { const b = el('button', 'btn ghost', label); b.type = 'button'; b.onclick = () => { closeDrawer(); fn(); }; row.appendChild(b); };
+      if (here) go('Leave ' + here + ' (Q)', () => exitStage(here)); else { go('Go to the lobby', goLobby); go('Go to the title', goTitle); }
+      body.appendChild(row);
+    }
     for (let v = 1; v <= 14; v++) {
       const list = STAGES.filter(s => s.phase === v); if (!list.length) continue;
       if (v === 14 && !save.secret) continue;
       const open = v === 14 ? save.secret : installed(v), P = PHASES[v];
       const h = el('h3'); h.appendChild(el('b', '', open ? P.letter : '?')); h.appendChild(document.createTextNode(open ? P.ver + ' · ' + P.name : 'not installed')); body.appendChild(h);
       if (!open) continue;
-      const grid = el('div', 'stages');
-      list.forEach(s => { const ok = unlocked(s.id), b = el('button', (s.id in save.done ? 'done ' : '') + (s.id === here ? 'here' : '')); b.type = 'button'; b.appendChild(el('b', '', s.id)); b.appendChild(el('span', '', ok ? (W.MENU[s.id] || s.name) + (s.id in save.done ? ' · ' + save.done[s.id] : '') : 'locked')); b.disabled = !ok; b.onclick = () => { $('end').hidden = true; closeDrawer(); enterStage(s.id, { snap: !save.revealed }); }; grid.appendChild(b); });
+      // the title's menu is listed, but only the game opens it: the walking QUEST crate knocking on an entry
+      const grid = el('div', 'stages'), byGame = v === 14;
+      list.forEach(s => { const ok = unlocked(s.id), b = el('button', (s.id in save.done ? 'done ' : '') + (s.id === here ? 'here' : '')); b.type = 'button'; b.appendChild(el('b', '', s.id)); b.appendChild(el('span', '', ok ? (W.MENU[s.id] || s.name) + (s.id in save.done ? ' · ' + save.done[s.id] : '') : 'locked')); b.disabled = !ok || byGame; b.onclick = () => { $('end').hidden = true; closeDrawer(); enterStage(s.id, { snap: !save.revealed }); }; grid.appendChild(b); });
       body.appendChild(grid);
+      if (byGame) body.appendChild(el('p', '', 'Claude cannot open this menu. The game has to.'));
     }
   } else if (G.tab === 'key') {
     if (!here) { body.appendChild(el('h3', '', 'Deduction key')); body.appendChild(el('p', '', 'Walk into a stage first: the key is for the stage you are in.')); return; }
@@ -2898,7 +2956,9 @@ function renderTab() {
     }
   } else if (G.tab === 'how') {
     body.appendChild(el('h3', '', 'Controls'));
-    const dl = el('dl', 'keys'); [['← ↑ ↓ →  or  W A S D', 'move'], ['Space', 'wait a turn (where something moves by itself)'], ['Z', 'undo, as far back as you like'], ['R', 'restart the stage'], ['Shift + R', 'reinstall the stage from scratch'], ['Q', 'leave the stage (once you can)'], ['H', 'open the deduction key'], ['M', 'sound on or off'], ['Esc', 'this menu']].forEach(r => { dl.appendChild(el('dt', '', r[0])); dl.appendChild(el('dd', '', r[1])); }); body.appendChild(dl);
+    const rows = [['← ↑ ↓ →  or  W A S D', 'move'], ['Space', 'wait a turn (where something moves by itself)'], ['Z', 'undo, as far back as you like'], ['R', 'restart the stage'], ['Shift + R', 'reinstall the stage from scratch']];
+    if (save.revealed) rows.push(['R outside a stage', 'put the room back as shipped: press it twice, or Shift + R once']);
+    const dl = el('dl', 'keys'); rows.concat([['Q', 'leave the stage (once you can)'], ['H', 'open the deduction key'], ['M', 'sound on or off'], ['Esc', 'this menu']]).forEach(r => { dl.appendChild(el('dt', '', r[0])); dl.appendChild(el('dd', '', r[1])); }); body.appendChild(dl);
     body.appendChild(el('h3', '', 'What you know so far'));
     const know = ['Every dot wants a crate. Claude pushes one crate at a time and cannot pull.',
       'R puts everything back where it started, except what is KEEP — disks, for a start. Disks belong on rings. Shift+R really does start again.',
@@ -2923,6 +2983,16 @@ function renderTab() {
     body.appendChild(row);
     const row2 = el('div', 'row');
     if (here) { const b3 = el('button', 'btn ghost', 'Reinstall this stage'); b3.type = 'button'; b3.onclick = () => { closeDrawer(); restart(true); }; row2.appendChild(b3); }
+    else if (save.revealed) {                                        // the same as R outside a stage, for touch screens too: press twice
+      const p = focus(), b3 = el('button', 'btn ghost', 'Reinstall ' + roomWord(p)); b3.type = 'button';
+      b3.onclick = () => {
+        const s0 = G.s, ns0 = reinstalled(s0, p), lost = offTitle(s0, ns0);
+        if (!ns0.some((c, i) => c !== s0[i])) { b3.textContent = 'Already as shipped'; b3.disabled = true; return; }
+        if (b3.dataset.sure) { closeDrawer(); reinstallNow(p, s0, ns0); return; }
+        b3.dataset.sure = '1'; b3.textContent = 'Press again to reinstall ' + roomWord(p) + (lost.length ? ' (sends ' + andList(lost) + ' home)' : '');
+      };
+      row2.appendChild(b3);
+    }
     const b4 = el('button', 'btn ghost', 'Erase all progress'); b4.type = 'button'; b4.onclick = () => { if (b4.dataset.sure) { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } const m = save.mute, f = save.fx; save = defaults(); save.mute = m; save.fx = f; G.revealed = {}; G.s = L.init; closeDrawer(); enterStage('1.0', { snap: true }); } else { b4.dataset.sure = '1'; b4.textContent = 'Press again to erase everything'; } }; row2.appendChild(b4);
     body.appendChild(row2);
     body.appendChild(el('p', '', 'Progress is kept in this browser only.'));

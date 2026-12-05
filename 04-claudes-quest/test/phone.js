@@ -25,6 +25,14 @@ const shots = process.argv[2]; if (shots) fs.mkdirSync(shots, { recursive: true 
     console.log(id, JSON.stringify(r));
   }
   for (const [p, name] of [[1, 'h-lobby'], [0, 'h-title'], [8, 'h-v7']]) { await page.evaluate(q => CQ.travel(q), p); await page.waitForTimeout(1500); await snap(name); await wide(name); }
+  // touch, outside a stage: the pad has no Shift, so R asks and R again reinstalls (v7, v8 and v9 together).
+  // In v7, knock YOU west: it slides out of the room and onto the title, and the second R brings it home.
+  const youAt = () => page.evaluate(() => { const L = CQ.L, PN = CQ.W.src.places.map(p => p.name), i = L.ents.findIndex(e => e.kind === 'tok' && e.text === 'YOU' && PN[e.home] === 'v7'), c = CQ.G.s[i]; return PN[L.rplace[L.cr[c]]] + ' (' + L.cx[c] + ',' + L.cy[c] + ')'; });
+  for (const a of 'uul') { await page.locator('#touch [data-a="' + a + '"]').tap(); await page.waitForTimeout(220); }
+  const flown = await youAt(); await page.locator('#touch [data-a="x"]').tap(); await page.waitForTimeout(300);
+  const asked = await youAt(); await page.locator('#touch [data-a="x"]').tap(); await page.waitForTimeout(500);
+  const home = await youAt(); console.log('touch reinstall: YOU knocked to ' + flown + ', after one R ' + asked + ', after two ' + home);
+  if (flown !== 'title (4,1)' || asked !== 'title (4,1)' || home !== 'v7 (3,1)') errors.push('the touch pad does not reinstall v7: ' + [flown, asked, home].join(' / '));
   await page.evaluate(() => CQ.enterStage('4.2', { snap: true })); await page.waitForTimeout(900);
   await page.locator('#btn-menu').tap(); await page.waitForTimeout(300); await snap('p7-menu'); await wide('menu');
   await page.locator('#drawer [data-tab="key"]').tap(); await page.waitForTimeout(200);

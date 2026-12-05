@@ -48,9 +48,17 @@ function context(STAGES, PHASES, META) {
   c.thingAt = (place, x, y, s) => { const k = c.cell(place, x, y); s = s || L.init; for (let i = 0; i < L.n; i++) if (s[i] === k) return L.ents[i]; return null; };
   c.crateOf = place => L.ents.find(e => e.kind === 'room' && L.rplace[e.inner] === c.P(place));
   c.markers = place => L.ents.filter(e => e.kind === 'lvl' && L.rplace[L.cr[L.init[e.i]]] === c.P(place)).map(e => ({ i: e.i, id: e.stage, x: L.cx[L.init[e.i]], y: L.cy[L.init[e.i]] }));
-  /* ---- moving: arrows, w (wait), and X = Shift+R outside a stage (reinstall the place Claude is in) */
+  /* ---- moving: arrows, w (wait), and X = Shift+R outside a stage, which reinstalls the place Claude is in. v7, v8 and
+     v9 ship as one bundle (src/game.js): X in any of them reinstalls all three, the room Claude is in first. */
   c.start = E.travel(L, L.init, 0);                                  // the player's Claude on the title screen at (6,1)
-  c.step = (s, a, ev) => a === 'X' ? E.reinstall(L, s, E.focusOf(L, s)) : E.step(L, s, a, ev);
+  c.bundle = Object.keys(WB.VLAYOUT).map(v => c.P('v' + v));
+  c.reinstall = (s, p) => {
+    if (p == null) p = E.focusOf(L, s);
+    let t = E.reinstall(L, s, p); if (c.bundle.includes(p)) for (const q of c.bundle) if (q !== p) t = E.reinstall(L, t, q);
+    return t;
+  };
+  c.home = (s, who) => { const i = c.id(who), x = L.aux[i]; return s[i] === L.init[i] && (x < 0 || s[x] === L.init[x]); };   // as installed, shove and facing too
+  c.step = (s, a, ev) => a === 'X' ? c.reinstall(s) : E.step(L, s, a, ev);
   c.try = (s, moves) => { const list = Array.isArray(moves) ? moves : moves.split(''); for (let k = 0; k < list.length; k++) { const ns = c.step(s, list[k]); if (!ns) return { s, ok: false, at: k }; s = ns; } return { s, ok: true }; };
   c.run = (s, moves) => { const r = c.try(s, moves); if (!r.ok) throw new Error('blocked at input ' + (r.at + 1) + ' of ' + moves + ': ' + c.words(r.s)); return r.s; };
   c.words = s => ['YOU', 'SLIP', 'IS', 'TEXT', 'Claude'].map(w => w + ' ' + c.where(s, w)).join(', ');
@@ -236,19 +244,36 @@ const INVARIANTS = [
       }
       return ok;
     } },
-  { h: 'The order trap can be undone: Shift+R where IS stopped and in v7, and the chain still finishes. Shift+R in the lobby and on the title is not enough.',
+  { h: 'The order trap can be undone: one Shift+R in v7, v8 or v9 sends YOU, SLIP, IS and TEXT home, IS with its shove, and the chain finishes from v7’s west door. Shift+R in the lobby and on the title is not enough.',
     check: c => {
       const t = c.trapShot();
       const trapped = c.played(c.at(t, 'YOU', 'title', 4, 1) && c.at(t, 'IS', 'lobby', 2, 3) && c.quota(t, 'IS') === 0, 'knocking YOU west before IS flies parks it on ' + c.where(t, 'YOU') + ', and IS, shot with the plate empty, stops spent on ' + c.where(t, 'IS'));
       // the wrong recovery: Shift+R in the lobby and on the title; SLIP stays in v8, so YOU has no brake and jams at the shut gate
       let w = c.run(t, ['r', 'u', 'r', 'r', 'X']); w = c.run(w, ['d', 'd', 'l', 'X', 'r', 'r']); w = c.run(w, 'rrr');
       const wrong = c.played(c.at(w, 'YOU', 'v7', 7, 1) && c.in(w, 'SLIP', 'v8'), 'Shift+R in the lobby and on the title leaves SLIP in v8, and YOU knocked east jams at ' + c.where(w, 'YOU'));
-      // the right one: Shift+R in the lobby (IS home), then in v7 (YOU and SLIP home); then the chain, TEXT already in v8
-      let r = c.run(t, ['r', 'u', 'r', 'r', 'X']); r = c.run(r, ['d', 'd', 'r', 'X']);
-      const home = c.at(r, 'YOU', 'v7', 3, 1) && c.at(r, 'SLIP', 'v7', 6, 1) && c.at(r, 'IS', 'v8', 6, 1) && c.quota(r, 'IS') === 1;
-      r = c.run(r, 'lluur' + 'urrd' + 'r' + 'rrrr' + 'rrrrurd' + 'ldr' + 'u' + 'llllll' + 'urrd' + 'l' + 'l' + 'd' + 'l' + 'llllll' + 'l' + 'l' + 'll' + 'dl' + 'ldllu' + 'rul' + 'llll');
-      const right = c.played(home && c.questIsYou(r) && c.at(r, 'Claude', 'title', 6, 1), 'Shift+R in the lobby, then in v7, puts IS, YOU and SLIP home with IS\'s shove back, and the chain then ends with QUEST IS YOU');
+      // the right one: Shift+R where Claude stands, in v8, puts the bundle back as shipped; out by the floor door and
+      // round to v7's west door; then the chain from leg 2
+      let r = c.run(t, 'X');
+      const home = ['YOU', 'SLIP', 'IS', 'TEXT'].every(w => c.home(r, w)) && c.at(r, 'Claude', 'v8', 4, 4);
+      r = c.run(r, 'dlllur'); const back = c.at(r, 'Claude', 'v7', 0, 1);
+      r = c.chainFrom(r, c.META.slice(1));
+      const right = c.played(home && back && c.questIsYou(r) && c.at(r, 'Claude', 'title', 6, 1), 'one Shift+R in v8 puts YOU, SLIP, IS and TEXT back as installed, IS with its shove; DLLLUR walks out by the floor door and into v7’s west door, and legs 2 to ' + c.META.length + ' then end with QUEST IS YOU');
       return trapped && wrong && right;
+    } },
+  { h: 'IS fired with plate a empty is undone the same way. Shift+R in the lobby brings IS home with its shove and TEXT IS SLIP stands again, but YOU never gets back onto the plate; one Shift+R in v7, v8 or v9 does it.',
+    check: c => {
+      // legs 1-9; knock YOU east off the plate from v7 (4,2); round to v8 (7,1) and fire; out by the east door; Shift+R in the lobby
+      let s = c.run(c.after(9), 'rrdllluuu' + 'r' + 'lddd' + 'rrrul' + 'dl' + 'l');
+      const fired = c.played(c.at(s, 'YOU', 'v7', 6, 2) && c.at(s, 'IS', 'lobby', 2, 3) && c.quota(s, 'IS') === 0, 'YOU knocked east off the plate stops on ' + c.where(s, 'YOU') + ', and IS fired then stops spent on ' + c.where(s, 'IS'));
+      s = c.run(s, 'rrur' + 'X');
+      const back = c.played(c.home(s, 'IS') && c.spelled(s, 'v8', 'TEXT', 'SLIP'), 'Shift+R in the lobby puts IS back on v8 (6,1) with its shove, and TEXT IS SLIP stands again');
+      const stuck = c.none(c.explore({ desc: 'the lobby and v7 after that, TEXT, IS and SLIP in v8 (Claude stays in the lobby and v7)', from: s, places: ['lobby', 'v7'] }), x => c.at(x, 'YOU', 'v7', 5, 2), 'YOU on plate a (5,2)');
+      // the way out: into v7 by its west door, Shift+R there, back to the door, and the chain from leg 2
+      let r = c.run(s, 'ddr' + 'X');
+      const home = ['YOU', 'SLIP', 'IS', 'TEXT'].every(w => c.home(r, w));
+      r = c.chainFrom(c.run(r, 'lllluu'), c.META.slice(1));
+      const right = c.played(home && c.questIsYou(r), 'one Shift+R in v7 then puts the four words back as installed, and LLLLUU and legs 2 to ' + c.META.length + ' end with QUEST IS YOU');
+      return fired && back && stuck && right;
     } },
   { h: 'The v9 recipe works from all five phases of TEXT\'s bob, with at most one wait, and posts TEXT into v8 (8,0).',
     check: c => {
@@ -264,11 +289,16 @@ const INVARIANTS = [
       const all = new Set(seen).size === 5 && seen.slice(1).includes(phase(s));   // five phases, and waiting only repeats them
       return c.played(ok && all, 'from each of the five phases of the bob (' + out.join('; ') + '), the recipe and six steps west post TEXT into v8 (8,0) with Claude on lobby (4,3)');
     } },
-  { h: 'Backstop: Shift+R in v7, v8 and v9 sends YOU, SLIP, IS and TEXT home with their shoves and facings, from the end of the chain and from the trap.',
-    check: c => [c.after(c.META.length), c.trapShot()].every((s0, k) => {
-      let s = s0; for (const p of ['v7', 'v8', 'v9']) s = c.E.reinstall(c.L, s, c.P(p));
-      return c.played(['YOU', 'SLIP', 'IS', 'TEXT'].every(w => s[c.id(w)] === c.L.init[c.id(w)] && (c.L.aux[c.id(w)] < 0 || s[c.L.aux[c.id(w)]] === c.L.init[c.L.aux[c.id(w)]])), 'from ' + (k ? 'the trap' : 'the end of the chain') + ', reinstalling v7, v8 and v9 puts the four words back as installed');
-    }) },
+  { h: 'Backstop: v7, v8 and v9 ship as one bundle. One Shift+R in any of them sends YOU, SLIP, IS and TEXT home with their shoves and facings, from the trap, after the shot and at the end of the chain, and sets nothing down on Claude. After the shot it takes IS out of the socket along with YOU, so it is no shortcut to row 1.',
+    check: c => {
+      const from = [['the trap', c.trapShot()], ['just after the shot', c.after(10)], ['Claude back in v7 after the shot', c.after(11)], ['the end of the chain', c.after(c.META.length)]];
+      const bad = [];
+      for (const [what, s0] of from) for (const p of c.bundle) {
+        const s = c.reinstall(s0, p), me = s[c.L.avatar];
+        if (!['YOU', 'SLIP', 'IS', 'TEXT'].every(w => c.home(s, w)) || c.L.ents.some((e, i) => i !== c.L.avatar && s[i] === me)) bad.push(c.pname(p) + ' from ' + what + ': ' + c.words(s));
+      }
+      return c.played(!bad.length, bad.length ? 'a reinstall misses: ' + bad.join('; ') : 'from ' + from.map(f => f[0]).join(', ') + ', reinstalling any one of ' + c.bundle.map(c.pname).join(', ') + ' puts the four words back as installed, and no thing shares Claude’s cell');
+    } },
 ];
 
 /* ------------------------------------------------------------------ running and remembering */

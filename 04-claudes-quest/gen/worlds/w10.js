@@ -40,12 +40,15 @@ const stages = [
       '### $  @# ',
       '###     #.'] }] },
 
-  { id: '10.5', name: 'Recycle bin', note: 'Restart brings the crate back. Not the holes. Not you.',
-    rules: plus(CLASSIC, VOIDS, [['VOID', 'KEEP'], ['CLAUDE', 'KEEP']]), reset: true, rooms: [{ map: [
-      '  #   ',
-      ' ~$ @ ',
-      ' ## # ',
-      ' ~~ . '] }] },
+  { id: '10.5', name: 'Sentinel', note: 'On open ice the only brake is a hole. It is also a hole.',
+    rules: plus(CLASSIC, ICE, [['TEXT', 'SLIP']]), rooms: [{ map: [
+      '#V### ##',
+      ' I ~ ~  ',
+      ' E# #.##',
+      ' #    # ',
+      ' @#    #',
+      '    $ $ ',
+      '        '] }] },
 ];
 
 const K = {};
@@ -193,30 +196,35 @@ K['10.4'] = {
 /* ------------------------------------------------------------------ 10.5 */
 K['10.5'] = {
   walk: [
-    ['ll', 'West: push the crate into the hole behind it. Both are erased.'],
-    ['l', 'Step onto the filled hole, behind where the crate began.'],
-    ['x', 'Restart. The crate is back. The hole is KEEP and stays filled; Claude is KEEP and stays where he is: behind the crate.'],
-    ['rrurrdlulddu', 'Push the crate east two, then round it and back one, and down two: it is at the bottom of the middle column, beside the holes on the bottom row.'],
-    ['rrddll', 'Round the east side to the bottom row and push it west into the nearer bottom hole.'],
-    ['uull', 'Back up the middle and west to the cell behind the crate\'s home.'],
-    ['x', 'Restart: the crate is back again.'],
-    ['rrurrdlulddurrdd', 'The same trip to the bottom of the middle column and round to its east side.'],
-    ['lll', 'Push it west over the filled hole into the far one.'],
-    ['lluur', 'West, up the west edge and back behind the crate\'s home.'],
-    ['x', 'Restart, for the last time.'],
-    ['rrurrdluldd', 'The same trip again, as far as the bottom of the middle column.'],
-    ['ulllddrr', 'This time go round the west side and along the bottom row, over both filled holes, to its west side...'],
-    ['r', '...and push it east onto the dot.'],
+    ['ddrrrrrrul', 'Down to the bottom row, east along it and up beside the east crate; shove it west. It stops against the other crate.'],
+    ['dllu', 'Round below the west crate; shove it north. It stops under the wall at (4,2).'],
+    ['ulur', 'Round to its west side; shove it east. It stops against the wall at (6,3): in column 5, right under the dot. Leave it there for now. Shoved north while the holes are on, it would slide over the dot onto the far hole and be erased.'],
+    ['dddru', 'Down and round below the east crate; shove it north. It stops under the first one.'],
+    ['rul', 'Round to its east side; shove it west. It stops against the wall at (2,4), in column 3.'],
+    ['dllu', 'Round below it; shove it north. It slides up column 3, stops on the near hole and is erased with it. The corridor is clear as far as the far hole.'],
+    ['dlluluuur', 'Round by the west edge to the cell behind IS; shove it east. IS slides out of VOID IS ERASE and stops on the far hole, because whatever is on a hole is about to be erased. But the same move has broken the sentence, and the sweep reads the rules as they are after the move: nothing is erased. IS stays on the hole.'],
+    ['rrdddrru', 'East along the corridor, down column 3 and round below the waiting crate; shove it north. It slides onto the dot and stops under IS.'],
   ],
   steps: [
-    { h: 'Claude is KEEP: if he falls in a hole, he is gone for good.', p: 'Restart does not bring back what is KEEP, and that now includes him. The holes are walls to him until a crate fills them.',
-      check: c => c.dead(s => !c.alive(s, c.kind('claude')[0])) },
-    { h: 'The crate\'s first trip is backwards, into the hole behind it.', p: 'Walls above and below it, the hole to its west: the only push it can take is west, into the hole. That looks like the end of the crate; but the crate is not KEEP, so a restart brings it back, while the hole stays filled — and now there is floor to stand on behind it.',
-      check: c => c.unreachable(s => c.alive(s, c.thing(1, 1)) && c.alive(s, c.thing(2, 1)) && s[c.thing(2, 1)] !== c.L.init[c.thing(2, 1)]) },
-    { h: 'The dot can only be reached from the west, across both bottom holes.', p: 'The dot has a wall above it and the edge two cells east, so the crate arrives pushed east along the bottom row, with Claude behind it on the cell where the near bottom hole is. He can only get there across the far one. Both must be filled, and only the crate can fill them, pushed west from the east side.',
-      check: c => c.neverEnds(s => c.alive(s, c.thing(1, 3)) || c.alive(s, c.thing(2, 3))) },
-    { h: 'One crate, three holes, three restarts: 72 inputs.', p: 'Each hole costs the crate once; each restart gives it back. Before each restart, step off the crate\'s home, west onto the filled hole: while you stand on the home the restart is refused, and the crate can only be started east from there.',
-      check: c => { const r = c.shortest(), f = c.fewest((s, a) => a === 'x', 3); return { ok: r.solved && r.path.length === 72 && f.ok, n: r.n + f.n, say: 'the shortest solution is 72 inputs (' + c.fmt(r.n) + ' positions); ' + f.say + ' restarts' }; } },
+    { h: 'A crate can stop on the dot only with IS on the hole above it.', p: 'The dot is walled east and west, so a crate slides onto it along column 5, and coming from below it stops there only if something is on the far hole. While VOID IS ERASE holds, whatever stops on that hole is erased with it. Once holes are off, a crate stops on it only against something on its far side, and two crates and IS are not enough to build that and still have a crate for the dot.',
+      check: c => c.unreachable(s => c.kind('crate').some(k => c.is(s, k, 5, 2)) && !c.is(s, c.word('IS')[0], 5, 1)) },
+    { h: 'IS gets onto that hole only by sliding out of its sentence while VOID IS ERASE still holds.', p: 'Shoved east from behind, IS slides along the corridor until a hole stops it: a glide ends on a cell where something is about to be erased. Leaving has broken VOID IS ERASE, and the sweep reads the rules after the move, so nothing is erased. Once IS is out of the sentence, holes are off and nothing would stop it on the far hole.',
+      check: c => { const I = c.word('IS')[0]; return c.without((s, a, ns) => !c.is(s, I, 5, 1) && c.is(ns, I, 5, 1) && c.has(s, 'VOID', 'ERASE')); } },
+    { h: 'IS stops on the first hole it meets, and off the far hole it is lost: the near hole has to go first.', p: 'Shoved with the near hole still there, IS stops on that one instead, and from there the stage cannot be won. So, while VOID IS ERASE still holds, slide a crate up column 3: it stops on the near hole and is erased with it.',
+      check: c => { const I = c.word('IS')[0], near = c.thing(3, 1); return c.all([
+        c.before((s, a, ns) => !c.is(s, I, 5, 1) && c.is(ns, I, 5, 1) && c.has(s, 'VOID', 'ERASE'), (s, a, ns, ev) => c.erased(ev, near)),
+        c.dead(s => !c.is(s, I, 1, 1) && !c.is(s, I, 5, 1))],
+        'forbidding IS to land on the far hole before the near hole is erased leaves no solution; and of all reachable positions, none with IS out of its sentence and off the far hole can still be won'); } },
+    { h: 'The east crate fills the near hole, and only with the west one as its stopper, twice. That puts the west one under the dot early, where it has to wait.', p: 'The east crate gets into column 3 by stopping against the west crate twice, beside it on the bottom row and then under it at (5,4), and sliding west along row 4. So the west crate goes to (5,3), under the dot, before the near hole is filled, and it is the one that must survive: shoved up before IS is on the far hole, it would slide over the dot into that hole.',
+      check: c => { const A = c.thing(4, 5), B = c.thing(6, 5), near = c.thing(3, 1); return c.all([
+        c.without((s, a, ns, ev) => c.erased(ev, B) && c.erased(ev, near)),
+        c.without((s, a, ns) => !c.is(s, B, 5, 5) && c.is(ns, B, 5, 5) && c.is(ns, A, 4, 5)),
+        c.without((s, a, ns) => !c.is(s, B, 5, 4) && c.is(ns, B, 5, 4) && c.is(ns, A, 5, 3)),
+        c.before((s, a, ns, ev) => c.erased(ev, near), (s, a, ns) => c.is(ns, A, 5, 3)),
+        c.dead(s => !c.alive(s, A))],
+        'every solution erases the east crate with the near hole, stops it against the west crate at (5,5) and again at (5,4), and has the west crate at (5,3) before the near hole goes; and every position without the west crate is lost'); } },
+    { h: 'Eight shoves: 47 inputs.',
+      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 47, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions: the shortest solution is 47 inputs' }; } },
   ],
 };
 

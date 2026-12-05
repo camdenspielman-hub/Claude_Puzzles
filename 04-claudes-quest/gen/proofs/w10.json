@@ -161,32 +161,37 @@
  },
  "10.5": {
   "steps": {
-   "fa798bf89f8166f3": {
+   "f76fc3b7ba10c8db": {
     "ok": true,
-    "v": "of the 925 positions reachable, 42 have this property and none of them can still be won",
-    "n": 925
+    "v": "no such position occurs anywhere among the 21,802 reachable positions",
+    "n": 21802
    },
-   "90626768ce83bc45": {
+   "a61b3ea292e8e26f": {
     "ok": true,
-    "v": "no such position occurs anywhere among the 925 reachable positions",
-    "n": 925
+    "v": "with that removed, an exhaustive search of 21,583 positions finds no solution",
+    "n": 21583
    },
-   "1ef09ee13cfa4d71": {
+   "c207b024ced298b3": {
     "ok": true,
-    "v": "no winning position of that kind is reachable (925 positions searched)",
-    "n": 925
+    "v": "forbidding IS to land on the far hole before the near hole is erased leaves no solution; and of all reachable positions, none with IS out of its sentence and off the far hole can still be won",
+    "n": 42939
    },
-   "57fbbc4686973564": {
+   "f5ec5894adf8e7c4": {
     "ok": true,
-    "v": "the shortest solution is 72 inputs (891 positions); allowing only 2 leaves no solution (874 positions searched); allowing 3 is enough restarts",
-    "n": 1765
+    "v": "every solution erases the east crate with the near hole, stops it against the west crate at (5,5) and again at (5,4), and has the west crate at (5,3) before the near hole goes; and every position without the west crate is lost",
+    "n": 91078
+   },
+   "ba3fa18f927fc77d": {
+    "ok": true,
+    "v": "breadth-first search over 17,796 positions: the shortest solution is 47 inputs",
+    "n": 17796
    }
   },
   "walk": {
-   "sig": "7d2061e9b99337b5",
-   "sol": "lllxrrurrdlulddurrddlluullxrrurrdlulddurrddllllluurxrrurrdlulddulllddrrr",
-   "shortest": 72,
-   "positions": 891
+   "sig": "bee49dde50555e27",
+   "sol": "ddrrrrrruldlluulurdddruruldlludlluluuurrrdddrru",
+   "shortest": 47,
+   "positions": 17796
   }
  }
 }

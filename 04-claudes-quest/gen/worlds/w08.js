@@ -156,7 +156,7 @@ K['8.3'] = {
 K['8.4'] = {
   walk: [
     ['uullll', 'Up to the top row and west until you stand over YOU.'],
-    ['d', 'Shove YOU down into the slot. CRATE IS YOU: Claude has no rule left and stays where he is, a ghost. From here on every input moves all three crates, each one that can.'],
+    ['d', 'Shove YOU down into the slot. CRATE IS YOU: Claude has no rule left and stays put, a ghost. From here on every input moves all three crates, each one that can.'],
     ['uurr', 'Up two, east two. The east crate is already against the edge, so it waits while the other two shift east.'],
     ['u', 'Up once more: the middle crate reaches the top row, and the west one comes level with YOU, just east of it.'],
     ['llllll', 'West six times. The west crate leans on YOU, and YOU on the fixed IS, so it cannot move; the east crate stops behind it. The top crate runs along the top row into the corner.'],
@@ -175,8 +175,17 @@ K['8.4'] = {
       check: c => { const Y = c.thing(2, 1); return c.dead(s => !c.E.won(c.L, s) && !c.is(s, Y, 2, 1) && !c.is(s, Y, 2, 2)); } },
     { h: 'YOU is sitting on the slot\'s dot. The last move has to put a crate in there, shoving YOU out, and it can only come from above — with the top dot already covered.', p: 'From the east, the fixed IS holds YOU in place. From below, the crate bound for the bottom-row dot would have to come up from off the board. And on a move down nothing can arrive on the top row: the crate on the top dot must already be there, held by the fixed IS beneath it.',
       check: c => c.always((s, a, ns) => !c.E.won(c.L, ns) || (a === 'd' && c.kindAt(s, 'crate', 1, 0) && c.kindAt(s, 'crate', 2, 1))) },
-    { h: 'Only one way of sharing out the dots can be finished: the middle crate takes the top dot, the west crate the slot, and the east crate the dot by the wall.', p: 'The crates move as one and drift apart only where something holds one of them. The middle crate starts two rows above the others, so it reaches the top row first; the east crate starts beside the dot by the wall.',
-      check: c => { const A = c.thing(1, 5), B = c.thing(4, 3), C = c.thing(6, 5); return c.neverEnds(s => !(c.is(s, B, 1, 0) && c.is(s, A, 2, 2) && c.is(s, C, 5, 5))); } },
+    { h: 'Which crate ends on which dot does not matter: all six ways of sharing out the dots can be finished. The quickest keeps the crates in the order they start.', p: 'The crates move as one and drift apart only where something holds one of them. In the quickest share the middle crate, which starts two rows above the others, reaches the top row first and takes the top dot; the west crate takes the slot; the east crate, which starts beside the dot by the wall, takes that one. Every other share costs at least three more inputs.',
+      // Identical crates are merged in the solver's state key, so a claim about which crate goes where is checked here on
+      // the labelled graph instead: a breadth-first search that tells the three crates apart.
+      check: c => { const L = c.L, E = c.E, ids = [c.thing(1, 5), c.thing(4, 3), c.thing(6, 5)], key = s => Array.prototype.join.call(s, ',');
+        const seen = new Set([key(L.init)]), q = [L.init], d = [0], best = {};
+        for (let h = 0; h < q.length; h++) { const s = q[h];
+          if (E.won(L, s)) { const k = ids.map(i => c.pos(s, i).slice(0, 2).join(',')).join(' '); if (!(k in best)) best[k] = d[h]; continue; }
+          for (const a of L.actions) { const ns = E.step(L, s, a); if (!ns) continue; const k = key(ns); if (!seen.has(k)) { seen.add(k); q.push(ns); d.push(d[h] + 1); } } }
+        const quick = '2,2 1,0 5,5', rest = Object.keys(best).filter(k => k !== quick).map(k => best[k]);
+        return { ok: Object.keys(best).length === 6 && best[quick] === 36 && Math.min(...rest) === 39, n: q.length,
+          say: 'searching the labelled graph, where the three crates are told apart (' + c.fmt(q.length) + ' positions), all six shares can be finished; the one that keeps the starting order takes ' + best[quick] + ' inputs and every other at least ' + Math.min(...rest) }; } },
     { h: 'The holds are the steering: the edges, the fixed words, the wall, and a crate that is already held. The wall and the refused shoves are both needed.', p: 'A crate that walks into something that cannot move stays put while the others go on. Walking into a held crate is a shove, and the crates have none left, so it is refused (429).',
       check: c => { const w = c.without(c.on('denied')), v = c.variant(t => { const r = t.rooms[0]; r.map[5] = r.map[5].replace('#', ' '); }).shortest();
         return { ok: w.ok && !v.solved && !v.capped, n: w.n + v.n, say: 'with every refused shove forbidden an exhaustive search of ' + c.fmt(w.n) + ' positions finds no solution; without the wall there is none at all (' + c.fmt(v.n) + ' positions searched)' }; } },

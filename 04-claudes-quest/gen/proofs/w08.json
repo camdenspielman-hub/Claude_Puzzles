@@ -151,10 +151,10 @@
     "v": "checked on every one of the 45,982 possible moves between the 14,814 reachable positions",
     "n": 14814
    },
-   "f13a4e5f6bd922a0": {
+   "a0ab56db3b6d6b46": {
     "ok": true,
-    "v": "no winning position of that kind is reachable (14,814 positions searched)",
-    "n": 14814
+    "v": "searching the labelled graph, where the three crates are told apart (88,714 positions), all six shares can be finished; the one that keeps the starting order takes 36 inputs and every other at least 39",
+    "n": 88714
    },
    "32ef9bcedad8e672": {
     "ok": true,

@@ -387,7 +387,7 @@ function restart(full) {
   let ns;
   if (st.reset && !full) { ns = E.reset(L, s, ev); if (!ns) { if (ev.refused) { toast('Restart refused: something is standing where something else has to come back.', '', 3600); SND.sfx('refuse'); } return false; } }
   else { ns = E.reinstall(L, s, p); if (!ns.some((c, i) => c !== s[i])) return false; }
-  ns = WB.faceSpawn(L, W, ns, id);
+  if (!(st.reset && !full && WB.keptOnRestart(E, L, s))) ns = WB.faceSpawn(L, W, ns, id);   // a kept Claude keeps their facing, as in the stage itself
   G.hist.push({ s, a: 'x', base: G.base }); save.stats.moves++; save.stats.restarts++;
   if (!(st.reset && !full)) G.base = G.hist.length;
   G.s = ns; R.update(ns, s, ev, null, moveDur(), 'reset'); frameView();
@@ -465,6 +465,7 @@ function win(id) {
   if (!calm && G.skin >= 3) { R.confetti(G.skin >= 12 ? 170 : 70); FX.ripple(0.5, 0.5); FX.hit('bloom', 1.4, 0.9); }
   if (id === '∞') return finale();
   if (id === '0.0') return secretFinale();
+  if (first && PM[focus()].kind === 'secret' && !BYID['0.0'] && SECRET.every(s => s.id in save.done)) return secretFinale();   // until NEW GAME ships, the last menu ends the game
   toast(G.skin === 1 ? 'LEVEL COMPLETE' : '✓ ' + id + ' · ' + n + ' moves', 'big', 1500);
   const up = canInstall(save.installed + 1) ? save.installed + 1 : 0;
   later(() => {

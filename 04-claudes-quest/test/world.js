@@ -6,7 +6,8 @@ const { STAGES, PHASES, K } = require('../gen/worlds/index.js');
 const WB = require('../gen/world.js'), { buildWorld } = WB;
 
 const W = buildWorld(STAGES, PHASES), L = E.compile(W.src);
-let bad = 0, checked = 0, moves = 0;
+let bad = 0, checked = 0, moves = 0, walked = 0;
+const WALKS = +process.env.WALKS || 6, STEPS = +process.env.STEPS || 400;   // random walks per stage, inputs per walk
 const where = (LL, s, i, base) => { const c = s[i]; if (c < 0) return 'gone'; return (LL.cr[c] - base) + ':' + LL.cx[c] + ',' + LL.cy[c]; };
 
 for (const st of STAGES) {
@@ -23,7 +24,7 @@ for (const st of STAGES) {
   if (ok) for (let m = 0; m < sol.length; m++) {
     const a = sol[m], ni = E.step(Li, si, a), nw = E.step(L, s, a);
     if (!ni || !nw) { ok = false; at = m; break; }
-    si = ni; s = a === 'x' ? WB.faceSpawn(L, W, nw, st.id) : nw; moves++;
+    si = ni; s = a === 'x' && !WB.keptOnRestart(E, L, s) ? WB.faceSpawn(L, W, nw, st.id) : nw; moves++;
     for (const [i, j] of pairs) if (where(Li, si, i, 0) !== where(L, s, j, inf.room)) { ok = false; at = m; break; }
     if (ok) for (const [i, j] of pairs) if (E.facing(Li, si, i) !== E.facing(L, s, j) && Li.ftrack[i]) { ok = false; at = m; break; }
     if (!ok) break;
@@ -31,7 +32,34 @@ for (const st of STAGES) {
   if (ok && !(E.won(Li, si) && E.won(L, s, inf.place))) { ok = false; at = 'end'; }
   checked++;
   if (!ok) { bad++; console.log('  !! ' + st.id + ' diverges at ' + at); }
+
+  // then the lines nobody plans: seeded random walks (restarts and waits included), which must agree input by input,
+  // including on which inputs do nothing. A won position ends a walk, as it ends the stage.
+  if (ok) {
+    let seed = 7; for (const ch of st.id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 4294967296; };
+    for (let walk = 0; walk < WALKS && ok; walk++) {
+      let s2 = WB.faceSpawn(L, W, E.travel(L, st.id === '1.0' ? L.init : E.reinstall(L, L.init, inf.place), inf.place), st.id), si2 = Li.init;
+      for (let m = 0; m < STEPS; m++) {
+        const a = Li.actions[Math.floor(rnd() * Li.actions.length)], ni = E.step(Li, si2, a);
+        let nw = E.step(L, s2, a);
+        // with nothing to put back the level refuses a restart. The world tracks every facing and the level only those
+        // that matter, so there a restart can still turn the player's Claude round, and nothing else: the same refusal
+        if (nw && !ni && a === 'x') { const f = WB.keptOnRestart(E, L, s2) ? nw : WB.faceSpawn(L, W, nw, st.id);
+          if (pairs.every(([i, j]) => where(L, f, j, inf.room) === where(L, s2, j, inf.room) && (!Li.ftrack[i] || E.facing(L, f, j) === E.facing(L, s2, j)))) nw = null; }
+        if (!ni !== !nw) { ok = false; at = 'walk ' + walk + ' input ' + m + ' (' + a + '): ' + (ni ? 'the world refuses it' : 'only the world allows it'); break; }
+        if (!ni) continue;
+        const kept = a === 'x' && WB.keptOnRestart(E, L, s2);
+        si2 = ni; s2 = a === 'x' && !kept ? WB.faceSpawn(L, W, nw, st.id) : nw; walked++;
+        for (const [i, j] of pairs) if (where(Li, si2, i, 0) !== where(L, s2, j, inf.room) || (Li.ftrack[i] && E.facing(Li, si2, i) !== E.facing(L, s2, j))) { ok = false; at = 'walk ' + walk + ' input ' + m + ' (' + a + ')'; break; }
+        if (!ok) break;
+        if (E.won(Li, si2) !== E.won(L, s2, inf.place)) { ok = false; at = 'walk ' + walk + ' input ' + m + ': only one of them is won'; break; }
+        if (E.won(Li, si2)) break;
+      }
+    }
+    if (!ok) { bad++; console.log('  !! ' + st.id + ' random walk diverges at ' + at); }
+  }
 }
 console.log('world: ' + L.places.length + ' places, ' + L.rooms.length + ' rooms, ' + L.n + ' things, ' + L.ncell + ' cells');
-console.log(checked + ' stages replayed inside the world (' + moves + ' inputs), ' + bad + ' disagree');
+console.log(checked + ' stages replayed inside the world (' + moves + ' inputs, then ' + walked + ' random inputs), ' + bad + ' disagree');
 process.exit(bad ? 1 : 0);

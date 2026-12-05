@@ -45,7 +45,7 @@ const stages = [
       '#V### ##',
       ' I ~ ~  ',
       ' E# #.##',
-      ' #    # ',
+      ' #    ##',
       ' @#    #',
       '    $ $ ',
       '        '] }] },
@@ -199,7 +199,7 @@ K['10.5'] = {
     ['ddrrrrrrul', 'Down to the bottom row, east along it and up beside the east crate; shove it west. It stops against the other crate.'],
     ['dllu', 'Round below the west crate; shove it north. It stops under the wall at (4,2).'],
     ['ulur', 'Round to its west side; shove it east. It stops against the wall at (6,3): in column 5, right under the dot. Leave it there for now. Shoved north while the holes are on, it would slide over the dot onto the far hole and be erased.'],
-    ['dddru', 'Down and round below the east crate; shove it north. It stops under the first one.'],
+    ['dddru', 'Down and round below the east crate; shove it north. It stops under the west crate.'],
     ['rul', 'Round to its east side; shove it west. It stops against the wall at (2,4), in column 3.'],
     ['dllu', 'Round below it; shove it north. It slides up column 3, stops on the near hole and is erased with it. The corridor is clear as far as the far hole.'],
     ['dlluluuur', 'Round by the west edge to the cell behind IS; shove it east. IS slides out of VOID IS ERASE and stops on the far hole, because whatever is on a hole is about to be erased. But the same move has broken the sentence, and the sweep reads the rules as they are after the move: nothing is erased. IS stays on the hole.'],
@@ -215,7 +215,7 @@ K['10.5'] = {
         c.before((s, a, ns) => !c.is(s, I, 5, 1) && c.is(ns, I, 5, 1) && c.has(s, 'VOID', 'ERASE'), (s, a, ns, ev) => c.erased(ev, near)),
         c.dead(s => !c.is(s, I, 1, 1) && !c.is(s, I, 5, 1))],
         'forbidding IS to land on the far hole before the near hole is erased leaves no solution; and of all reachable positions, none with IS out of its sentence and off the far hole can still be won'); } },
-    { h: 'The east crate fills the near hole, and only with the west one as its stopper, twice. That puts the west one under the dot early, where it has to wait.', p: 'The east crate gets into column 3 by stopping against the west crate twice, beside it on the bottom row and then under it at (5,4), and sliding west along row 4. So the west crate goes to (5,3), under the dot, before the near hole is filled, and it is the one that must survive: shoved up before IS is on the far hole, it would slide over the dot into that hole.',
+    { h: 'The east crate fills the near hole, and only with the west one as its stopper, twice. That puts the west one under the dot early, where it has to wait.', p: 'The east crate gets into column 3 by stopping against the west crate twice, beside it at (5,5) and then under it at (5,4), and sliding west along row 4. So the west crate goes to (5,3), under the dot, before the near hole is filled, and it is the one that must survive: shoved up before IS is on the far hole, it would slide over the dot into that hole.',
       check: c => { const A = c.thing(4, 5), B = c.thing(6, 5), near = c.thing(3, 1); return c.all([
         c.without((s, a, ns, ev) => c.erased(ev, B) && c.erased(ev, near)),
         c.without((s, a, ns) => !c.is(s, B, 5, 5) && c.is(ns, B, 5, 5) && c.is(ns, A, 4, 5)),
@@ -224,7 +224,7 @@ K['10.5'] = {
         c.dead(s => !c.alive(s, A))],
         'every solution erases the east crate with the near hole, stops it against the west crate at (5,5) and again at (5,4), and has the west crate at (5,3) before the near hole goes; and every position without the west crate is lost'); } },
     { h: 'Eight shoves: 47 inputs.',
-      check: c => { const r = c.shortest(); return { ok: r.solved && r.path.length === 47, n: r.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions: the shortest solution is 47 inputs' }; } },
+      check: c => { const r = c.shortest(), f = c.fewest(c.on('push'), 8); return { ok: r.solved && r.path.length === 47 && f.ok, n: r.n + f.n, say: 'breadth-first search over ' + c.fmt(r.n) + ' positions: the shortest solution is 47 inputs; ' + f.say + ' shoves' }; } },
   ],
 };
 

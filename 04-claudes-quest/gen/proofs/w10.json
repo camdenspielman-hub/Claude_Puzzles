@@ -161,34 +161,34 @@
  },
  "10.5": {
   "steps": {
-   "f76fc3b7ba10c8db": {
+   "51e45dd2cc917dd9": {
     "ok": true,
     "v": "no such position occurs anywhere among the 21,802 reachable positions",
     "n": 21802
    },
-   "a61b3ea292e8e26f": {
+   "b27cfa6f507b1209": {
     "ok": true,
     "v": "with that removed, an exhaustive search of 21,583 positions finds no solution",
     "n": 21583
    },
-   "c207b024ced298b3": {
+   "6dd011aaf0087d15": {
     "ok": true,
     "v": "forbidding IS to land on the far hole before the near hole is erased leaves no solution; and of all reachable positions, none with IS out of its sentence and off the far hole can still be won",
     "n": 42939
    },
-   "f5ec5894adf8e7c4": {
+   "fede48a0b3e1c1e5": {
     "ok": true,
     "v": "every solution erases the east crate with the near hole, stops it against the west crate at (5,5) and again at (5,4), and has the west crate at (5,3) before the near hole goes; and every position without the west crate is lost",
     "n": 91078
    },
-   "ba3fa18f927fc77d": {
+   "cc31f94771d3a7cb": {
     "ok": true,
-    "v": "breadth-first search over 17,796 positions: the shortest solution is 47 inputs",
-    "n": 17796
+    "v": "breadth-first search over 17,796 positions: the shortest solution is 47 inputs; allowing only 7 leaves no solution (28,625 positions searched); allowing 8 is enough shoves",
+    "n": 46421
    }
   },
   "walk": {
-   "sig": "bee49dde50555e27",
+   "sig": "be6d4742c93975d2",
    "sol": "ddrrrrrruldlluulurdddruruldlludlluluuurrrdddrru",
    "shortest": 47,
    "positions": 17796

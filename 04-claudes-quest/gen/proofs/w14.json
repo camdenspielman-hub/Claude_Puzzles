@@ -46,37 +46,47 @@
  },
  "0.2": {
   "steps": {
-   "717eb85e06895ba7": {
+   "f704cc9df129725d": {
     "ok": true,
-    "v": "of the 1,522 positions reachable, 77 have this property and none of them can still be won",
-    "n": 1522
+    "v": "of the 1,794 positions reachable, 24 have this property and none of them can still be won",
+    "n": 1794
    },
-   "6c5e4f3f8122b30f": {
+   "0c0fbc5596137777": {
     "ok": true,
-    "v": "no winning position of that kind is reachable (1,522 positions searched)",
-    "n": 1522
+    "v": "forbidding the second before the first leaves no solution (142 positions searched)",
+    "n": 142
    },
-   "bf50149a7773b5cf": {
+   "27f91c3a59e05350": {
     "ok": true,
-    "v": "allowing only 3 leaves no solution (1,021 positions searched); allowing 4 is enough",
-    "n": 1021
+    "v": "no move but a load takes Claude past the gate (checked on every move between reachable positions), and forbidding that before the doorstep hole is filled leaves no solution",
+    "n": 2178
    },
-   "09dd974bad3e7c4e": {
+   "4a91dd39e4ee3d47": {
     "ok": true,
-    "v": "with that removed, an exhaustive search of 21 positions finds no solution",
-    "n": 21
+    "v": "checked on every one of the 10,500 possible moves between the 1,794 reachable positions",
+    "n": 1794
    },
-   "e06dd54943845e1e": {
+   "1523936a8d854f7e": {
     "ok": true,
-    "v": "breadth-first search over 745 positions",
-    "n": 745
+    "v": "checked on every one of the 10,500 possible moves between the 1,794 reachable positions",
+    "n": 1794
+   },
+   "dd79c1759fc8a42b": {
+    "ok": true,
+    "v": "loads: allowing only 5 leaves no solution (4,372 positions searched); allowing 6 is enough; loads that take Claude past the gate: allowing only 1 leaves no solution (1,586 positions searched); allowing 2 is enough",
+    "n": 5958
+   },
+   "1a5381d313e18625": {
+    "ok": true,
+    "v": "breadth-first search over 1,118 positions",
+    "n": 1118
    }
   },
   "walk": {
-   "sig": "da66f7f5ad7675ab",
-   "sol": "wlrwxwllllrwxrrllllrlluurrrrruxulrlllxll",
-   "shortest": 40,
-   "positions": 745
+   "sig": "78ecd8513f587114",
+   "sol": "dduwxduurrdrxdrrdxdxduurrdrdrxrdduwwx",
+   "shortest": 37,
+   "positions": 1118
   }
  },
  "0.3": {

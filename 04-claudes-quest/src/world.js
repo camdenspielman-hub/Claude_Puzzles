@@ -132,5 +132,11 @@ function faceSpawn(L, W, s, id) {
   if (!inf || x < 0 || (s[x] & 3) === inf.face) return s;
   const t = Int16Array.from(s); t[x] = (t[x] & ~3) | inf.face; return t;
 }
-return { buildWorld, framers, faceSpawn, TITLE, HUB, VROOM, VLAYOUT, MENU, NV };
+/* A restart leaves a Claude who is KEEP exactly as they were, facing included (the engine's reset skips them), so the
+   facing is set back to the stage's only for a Claude the restart sent home. s: the position the restart was made from. */
+function keptOnRestart(E, L, s) {
+  const i = L.avatar; if (i < 0) return false;
+  return !!((s[i] < 0 ? E.propsOf(L, s, E.focusOf(L, s))[L.ents[i].noun] : E.propsAll(L, s)[i]) & E.KEEP);
+}
+return { buildWorld, framers, faceSpawn, keptOnRestart, TITLE, HUB, VROOM, VLAYOUT, MENU, NV };
 });
